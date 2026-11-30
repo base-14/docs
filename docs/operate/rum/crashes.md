@@ -130,6 +130,8 @@ uploaded the matching debug artifacts for that build (dSYM, Dart symbols,
 NDK symbols, ProGuard mappings) - see
 [scout artifacts upload](../../scout-cli/scout-access/artifacts.md). Without
 an uploaded artifact, frames show raw addresses or obfuscated names instead.
+To upload them from every release build automatically, see
+[Uploading from CI](../../scout-cli/scout-access/artifacts.md#uploading-from-ci).
 
 ### Breadcrumbs
 
@@ -188,8 +190,9 @@ full [session](./sessions.md) where it happened.
 Frames resolve to readable file, line, and symbol names only when the matching
 debug artifacts for that exact build have been uploaded: dSYMs, Dart symbols,
 NDK symbols, or ProGuard mappings. Upload them with
-[scout artifacts upload](../../scout-cli/scout-access/artifacts.md). Without
-them the frames stay as addresses or obfuscated names.
+[scout artifacts upload](../../scout-cli/scout-access/artifacts.md), or
+[from CI](../../scout-cli/scout-access/artifacts.md#uploading-from-ci) on every
+release build. Without them the frames stay as addresses or obfuscated names.
 
 ### What is the difference between Kind and Type on a crash?
 
