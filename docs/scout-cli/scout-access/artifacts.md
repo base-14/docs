@@ -121,6 +121,79 @@ export SCOUT_ACCOUNT_SLUG=my-org
 scout artifacts upload ./Runner.app.dSYM
 ```
 
+## Uploading from CI
+
+Upload artifacts from the build job that produced them, so every release has
+its symbols. CI logs in with an API key instead of a browser:
+
+1. An account administrator creates an API key in the Console under
+   **API Keys**, with the **Scout Artifact Write** role. Add **Scout Read** if
+   the job also runs `scout artifacts list`.
+2. Store the key's client ID and secret as CI secrets.
+3. In the job, run `scout login --client-credentials`, then
+   `scout artifacts upload`.
+
+See [Client credentials (CI)](./login.md#client-credentials-ci) for every
+variable the login reads.
+
+### GitHub Actions (iOS dSYM)
+
+```yaml
+jobs:
+  release:
+    runs-on: macos-latest
+    env:
+      SCOUT_ACCOUNT_SLUG: my-org
+      SCOUT_CLIENT_ID: ${{ secrets.SCOUT_CLIENT_ID }}
+      SCOUT_CLIENT_SECRET: ${{ secrets.SCOUT_CLIENT_SECRET }}
+      SCOUT_CREDENTIAL_STORE: file
+      SCOUT_NO_UPDATE_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      # ... build and archive the app into build/MyApp.xcarchive ...
+
+      - name: Install Scout CLI
+        run: brew install base-14/tap/scout
+
+      - name: Upload dSYMs to Scout
+        run: |
+          scout login --client-credentials
+          for dsym in build/MyApp.xcarchive/dSYMs/*.dSYM; do
+            scout artifacts upload "$dsym"
+          done
+```
+
+`upload` takes one path, so the loop uploads the app's dSYM and those of any
+embedded frameworks.
+
+### Any CI system (shell)
+
+```bash
+export SCOUT_ACCOUNT_SLUG=my-org
+export SCOUT_CLIENT_ID=<client-id>          # from your CI secret store
+export SCOUT_CLIENT_SECRET=<client-secret>  # from your CI secret store
+export SCOUT_CREDENTIAL_STORE=file
+export SCOUT_NO_UPDATE_CHECK=1
+
+scout login --client-credentials
+scout artifacts upload ./app/build/outputs/mapping/release/mapping.txt \
+  --platform android \
+  --app com.example.app --version 2.2.7 --build 236
+```
+
+### Permission errors
+
+If the API key lacks the **Scout Artifact Write** role, the upload fails with
+`403 Forbidden` and the CLI prints:
+
+```text
+Access denied: your account lacks the `scout-artifact-write` role required to upload artifacts.
+```
+
+An account administrator can add the role to the existing key under
+**API Keys**; the job's next `scout login --client-credentials` picks it up.
+
 ## How It Works
 
 Upload is a three-step flow against the Scout API:
@@ -138,9 +211,11 @@ Upload is a three-step flow against the Scout API:
    so a long upload never fails finalization.
 
 :::warning Permission required
-Uploading artifacts requires additional permission on your account. If the upload
-is denied, ask an administrator to grant your account upload access, then
-re-authenticate with `scout login --account <slug> --force`.
+Uploading artifacts requires the `scout-artifact-write` role. If the upload is
+denied, ask an administrator to grant it: on your user for uploads from your
+machine, then re-authenticate with `scout login --account <slug> --force`; or
+on the API key for uploads from CI (see
+[Permission errors](#permission-errors)).
 :::
 
 :::note Large uploads
@@ -152,7 +227,8 @@ transfer stalls — there is no fixed overall timeout. The maximum artifact size
 
 ## See Also
 
-- [login](./login.md) — authenticate before uploading
+- [login](./login.md) — authenticate before uploading;
+  [client credentials](./login.md#client-credentials-ci) for CI
 - [Environment Variables](../reference/environment-variables.md) —
   `SCOUT_API_URL`, `SCOUT_ACCOUNT_SLUG`, and related settings
 - [Flutter](../../instrument/mobile/flutter.md) — capturing symbolicated mobile
