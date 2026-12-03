@@ -73,6 +73,26 @@ exporters:
       max_elapsed_time: 60s
 ```
 
+## Connection Health Checks
+
+The `otlphttp` exporter reuses one long-lived HTTP/2 connection. If a NAT
+gateway, firewall or load balancer drops it silently, the collector can keep
+sending on the dead connection for up to 15 minutes before the operating system
+closes it. HTTP/2 health checks make the exporter ping the connection when it is
+idle and replace it within seconds when it stops answering.
+
+```yaml showLineNumbers title="otel-collector-config.yaml"
+exporters:
+  otlphttp/b14:
+    http2_read_idle_timeout: 10s
+    http2_ping_timeout: 10s
+    idle_conn_timeout: 30s
+```
+
+See
+[Export Stalls for About 15 Minutes](debugging-otel-pipelines.md#export-stalls-for-about-15-minutes)
+for how this failure shows up.
+
 ## Memory Limiter Processor
 
 The `memory_limiter` processor prevents the OpenTelemetry Collector from
@@ -92,8 +112,9 @@ processors:
 
 Here is a full example of a pipeline with all the recommended settings.
 Note that `batch` and `memory_limiter` are processors and should be defined
-in the `processors` section of your configuration, while `compression` and
-`retry_on_failure` are part of the exporter configuration.
+in the `processors` section of your configuration, while `compression`,
+`retry_on_failure` and the HTTP/2 health checks are part of the exporter
+configuration.
 
 ```yaml showLineNumbers title="otel-collector-config.yaml"
 service:
@@ -106,6 +127,9 @@ service:
 exporters:
   otlphttp/b14:
     compression: gzip
+    http2_read_idle_timeout: 10s
+    http2_ping_timeout: 10s
+    idle_conn_timeout: 30s
     retry_on_failure:
       enabled: true
       initial_interval: 2s

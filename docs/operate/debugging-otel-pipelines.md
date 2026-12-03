@@ -297,7 +297,7 @@ should share the same `trace_id`.
 | `connection refused` | Backend is down or unreachable |
 | `rpc error: code = Unauthenticated` | Missing or invalid credentials |
 | `413 Request Entity Too Large` | Batch size exceeds backend limit |
-| `context deadline exceeded` | Network timeout - backend too slow to respond |
+| `context deadline exceeded` | Network timeout - backend too slow to respond, or the connection is dead (see [Export Stalls for About 15 Minutes](#export-stalls-for-about-15-minutes)) |
 | `unsupported protocol scheme` | gRPC exporter pointed at an HTTP endpoint (or vice versa) |
 
 **Fix:**
@@ -314,6 +314,51 @@ processors:
   batch:
     send_batch_max_size: 2000
 ```
+
+### Export Stalls for About 15 Minutes
+
+**Symptom:** Data from one collector stops arriving for roughly 15 minutes, then
+the backlog arrives in a single burst. Some data from the window may be missing,
+and alerts on that data fire as No Data. During the gap the collector logs
+`context deadline exceeded` on every export.
+
+**Root cause:** The `otlphttp` exporter reuses one long-lived HTTP/2 connection.
+If something along the network path silently drops that connection, such as a
+NAT gateway, a firewall or a load balancer, the collector is never told. It keeps
+sending on the dead connection and every request times out. By default nothing
+checks whether the connection is still alive. The collector only gives up when
+the operating system's TCP timeout closes it, which on Linux takes about 15
+minutes. It then reconnects and flushes its queue, and anything that didn't fit
+in the queue is dropped.
+
+**How to detect:**
+
+- Only one collector instance is affected, while other replicas keep sending
+  normally.
+- On the affected instance, `otelcol_exporter_sent_metric_points` (or
+  `_spans`/`_log_records`) drops to zero while `otelcol_exporter_queue_size`
+  and `otelcol_process_memory_rss` climb.
+- The gap ends after about 15 minutes, with no restart and no config change.
+- Other traffic from the same host that uses its own connection is unaffected.
+
+```bash
+curl -s http://localhost:8888/metrics \
+  | grep -E 'otelcol_exporter_(sent|queue_size)'
+```
+
+**Fix:** Turn on HTTP/2 health checks for the exporter. The collector then pings
+an idle connection and replaces a dead one within seconds:
+
+```yaml showLineNumbers title="otel-collector-config.yaml"
+exporters:
+  otlphttp/b14:
+    http2_read_idle_timeout: 10s # ping the connection if nothing was read for 10s
+    http2_ping_timeout: 10s # close it if the ping isn't answered within 10s
+    idle_conn_timeout: 30s # close idle connections after 30s
+```
+
+A larger `sending_queue.queue_size` gives the collector more room to hold data
+while it reconnects, so a stall delays data instead of dropping it.
 
 ### Silent Configuration Errors
 
@@ -430,6 +475,8 @@ production operation:
 - [ ] `retry_on_failure` is enabled on all exporters
 - [ ] `sending_queue` is enabled with a `queue_size` appropriate for your
       throughput
+- [ ] HTTP/2 health checks (`http2_read_idle_timeout`, `http2_ping_timeout`)
+      are set on `otlphttp` exporters
 - [ ] `health_check` extension is enabled and wired to container health probes
 - [ ] Internal telemetry metrics (`0.0.0.0:8888`) are being scraped by your
       monitoring system
