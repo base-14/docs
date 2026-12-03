@@ -373,20 +373,6 @@ These settings only apply over HTTP/2, which the exporter uses for `https://`
 endpoints. Against a plain `http://` endpoint it uses HTTP/1.1 and the settings
 have no effect.
 
-If you use the `otlp` (gRPC) exporter instead, set `keepalive`:
-
-```yaml showLineNumbers title="otel-collector-config.yaml"
-exporters:
-  otlp/b14:
-    keepalive:
-      time: 30s
-      timeout: 10s
-```
-
-gRPC servers close connections that ping more often than they allow, logging
-`too_many_pings` (by default they allow one ping every 5 minutes when no data is
-flowing). If you see those errors, raise `time`.
-
 **Keep data through a stall:** The health checks shorten the stall, but to stop
 losing data while the collector reconnects, also let batches wait longer:
 
@@ -514,7 +500,6 @@ production operation:
       throughput
 - [ ] HTTP/2 health checks (`http2_read_idle_timeout`, `http2_ping_timeout`)
       are set on `otlphttp` exporters
-- [ ] `keepalive` is set on `otlp` (gRPC) exporters
 - [ ] `health_check` extension is enabled and wired to container health probes
 - [ ] Internal telemetry metrics (`0.0.0.0:8888`) are being scraped by your
       monitoring system
