@@ -318,58 +318,84 @@ processors:
 ### Export Stalls for About 15 Minutes
 
 **Symptom:** Data from one collector stops arriving for roughly 15 minutes, then
-the backlog arrives in a single burst. Some data from the window may be missing,
-and alerts on that data fire as No Data. During the gap the collector logs
-`context deadline exceeded` on every export.
+whatever the collector still holds arrives in a single burst. Most of the data
+from the window may be missing, and alerts on that data fire as No Data. During
+the gap the collector logs `context deadline exceeded` on every export.
 
-**Root cause:** The `otlphttp` exporter reuses one long-lived HTTP/2 connection.
-If something along the network path silently drops that connection, such as a
-NAT gateway, a firewall or a load balancer, the collector is never told. It keeps
-sending on the dead connection and every request times out. By default nothing
-checks whether the connection is still alive. The collector only gives up when
-the operating system's TCP timeout closes it, which on Linux takes about 15
-minutes. It then reconnects and flushes its queue, and anything that didn't fit
-in the queue is dropped.
+**Root cause:** Over an `https://` endpoint, the `otlphttp` exporter sends all
+requests over one long-lived HTTP/2 connection. If something along the network
+path silently drops that connection, such as a NAT gateway, a firewall or a load
+balancer, the collector is never told. It keeps sending on the dead connection
+and every request times out. By default nothing checks whether the connection
+is still alive, so the collector only gives up when the operating system closes
+it. On Linux that happens after `net.ipv4.tcp_retries2 = 15` retransmissions,
+about 15 minutes (~924 s). The collector then reconnects and sends what is left
+in its queue.
+
+Data is lost during the stall in two ways:
+
+- Each batch is retried only until `retry_on_failure.max_elapsed_time` runs out
+  (60 s in the [recommended configuration](recommended-collector-configuration.md)),
+  then dropped. In a 15-minute stall this is where most of the loss comes from.
+- New data is dropped once the sending queue is full.
 
 **How to detect:**
 
 - Only one collector instance is affected, while other replicas keep sending
   normally.
-- On the affected instance, `otelcol_exporter_sent_metric_points` (or
-  `_spans`/`_log_records`) drops to zero while `otelcol_exporter_queue_size`
-  and `otelcol_process_memory_rss` climb.
+- On the affected instance, `otelcol_exporter_send_failed_*` rises throughout
+  the stall, while `otelcol_exporter_sent_*` drops to zero and
+  `otelcol_exporter_queue_size` and process memory climb.
 - The gap ends after about 15 minutes, with no restart and no config change.
 - Other traffic from the same host that uses its own connection is unaffected.
 
 ```bash
+# Metric names vary by collector version (newer ones add _total or _bytes),
+# so match on the prefix.
 curl -s http://localhost:8888/metrics \
-  | grep -E 'otelcol_exporter_(sent|queue_size)'
+  | grep -E 'otelcol_exporter_(send_failed|sent|queue_size)|otelcol_process_memory_rss'
 ```
 
-**Fix:** Turn on HTTP/2 health checks for the exporter. The collector then pings
-an idle connection and replaces a dead one within about 20 seconds:
+**Fix:** Turn on HTTP/2 health checks for the exporter. When nothing has been
+received on the connection for `http2_read_idle_timeout`, even while requests
+are still going out, the collector sends a ping. If the ping isn't answered
+within `http2_ping_timeout`, it closes the connection and opens a new one. With
+the values below, a dead connection is replaced within about 20 seconds:
 
 ```yaml showLineNumbers title="otel-collector-config.yaml"
 exporters:
   otlphttp/b14:
-    http2_read_idle_timeout: 10s # ping the connection if nothing was read for 10s
-    http2_ping_timeout: 10s # close it if the ping isn't answered within 10s
-    idle_conn_timeout: 30s # close idle connections after 30s
+    http2_read_idle_timeout: 10s # ping if nothing was received for 10s
+    http2_ping_timeout: 10s # close the connection if the ping isn't answered in 10s
 ```
 
-If you use the `otlp` (gRPC) exporter instead, set `keepalive` for the same
-effect:
+These settings only apply over HTTP/2, which the exporter uses for `https://`
+endpoints. Against a plain `http://` endpoint it uses HTTP/1.1 and the settings
+have no effect.
+
+If you use the `otlp` (gRPC) exporter instead, set `keepalive`:
 
 ```yaml showLineNumbers title="otel-collector-config.yaml"
 exporters:
   otlp/b14:
     keepalive:
-      time: 10s
+      time: 30s
       timeout: 10s
 ```
 
-A larger `sending_queue.queue_size` gives the collector more room to hold data
-while it reconnects, so a stall delays data instead of dropping it.
+gRPC servers close connections that ping more often than they allow, logging
+`too_many_pings` (by default they allow one ping every 5 minutes when no data is
+flowing). If you see those errors, raise `time`.
+
+**Keep data through a stall:** The health checks shorten the stall, but to stop
+losing data while the collector reconnects, also let batches wait longer:
+
+- Raise `retry_on_failure.max_elapsed_time`, or set it to `0` to keep retrying
+  with no time limit (new data is then dropped only when the queue is full).
+- Size `sending_queue.queue_size` to hold a few minutes of data.
+- For data that must survive a collector restart, back the queue with the
+  [`file_storage`](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/storage/filestorage/README.md)
+  extension.
 
 ### Silent Configuration Errors
 
@@ -488,6 +514,7 @@ production operation:
       throughput
 - [ ] HTTP/2 health checks (`http2_read_idle_timeout`, `http2_ping_timeout`)
       are set on `otlphttp` exporters
+- [ ] `keepalive` is set on `otlp` (gRPC) exporters
 - [ ] `health_check` extension is enabled and wired to container health probes
 - [ ] Internal telemetry metrics (`0.0.0.0:8888`) are being scraped by your
       monitoring system

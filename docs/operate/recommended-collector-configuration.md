@@ -75,11 +75,13 @@ exporters:
 
 ## Connection Health Checks
 
-The `otlphttp` exporter reuses one long-lived HTTP/2 connection. If a NAT
-gateway, firewall or load balancer drops it silently, the collector can keep
-sending on the dead connection for up to 15 minutes before the operating system
-closes it. HTTP/2 health checks make the exporter ping the connection when it is
-idle and replace it within about 20 seconds when it stops answering.
+Over an `https://` endpoint, the `otlphttp` exporter sends all requests over one
+long-lived HTTP/2 connection. If a NAT gateway, firewall or load balancer drops
+it silently, the collector can keep sending on the dead connection for about 15
+minutes before the operating system closes it. With HTTP/2 health checks, the
+exporter sends a ping when nothing has been received on the connection for
+`http2_read_idle_timeout`, and replaces the connection if the ping isn't answered
+within `http2_ping_timeout`. With these values that takes about 20 seconds.
 
 ```yaml showLineNumbers title="otel-collector-config.yaml"
 exporters:
@@ -89,9 +91,13 @@ exporters:
     idle_conn_timeout: 30s
 ```
 
+`idle_conn_timeout` is separate from the health checks: it closes pooled
+connections that haven't been used for 30 seconds. The health checks only apply
+over HTTP/2 (`https://` endpoints); a plain `http://` endpoint uses HTTP/1.1.
+
 See
 [Export Stalls for About 15 Minutes](debugging-otel-pipelines.md#export-stalls-for-about-15-minutes)
-for how this failure shows up.
+for how this failure shows up, and how to keep data through a stall.
 
 ## Memory Limiter Processor
 
