@@ -297,7 +297,7 @@ should share the same `trace_id`.
 | `connection refused` | Backend is down or unreachable |
 | `rpc error: code = Unauthenticated` | Missing or invalid credentials |
 | `413 Request Entity Too Large` | Batch size exceeds backend limit |
-| `context deadline exceeded` | Network timeout - backend too slow to respond |
+| `context deadline exceeded` | Network timeout - backend too slow to respond, or the connection is dead (see [Export Stalls for About 15 Minutes](#export-stalls-for-about-15-minutes)) |
 | `unsupported protocol scheme` | gRPC exporter pointed at an HTTP endpoint (or vice versa) |
 
 **Fix:**
@@ -314,6 +314,74 @@ processors:
   batch:
     send_batch_max_size: 2000
 ```
+
+### Export Stalls for About 15 Minutes
+
+**Symptom:** Data from one collector stops arriving for roughly 15 minutes, then
+whatever the collector still holds arrives in a single burst. Most of the data
+from the window may be missing, and alerts on that data fire as No Data. During
+the gap the collector logs `context deadline exceeded` on every export.
+
+**Root cause:** Over an `https://` endpoint, the `otlphttp` exporter sends all
+requests over one long-lived HTTP/2 connection. If something along the network
+path silently drops that connection, such as a NAT gateway, a firewall or a load
+balancer, the collector is never told. It keeps sending on the dead connection
+and every request times out. By default nothing checks whether the connection
+is still alive, so the collector only gives up when the operating system closes
+it. On Linux that happens after `net.ipv4.tcp_retries2 = 15` retransmissions,
+about 15 minutes (~924 s). The collector then reconnects and sends what is left
+in its queue.
+
+Data is lost during the stall in two ways:
+
+- Each batch is retried only until `retry_on_failure.max_elapsed_time` runs out
+  (60 s in the [recommended configuration](recommended-collector-configuration.md)),
+  then dropped. In a 15-minute stall this is where most of the loss comes from.
+- New data is dropped once the sending queue is full.
+
+**How to detect:**
+
+- Only one collector instance is affected, while other replicas keep sending
+  normally.
+- On the affected instance, `otelcol_exporter_send_failed_*` rises throughout
+  the stall, while `otelcol_exporter_sent_*` drops to zero and
+  `otelcol_exporter_queue_size` and process memory climb.
+- The gap ends after about 15 minutes, with no restart and no config change.
+- Other traffic from the same host that uses its own connection is unaffected.
+
+```bash
+# Metric names vary by collector version (newer ones add _total or _bytes),
+# so match on the prefix.
+curl -s http://localhost:8888/metrics \
+  | grep -E 'otelcol_exporter_(send_failed|sent|queue_size)|otelcol_process_memory_rss'
+```
+
+**Fix:** Turn on HTTP/2 health checks for the exporter. When nothing has been
+received on the connection for `http2_read_idle_timeout`, even while requests
+are still going out, the collector sends a ping. If the ping isn't answered
+within `http2_ping_timeout`, it closes the connection and opens a new one. With
+the values below, a dead connection is replaced within about 20 seconds:
+
+```yaml showLineNumbers title="otel-collector-config.yaml"
+exporters:
+  otlphttp/b14:
+    http2_read_idle_timeout: 10s # ping if nothing was received for 10s
+    http2_ping_timeout: 10s # close the connection if the ping isn't answered in 10s
+```
+
+These settings only apply over HTTP/2, which the exporter uses for `https://`
+endpoints. Against a plain `http://` endpoint it uses HTTP/1.1 and the settings
+have no effect.
+
+**Keep data through a stall:** The health checks shorten the stall, but to stop
+losing data while the collector reconnects, also let batches wait longer:
+
+- Raise `retry_on_failure.max_elapsed_time`, or set it to `0` to keep retrying
+  with no time limit (new data is then dropped only when the queue is full).
+- Size `sending_queue.queue_size` to hold a few minutes of data.
+- For data that must survive a collector restart, back the queue with the
+  [`file_storage`](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/storage/filestorage/README.md)
+  extension.
 
 ### Silent Configuration Errors
 
@@ -430,6 +498,8 @@ production operation:
 - [ ] `retry_on_failure` is enabled on all exporters
 - [ ] `sending_queue` is enabled with a `queue_size` appropriate for your
       throughput
+- [ ] HTTP/2 health checks (`http2_read_idle_timeout`, `http2_ping_timeout`)
+      are set on `otlphttp` exporters
 - [ ] `health_check` extension is enabled and wired to container health probes
 - [ ] Internal telemetry metrics (`0.0.0.0:8888`) are being scraped by your
       monitoring system

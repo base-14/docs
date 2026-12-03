@@ -73,6 +73,32 @@ exporters:
       max_elapsed_time: 60s
 ```
 
+## Connection Health Checks
+
+Over an `https://` endpoint, the `otlphttp` exporter sends all requests over one
+long-lived HTTP/2 connection. If a NAT gateway, firewall or load balancer drops
+it silently, the collector can keep sending on the dead connection for about 15
+minutes before the operating system closes it. With HTTP/2 health checks, the
+exporter sends a ping when nothing has been received on the connection for
+`http2_read_idle_timeout`, and replaces the connection if the ping isn't answered
+within `http2_ping_timeout`. With these values that takes about 20 seconds.
+
+```yaml showLineNumbers title="otel-collector-config.yaml"
+exporters:
+  otlphttp/b14:
+    http2_read_idle_timeout: 10s
+    http2_ping_timeout: 10s
+    idle_conn_timeout: 30s
+```
+
+`idle_conn_timeout` is separate from the health checks: it closes pooled
+connections that haven't been used for 30 seconds. The health checks only apply
+over HTTP/2 (`https://` endpoints); a plain `http://` endpoint uses HTTP/1.1.
+
+See
+[Export Stalls for About 15 Minutes](debugging-otel-pipelines.md#export-stalls-for-about-15-minutes)
+for how this failure shows up, and how to keep data through a stall.
+
 ## Memory Limiter Processor
 
 The `memory_limiter` processor prevents the OpenTelemetry Collector from
@@ -92,8 +118,9 @@ processors:
 
 Here is a full example of a pipeline with all the recommended settings.
 Note that `batch` and `memory_limiter` are processors and should be defined
-in the `processors` section of your configuration, while `compression` and
-`retry_on_failure` are part of the exporter configuration.
+in the `processors` section of your configuration, while `compression`,
+`retry_on_failure` and the HTTP/2 health checks are part of the exporter
+configuration.
 
 ```yaml showLineNumbers title="otel-collector-config.yaml"
 service:
@@ -106,6 +133,9 @@ service:
 exporters:
   otlphttp/b14:
     compression: gzip
+    http2_read_idle_timeout: 10s
+    http2_ping_timeout: 10s
+    idle_conn_timeout: 30s
     retry_on_failure:
       enabled: true
       initial_interval: 2s
