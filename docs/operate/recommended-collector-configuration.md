@@ -79,7 +79,7 @@ The `otlphttp` exporter reuses one long-lived HTTP/2 connection. If a NAT
 gateway, firewall or load balancer drops it silently, the collector can keep
 sending on the dead connection for up to 15 minutes before the operating system
 closes it. HTTP/2 health checks make the exporter ping the connection when it is
-idle and replace it within seconds when it stops answering.
+idle and replace it within about 20 seconds when it stops answering.
 
 ```yaml showLineNumbers title="otel-collector-config.yaml"
 exporters:

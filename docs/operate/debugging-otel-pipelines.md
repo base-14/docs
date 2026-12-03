@@ -347,7 +347,7 @@ curl -s http://localhost:8888/metrics \
 ```
 
 **Fix:** Turn on HTTP/2 health checks for the exporter. The collector then pings
-an idle connection and replaces a dead one within seconds:
+an idle connection and replaces a dead one within about 20 seconds:
 
 ```yaml showLineNumbers title="otel-collector-config.yaml"
 exporters:
@@ -355,6 +355,17 @@ exporters:
     http2_read_idle_timeout: 10s # ping the connection if nothing was read for 10s
     http2_ping_timeout: 10s # close it if the ping isn't answered within 10s
     idle_conn_timeout: 30s # close idle connections after 30s
+```
+
+If you use the `otlp` (gRPC) exporter instead, set `keepalive` for the same
+effect:
+
+```yaml showLineNumbers title="otel-collector-config.yaml"
+exporters:
+  otlp/b14:
+    keepalive:
+      time: 10s
+      timeout: 10s
 ```
 
 A larger `sending_queue.queue_size` gives the collector more room to hold data
