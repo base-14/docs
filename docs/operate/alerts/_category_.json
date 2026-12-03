@@ -1,0 +1,9 @@
+{
+  "label": "Alerts",
+  "position": 10,
+  "link": {
+    "type": "generated-index",
+    "title": "Alerting in base14 Scout",
+    "description": "Route Scout alerts to the right people with notification policies, contact points, and mute timings, and handle query errors and no-data alerts separately."
+  }
+}

@@ -1,0 +1,54 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 444' role='img' aria-label='Errors and no-data alerts take their own route, then follow the tier' font-family='-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif'>
+<defs>
+<marker id='a' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#868e96'/></marker>
+<marker id='h' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#d9480f'/></marker>
+<marker id='n' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#7048e8'/></marker>
+</defs><rect width='760' height='444' rx='12' fill='#ffffff'/>
+<text x='24' y='30' font-size='15' font-weight="600" fill='#1f2328'>Errors and no-data alerts take their own route, then follow the tier</text>
+<text x='24' y='80' font-size='11.5' font-weight="600" fill='#57606a'>From a rule labelled tier = warnings</text>
+<text x='580' y='80' font-size='11.5' font-weight="600" fill='#57606a'>Contact points</text>
+<rect x='256' y='56' width='288' height='364' rx='8' fill='#f1f3f5' stroke='#868e96' stroke-width='1'/>
+<text x='272' y='80' font-size='11.5' font-weight="600" fill='#57606a'>Policy tree, checked top to bottom</text>
+<path d='M216 112H284' fill='none' stroke='#d9480f' stroke-width='2' marker-end='url(#h)'/>
+<path d='M216 196H284' fill='none' stroke='#7048e8' stroke-width='2' marker-end='url(#n)'/>
+<path d='M216 320H284' fill='none' stroke='#868e96' stroke-width='1.25' marker-end='url(#a)'/>
+<path d='M516 120H580' fill='none' stroke='#d9480f' stroke-width='2' marker-end='url(#h)'/>
+<path d='M516 192H580' fill='none' stroke='#7048e8' stroke-width='2' marker-end='url(#n)'/>
+<path d='M516 256H580' fill='none' stroke='#868e96' stroke-width='1.25' marker-end='url(#a)'/>
+<path d='M516 320H580' fill='none' stroke='#868e96' stroke-width='1.25' marker-end='url(#a)'/>
+<path d='M516 384H580' fill='none' stroke='#868e96' stroke-width='1.25' marker-end='url(#a)'/>
+<rect x='24' y='84' width='192' height='72' rx='8' fill='#d9480f' fill-opacity='0.12' stroke='#d9480f' stroke-width='2'/>
+<text x='40' y='108' font-size='13' font-weight="600" fill='#1f2328'>Query fails</text>
+<text x='40' y='124' font-size='11.5' fill='#1f2328'>alert: DatasourceError</text>
+<text x='40' y='140' font-size='11.5' fill='#57606a'>keeps tier = warnings</text>
+<rect x='24' y='172' width='192' height='72' rx='8' fill='#7048e8' fill-opacity='0.12' stroke='#7048e8' stroke-width='2'/>
+<text x='40' y='196' font-size='13' font-weight="600" fill='#1f2328'>Query returns nothing</text>
+<text x='40' y='212' font-size='11.5' fill='#1f2328'>alert: DatasourceNoData</text>
+<text x='40' y='228' font-size='11.5' fill='#57606a'>keeps tier = warnings</text>
+<rect x='24' y='292' width='192' height='56' rx='8' fill='#ffffff' stroke='#868e96' stroke-width='1.25'/>
+<text x='40' y='316' font-size='13' font-weight="600" fill='#1f2328'>Alert fires</text>
+<text x='40' y='332' font-size='11.5' fill='#57606a'>tier = warnings</text>
+<rect x='284' y='92' width='232' height='56' rx='8' fill='#d9480f' fill-opacity='0.12' stroke='#d9480f' stroke-width='2'/>
+<text x='300' y='116' font-size='13' fill='#1f2328'>alertname = DatasourceError</text>
+<text x='300' y='132' font-size='11.5' fill='#57606a'>continue: on, then by tier</text>
+<rect x='284' y='164' width='232' height='56' rx='8' fill='#7048e8' fill-opacity='0.12' stroke='#7048e8' stroke-width='2'/>
+<text x='300' y='188' font-size='13' fill='#1f2328'>alertname = DatasourceNoData</text>
+<text x='300' y='204' font-size='11.5' fill='#57606a'>continue: on, then by tier</text>
+<rect x='284' y='236' width='232' height='40' rx='8' fill='#ffffff' stroke='#868e96' stroke-width='1.25'/>
+<text x='300' y='260' font-size='13' fill='#1f2328'>tier = oncall</text>
+<rect x='284' y='292' width='232' height='56' rx='8' fill='#ffffff' stroke='#868e96' stroke-width='1.25'/>
+<text x='300' y='316' font-size='13' font-weight="600" fill='#1f2328'>tier = warnings</text>
+<text x='300' y='332' font-size='11.5' fill='#57606a'>mute timing: Night</text>
+<rect x='284' y='364' width='232' height='40' rx='8' fill='#ffffff' stroke='#868e96' stroke-width='1.25'/>
+<text x='300' y='388' font-size='13' fill='#1f2328'>tier = notifications</text>
+<rect x='580' y='100' width='152' height='40' rx='8' fill='#d9480f' fill-opacity='0.12' stroke='#d9480f' stroke-width='2'/>
+<text x='656' y='124' font-size='13' font-weight="600" text-anchor="middle" fill='#1f2328'>datasource-errors</text>
+<rect x='580' y='172' width='152' height='40' rx='8' fill='#7048e8' fill-opacity='0.12' stroke='#7048e8' stroke-width='2'/>
+<text x='656' y='196' font-size='13' font-weight="600" text-anchor="middle" fill='#1f2328'>datasource-nodata</text>
+<rect x='580' y='236' width='152' height='40' rx='8' fill='#ffffff' stroke='#868e96' stroke-width='1.25'/>
+<text x='656' y='260' font-size='13' text-anchor="middle" fill='#1f2328'>oncall</text>
+<rect x='580' y='300' width='152' height='40' rx='8' fill='#ffffff' stroke='#868e96' stroke-width='1.25'/>
+<text x='656' y='324' font-size='13' font-weight="600" text-anchor="middle" fill='#1f2328'>warnings</text>
+<rect x='580' y='364' width='152' height='40' rx='8' fill='#ffffff' stroke='#868e96' stroke-width='1.25'/>
+<text x='656' y='388' font-size='13' text-anchor="middle" fill='#1f2328'>notifications</text>
+</svg>
