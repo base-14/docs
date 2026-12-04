@@ -106,12 +106,20 @@ consuming excessive memory, which can lead to out-of-memory errors.
 It monitors the collector's memory usage and can throttle data ingestion
 to prevent it from crashing.
 
+`limit_percentage` is the hard limit: above it, the processor forces a garbage
+collection. The soft limit is `limit_percentage` minus
+`spike_limit_percentage`: above it, the processor refuses new data with a
+retryable error. Put `memory_limiter` first in every pipeline, and set the
+`GOMEMLIMIT` environment variable at or just below the hard limit. See
+[Collector Memory and Garbage Collection](collector-memory-and-gc.md) for what
+each setting does and how to tune them.
+
 ```yaml showLineNumbers title="otel-collector-config.yaml"
 processors:
   memory_limiter:
     check_interval: 1s
-    limit_percentage: 70
-    spike_limit_percentage: 30
+    limit_percentage: 80
+    spike_limit_percentage: 20
 ```
 
 ## Full Configuration Example
@@ -149,8 +157,8 @@ processors:
     send_batch_max_size: 10000
   memory_limiter:
     check_interval: 1s
-    limit_percentage: 70
-    spike_limit_percentage: 30
+    limit_percentage: 80
+    spike_limit_percentage: 20
 ```
 
 ## References
@@ -165,5 +173,7 @@ processors:
 
 - [OTTL Functions Reference](filters-and-transformations/ottl-functions-reference.md)
   — Transform and filter telemetry with OTTL expressions
+- [Collector Memory and Garbage Collection](collector-memory-and-gc.md)
+  — tune memory_limiter, GOMEMLIMIT, GOGC and GOMAXPROCS
 - [Quick Start](../guides/quick-start.md)
 - [OTel Collector Configuration](../instrument/collector-setup/otel-collector-config.md)

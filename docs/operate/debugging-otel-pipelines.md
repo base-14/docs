@@ -227,8 +227,8 @@ exporters:
 processors:
   memory_limiter:
     check_interval: 1s
-    limit_percentage: 70
-    spike_limit_percentage: 30
+    limit_percentage: 80
+    spike_limit_percentage: 20
 
 service:
   pipelines:
@@ -257,9 +257,12 @@ docker inspect --format='{{.State.ExitCode}}' otel-collector
 curl -s http://localhost:8888/metrics | grep process_memory_rss
 ```
 
-**Fix:** Add `memory_limiter` as the **first** processor in every pipeline. See
-[Recommended Collector Configuration](recommended-collector-configuration.md)
-for sizing guidance.
+**Fix:** Set a memory limit on the collector container, add `memory_limiter`
+as the **first** processor in every pipeline, and set `GOMEMLIMIT` at or just
+below the processor's hard limit so the Go garbage collector works harder
+before the container limit is reached. Do not set `GOGC=off`. See
+[Collector Memory and Garbage Collection](collector-memory-and-gc.md) for how
+these settings interact and how to tune them.
 
 ### Incomplete or Broken Traces
 
@@ -493,6 +496,8 @@ Use this checklist to verify your collector is configured for reliable
 production operation:
 
 - [ ] `memory_limiter` is the **first** processor in every pipeline
+- [ ] `GOMEMLIMIT` is set and `GOGC` is not `off` (see
+      [Collector Memory and Garbage Collection](collector-memory-and-gc.md))
 - [ ] `batch` processor is configured with reasonable `send_batch_size` and
       `send_batch_max_size`
 - [ ] `retry_on_failure` is enabled on all exporters
@@ -513,6 +518,8 @@ production operation:
 
 - [OTTL Functions Reference](filters-and-transformations/ottl-functions-reference.md)
   — Complete reference for OTTL expressions in filter and transform processors
+- [Collector Memory and Garbage Collection](collector-memory-and-gc.md)
+  — memory limits, memory_limiter, GOMEMLIMIT, GOGC and GOMAXPROCS
 - [Recommended Collector Configuration](recommended-collector-configuration.md)
   — production settings for compression, batching, retries, and memory
   management
