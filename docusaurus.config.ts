@@ -197,6 +197,7 @@ const config: Config = {
       {
         docsDir: [
           { path: "docs", routeBasePath: "/", label: "Documentation" },
+          { path: "capo", routeBasePath: "/capo", label: "Capo" },
           {
             path: "src/pages",
             routeBasePath: "/",
@@ -215,6 +216,16 @@ const config: Config = {
         path: "scope",
         routeBasePath: "scope",
         sidebarPath: "./sidebarsScope.ts",
+        sidebarCollapsed: false,
+      },
+    ],
+    [
+      "@docusaurus/plugin-content-docs",
+      {
+        id: "capo",
+        path: "capo",
+        routeBasePath: "capo",
+        sidebarPath: "./sidebarsCapo.ts",
         sidebarCollapsed: false,
       },
     ],
@@ -251,7 +262,7 @@ const config: Config = {
         // The Scout API reference lives under docs/api/ in the default docs
         // instance, whose routeBasePath is "/", so it is indexed by the
         // first entry here. No extra entry is needed for it.
-        docsRouteBasePath: ["/", "/scope"],
+        docsRouteBasePath: ["/", "/scope", "/capo"],
         blogRouteBasePath: "/blog",
         language: ["en"],
         searchBarShortcutHint: false,
@@ -327,10 +338,10 @@ const config: Config = {
           label: "Scout",
         },
         {
-          to: "/scope/",
-          label: "Scope",
+          to: "/capo/",
+          label: "Capo",
           position: "left",
-          activeBaseRegex: "/scope/",
+          activeBaseRegex: "/capo/",
         },
         {
           to: "/blog",
