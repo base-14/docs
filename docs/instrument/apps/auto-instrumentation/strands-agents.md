@@ -104,22 +104,22 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `strands-agents` | 1.57.1, with the `otel` and `ollama` extras |
-| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.0 |
-| `opentelemetry-exporter-otlp-proto-http` | 1.45.0 |
-| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.66b0 |
-| `fastapi` | 0.163.1 |
+| `strands-agents` | 1.69.0, with the `otel` and `ollama` extras |
+| `ollama` (Python client) | 0.6.3 |
+| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.3 |
+| `opentelemetry-exporter-otlp-proto-http` | 1.45.3 |
+| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.66b3 |
+| `fastapi` | 0.165.0 |
 | Python | 3.14 |
-| Ollama | 0.34.2, with `qwen3.5:9B` and `gemma4:e2b` |
-| OpenTelemetry Collector Contrib | 0.161.0 |
+| Ollama | 0.40.21, with `qwen3.5:9B` and `gemma4:e2b` |
+| OpenTelemetry Collector Contrib | 0.166.0 |
 | Example | [`ai-filing-analyst`](https://github.com/base-14/examples/tree/main/python/ai-filing-analyst) |
 
-Last verified 2026-09-27 with Strands Agents 1.57.1, against
-[`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai)
-at commit `e57c543` (2026-09-24). The GenAI conventions are in Development
-status, so attribute names can change between Strands releases. Pin
-`strands-agents` to an exact version and re-check the spans after each
-upgrade.
+Last verified 2026-12-08 with Strands Agents 1.69.0. The
+[GenAI conventions](https://github.com/open-telemetry/semantic-conventions-genai)
+are in Development status, so attribute names can change between Strands
+releases. Pin `strands-agents` to an exact version and re-check the spans
+after each upgrade.
 
 The example uses Strands' Ollama model provider. Strands opens its spans in
 the agent loop and the tool executor, not in the model classes, so the span
@@ -137,9 +137,9 @@ import TabItem from '@theme/TabItem';
 ```
 
 ```bash showLineNumbers title="Terminal"
-uv add "strands-agents[otel,ollama]==1.57.1" \
-  opentelemetry-sdk==1.45.0 \
-  opentelemetry-exporter-otlp-proto-http==1.45.0
+uv add "strands-agents[otel,ollama]==1.69.0" \
+  opentelemetry-sdk==1.45.3 \
+  opentelemetry-exporter-otlp-proto-http==1.45.3
 ```
 
 ```mdx-code-block
@@ -148,9 +148,9 @@ uv add "strands-agents[otel,ollama]==1.57.1" \
 ```
 
 ```bash showLineNumbers title="Terminal"
-pip install "strands-agents[otel,ollama]==1.57.1" \
-  opentelemetry-sdk==1.45.0 \
-  opentelemetry-exporter-otlp-proto-http==1.45.0
+pip install "strands-agents[otel,ollama]==1.69.0" \
+  opentelemetry-sdk==1.45.3 \
+  opentelemetry-exporter-otlp-proto-http==1.45.3
 ```
 
 ```mdx-code-block
@@ -163,7 +163,7 @@ OTLP HTTP exporter, which `StrandsTelemetry` uses. The `ollama` extra installs
 the client behind `OllamaModel`. For another provider, install its extra
 instead, such as `openai`, `anthropic`, `gemini`, `mistral` or `litellm`.
 Amazon Bedrock needs no extra. For logs,
-add `opentelemetry-instrumentation-logging==0.66b0`.
+add `opentelemetry-instrumentation-logging==0.66b3`.
 
 ## Quick Start
 
@@ -239,49 +239,57 @@ build the providers yourself, as in [Configuration](#configuration).
 Strands reads the global tracer and meter providers when it first needs them.
 Set both before the first agent is built and Strands uses them, with your
 resource. The example does this in `telemetry.py` and does not call
-`StrandsTelemetry`:
+`StrandsTelemetry`. Imports are left out:
 
 ```python showLineNumbers title="telemetry.py (condensed)"
-import logging
+def build_tracer_provider(
+    exporter: SpanExporter,
+    resource: Resource,
+    processor: Callable[[SpanExporter], SpanProcessor] = BatchSpanProcessor,
+) -> TracerProvider:
+    provider = TracerProvider(resource=resource)
+    provider.add_span_processor(processor(exporter))
+    return provider
 
-from opentelemetry import metrics, trace
-from opentelemetry._logs import set_logger_provider
-from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
-from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
-from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-from opentelemetry.instrumentation.logging.handler import LoggingHandler
-from opentelemetry.sdk._logs import LoggerProvider
-from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
-from opentelemetry.sdk.metrics import MeterProvider
-from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
-from opentelemetry.sdk.resources import Resource
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+def build_meter_provider(reader: MetricReader, resource: Resource) -> MeterProvider:
+    return MeterProvider(resource=resource, metric_readers=[reader])
+
+
+def build_logger_provider(exporter: LogRecordExporter, resource: Resource) -> LoggerProvider:
+    provider = LoggerProvider(resource=resource)
+    provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
+    return provider
+
+
+def install_logging(provider: LoggerProvider) -> None:
+    set_logger_provider(provider)
+    handler = LoggingHandler(logger_provider=provider)
+    logging.getLogger().addHandler(handler)
 
 
 def configure_telemetry() -> None:
-    resource = Resource.create()
-
-    tracer_provider = TracerProvider(resource=resource)
-    tracer_provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
-    trace.set_tracer_provider(tracer_provider)
-
-    metrics.set_meter_provider(
-        MeterProvider(
-            resource=resource,
-            metric_readers=[PeriodicExportingMetricReader(OTLPMetricExporter())],
+    apply_content_capture_setting()
+    resource = build_resource()
+    trace.set_tracer_provider(
+        build_tracer_provider(
+            CostAndErrorAttributingSpanExporter(OTLPSpanExporter(), MODEL_PROVIDER), resource
         )
     )
-
-    logger_provider = LoggerProvider(resource=resource)
-    logger_provider.add_log_record_processor(BatchLogRecordProcessor(OTLPLogExporter()))
-    set_logger_provider(logger_provider)
-    logging.getLogger().addHandler(LoggingHandler(logger_provider=logger_provider))
+    metrics.set_meter_provider(
+        build_meter_provider(PeriodicExportingMetricReader(OTLPMetricExporter()), resource)
+    )
+    install_logging(build_logger_provider(OTLPLogExporter(), resource))
+    correlate_console_logs()
+    instrument_libraries()
 ```
 
-The example also wraps the span exporter to add cost and `error.type`, maps
-the content capture variable onto Strands' redaction, and instruments httpx
-and psycopg. FastAPI traces its own requests. Each is covered below.
+`build_resource` calls `Resource.create`, which reads `OTEL_SERVICE_NAME` and
+`OTEL_RESOURCE_ATTRIBUTES`, and adds a `service.instance.id` per process and
+`base14.filing.framework`. The example also wraps the span exporter to add
+cost and `error.type`, maps the content capture variable onto Strands'
+redaction, and instruments httpx and psycopg. FastAPI traces its own requests.
+Each is covered below.
 
 ### FastAPI Requests
 
@@ -315,7 +323,9 @@ earlier, see [FastAPI](./fast-api.md#fastapi-0141-and-earlier).
 | `OTEL_PYTHON_LOG_CORRELATION` | `true` | The example. Adds trace and span IDs to console log lines. |
 
 Set `OTEL_SEMCONV_STABILITY_OPT_IN` before the first agent runs. Without it,
-Strands writes message content as span events instead of attributes.
+Strands follows the older conventions: `gen_ai.system` in place of
+`gen_ai.provider.name`, and the system prompt and tool content as
+per-message span events.
 
 ## What Strands Emits
 
@@ -352,26 +362,42 @@ figure, which adds a cycle with `chat` and `execute_tool query_facts`.
 
 The convention attributes worth knowing, with the opt-in set:
 
-- `gen_ai.agent.name` on `invoke_agent`.
+- `gen_ai.operation.name` on every span.
+- `gen_ai.agent.name` and `gen_ai.system_instructions` on `invoke_agent`.
 - `gen_ai.request.model` on `invoke_agent` and `chat`.
 - `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` on each `chat`,
-  and the run's totals on `invoke_agent`.
-- `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.call.arguments` and
-  `gen_ai.tool.call.result` on `execute_tool`.
-- `gen_ai.system_instructions`, `gen_ai.input.messages` and
-  `gen_ai.output.messages` when content is captured.
+  and the run's totals on `invoke_agent`, with
+  `gen_ai.usage.cache_read.input_tokens` and
+  `gen_ai.usage.cache_creation.input_tokens`.
+- `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.description` and
+  `gen_ai.tool.call.arguments` on `execute_tool`, and
+  `gen_ai.tool.call.result` when the tool succeeds.
+- `gen_ai.input.messages` and `gen_ai.output.messages` on
+  `gen_ai.client.inference.operation.details` span events of `invoke_agent`,
+  `chat` and `execute_tool`.
 
 Strands also writes keys of its own that the conventions do not define:
 
 - `gen_ai.agent.tools` on `invoke_agent`, listing the agent's tools.
-- `gen_ai.tool.status` on `execute_tool`, `success` or `error`.
+- `gen_ai.tool.status` on `execute_tool`, `success` or `error`, and
+  `gen_ai.tool.json_schema` with the tool's input schema.
 - `gen_ai.usage.prompt_tokens`, `gen_ai.usage.completion_tokens` and
   `gen_ai.usage.total_tokens` beside the convention token counts.
 - `gen_ai.server.request.duration` and `gen_ai.server.time_to_first_token` on
   `chat`, which the conventions define as metrics, not span attributes.
+- `gen_ai.event.start_time` and `gen_ai.event.end_time` on every span, and
+  `event_loop.cycle_id` and `event_loop.parent_cycle_id` on
+  `execute_event_loop_cycle`.
 
-Add the `gen_ai_tool_definitions` token to `OTEL_SEMCONV_STABILITY_OPT_IN`,
-comma separated, to record `gen_ai.tool.definitions` on the agent span.
+Strands reads more tokens from `OTEL_SEMCONV_STABILITY_OPT_IN`, comma
+separated:
+
+- `gen_ai_span_attributes_only` records `gen_ai.input.messages` and
+  `gen_ai.output.messages` as span attributes instead of span events.
+- `gen_ai_tool_definitions` records `gen_ai.tool.definitions` on the agent
+  span.
+- `gen_ai_usage_on_model_spans_only` keeps token counts off `invoke_agent`,
+  for backends that sum tokens across every span.
 
 ### Strands Metrics
 
@@ -387,9 +413,9 @@ Strands records these through the global meter provider:
 | `strands.tool.duration` | Tool call duration. |
 
 These are Strands' own names, not the `gen_ai.client.*` metrics from the
-conventions. The token and cycle metrics carry no model or agent attribute,
-and the tool metrics carry `tool_name`. For token usage by model, use the
-`chat` spans.
+conventions. None of them carries a model or agent attribute. The cycle
+metrics carry `event_loop_cycle_id`, and the tool metrics carry `tool_name` and
+`tool_use_id`. For token usage by model, use the `chat` spans.
 
 ## Trace Attributes
 
@@ -398,17 +424,47 @@ them onto every span of that agent's run, not only `invoke_agent`. Strands
 applies them after its own attributes, so a key you set replaces Strands'
 value for it:
 
-```python showLineNumbers title="frameworks/strands.py (condensed)"
-def _attributes(request: QuestionRequest, config: AgentConfig, prompt: Prompt, model_id: str) -> dict[str, str | int]:
+```python showLineNumbers title="frameworks/strands.py"
+def _attributes(
+    request: QuestionRequest, config: AgentConfig, prompt: Prompt, model_id: str
+) -> dict[str, str | int]:
+    return {
+        "gen_ai.provider.name": PROVIDER_NAME,
+        **server_attributes(config),
+        **question_attributes(request, config),
+        **agent_attributes(config, prompt, model_id),
+    }
+```
+
+The helpers live in `agents.py`, shared by every framework adapter:
+
+```python showLineNumbers title="agents.py (condensed)"
+PROVIDER_NAME = "ollama"
+OLLAMA_DEFAULT_PORT = 11434
+
+
+def server_attributes(config: AgentConfig) -> dict[str, str | int]:
     server = urlsplit(config.ollama_base_url)
     return {
-        "gen_ai.provider.name": "ollama",
         "server.address": server.hostname or "",
-        "server.port": server.port or 11434,
+        "server.port": server.port or OLLAMA_DEFAULT_PORT,
+    }
+
+
+def question_attributes(request: QuestionRequest, config: AgentConfig) -> dict[str, str | int]:
+    return {
         "gen_ai.conversation.id": request.question_id,
         "base14.filing.question_id": request.question_id,
+        "base14.filing.ticker": request.ticker,
+        "base14.filing.cik": request.cik,
+        "base14.filing.fixture_date": config.fixture_date or "unknown",
+    }
+
+
+def agent_attributes(config: AgentConfig, prompt: Prompt, model_id: str) -> dict[str, str | int]:
+    return {
         "base14.prompt.version": prompt.version,
-        "base14.gen_ai.model.digest": config.digests.get(model_id, "unknown"),
+        "base14.gen_ai.model.digest": config.digests.get(model_id, UNKNOWN_DIGEST),
     }
 ```
 
@@ -428,35 +484,50 @@ conventions own `gen_ai.*`.
 
 ```python showLineNumbers title="frameworks/strands.py (condensed)"
 ranking = Agent(
-    name="ranking",
+    name=RANKING_NAME,
     model=models(config.ranking_model),
     tools=strands_tools(tools.ranking),
+    system_prompt=config.ranking_prompt.system,
     hooks=[budget_hook],
     trace_attributes=_attributes(request, config, config.ranking_prompt, config.ranking_model),
+    conversation_manager=SlidingWindowConversationManager(window_size=WINDOW_SIZE),
     callback_handler=None,
 )
+model = models(config.analyst_model)
 analyst = Agent(
-    name="analyst",
-    model=models(config.analyst_model),
-    tools=[*strands_tools(tools.analyst), ranking.as_tool(name="rank_among_filers", description=RANKING_TOOL_DESCRIPTION)],
+    name=ANALYST_NAME,
+    model=model,
+    tools=[
+        *strands_tools(tools.analyst),
+        ranking.as_tool(name=RANKING_TOOL_NAME, description=RANKING_TOOL_DESCRIPTION),
+    ],
     structured_output_model=FilingAnswer,
+    system_prompt=analyst_instructions(config, FINISH_RULE),
     hooks=[budget_hook, RankingHook(collector)],
     trace_attributes=_attributes(request, config, config.analyst_prompt, config.analyst_model),
+    conversation_manager=SlidingWindowConversationManager(window_size=WINDOW_SIZE),
     callback_handler=None,
 )
 ```
+
+`RANKING_NAME` is `ranking`, `ANALYST_NAME` is `analyst` and
+`RANKING_TOOL_NAME` is `rank_among_filers`.
 
 A tool that fails inside the inner agent reaches the inner agent as a tool
 result, and the run carries on. The failed call shows only on the inner span,
 such as `execute_tool frame_values` with error status. The outer
 `execute_tool rank_among_filers` span ends without error. When the inner
-agent itself fails or is cancelled, the outer span ends with error status.
+agent itself fails or is cancelled, the outer span ends with error status and
+no recorded exception.
 
 The outer agent reads only the inner agent's reply text. A small model can
 drop facts from that reply, such as the frame or the accession number. The
 example's `RankingHook`, on `AfterToolCallEvent`, appends the frame's
 facts to the reply as the tool returned them, and replaces the reply with a
-fixed line when the frames fetch failed.
+fixed line when the frames fetch failed. Strands ends the tool span before
+`AfterToolCallEvent`, so `gen_ai.tool.call.result` on
+`execute_tool rank_among_filers` holds the inner agent's reply without the
+hook's change.
 
 ## Structured Output
 
@@ -468,19 +539,25 @@ comes back to the model as a tool error to fix. In the trace:
   ends with error status and `gen_ai.tool.status=error`. Strands records no
   exception on it, so an exporter that derives `error.type` has only the
   `_OTHER` fallback.
-- When the model ends a turn without calling the tool, Strands forces one more
-  turn with `tool_choice`. `OllamaModel` ignores `tool_choice` with a warning,
-  so on Ollama the retry depends on the model.
-- A second end of turn without the tool raises `StructuredOutputException`,
-  and `invoke_agent` ends with error status.
+- When the model ends a turn without calling the tool, Strands adds a prompt
+  and forces one more turn with `tool_choice`. `OllamaModel` ignores
+  `tool_choice` with a warning, so on that turn Strands sends only the
+  structured output tool, and accepts a text reply that validates as the
+  answer.
+- When the forced turn also ends without a valid answer, Strands raises
+  `StructuredOutputException`. The last `execute_event_loop_cycle` and
+  `invoke_agent` end with error status.
 
-Validation has no retry limit of its own. The call budget below bounds it.
+Failed attempts are unbounded unless `limits` sets
+`structured_output_attempts`. The example leaves it unset, and the call budget
+below bounds the attempts.
 
 ## Budgets
 
-Strands has two native stops. `invoke_async(limits=Limits(...))` caps turns
-and tokens for one agent, and `cancel_signal` takes a `threading.Event` for a
-wall-clock timeout. Both end the run without error status, with a `limit_*`
+Strands has two native stops. `invoke_async(limits=Limits(...))` caps turns,
+tokens and failed structured output attempts for the request, including
+agents attached with `as_tool`. `cancel_signal` takes a `threading.Event` for
+a wall-clock timeout. Both end the run without error status, with a `limit_*`
 or `cancelled` stop reason on the result.
 
 Strands reads `cancel_signal` between stream chunks, cycles and tools. A model
@@ -488,28 +565,54 @@ call or tool that stalls does not see it. The example wraps the run in
 `asyncio.wait_for` with two seconds of grace, so a stalled call is cancelled
 outright.
 
-`limits` counts one agent only. The example counts model and tool calls across
-both agents with a hook shared by both, around a plain `CallBudget` counter:
+`limits` counts turns, not tool calls, and a limit stop carries no error
+status. The example counts model and tool calls across both agents with a
+hook shared by both, around a plain `CallBudget` counter:
 
 ```python showLineNumbers title="frameworks/strands.py (condensed)"
+class _OverBudgetTool(AgentTool):
+    def __init__(self, tool: AgentTool, exceeded: BudgetExceeded) -> None:
+        super().__init__()
+        self._tool = tool
+        self._exceeded = exceeded
+
+    async def stream(
+        self, tool_use: ToolUse, invocation_state: dict[str, Any], **kwargs: Any
+    ) -> ToolGenerator:
+        raise self._exceeded
+        yield
+
+
 class BudgetHook(HookProvider):
+    def __init__(self, budget: CallBudget) -> None:
+        self._budget = budget
+
     def register_hooks(self, registry: HookRegistry, **kwargs: Any) -> None:
         registry.add_callback(BeforeModelCallEvent, self._on_model_call)
         registry.add_callback(BeforeToolCallEvent, self._on_tool_call)
 
     def _on_model_call(self, event: BeforeModelCallEvent) -> None:
-        self._budget.count_model()  # raises past the budget
+        self._budget.count_model()
 
     def _on_tool_call(self, event: BeforeToolCallEvent) -> None:
         exceeded = self._budget.count_tool()
-        if exceeded is not None:
-            trace.get_current_span().set_attribute("error.type", BUDGET_ERROR_TYPE)
-            event.cancel_tool = str(exceeded)
+        if exceeded is not None and event.selected_tool is not None:
+            event.selected_tool = _OverBudgetTool(event.selected_tool, exceeded)
 ```
 
-A model call over the budget raises, which ends `invoke_agent` with error
-status. A tool call over the budget is cancelled with `event.cancel_tool`
-instead of raising. See [Known Gaps](#known-gaps) for why.
+`_OverBudgetTool` also passes through the wrapped tool's `tool_name`,
+`tool_spec` and `tool_type`. `count_model` raises `BudgetExceeded` past the
+budget, and `count_tool` returns it. The first stop is sticky, so every later
+call sees it.
+
+A tool call over the budget runs the stand-in, which raises inside the
+`execute_tool` span. The span ends with error status and the exception, and
+the model gets the error as a tool result. The model call that follows raises
+in its hook before a `chat` span opens, which ends the
+`execute_event_loop_cycle` and `invoke_agent` spans with error status. The
+hook swaps the tool rather than setting `event.cancel_tool`, because a call
+cancelled in `BeforeToolCallEvent` has no tool span. See
+[Known Gaps](#known-gaps).
 
 ## Logs and Trace Correlation
 
@@ -542,10 +645,12 @@ the trace context already.
 
 ## Content Capture and Redaction
 
-With the opt-in set, Strands records system instructions, messages, tool
-arguments and tool results as span attributes. Strands does not read
-`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`. It redacts those
-attributes when `OTEL_SEMCONV_STABILITY_OPT_IN` carries a
+With the opt-in set, Strands records system instructions, tool arguments and
+tool results as span attributes, and messages as span events. Strands does
+not read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`. It redacts
+`gen_ai.system_instructions`, `gen_ai.input.messages`,
+`gen_ai.output.messages`, `gen_ai.tool.call.arguments` and
+`gen_ai.tool.call.result` when `OTEL_SEMCONV_STABILITY_OPT_IN` carries a
 `gen_ai_unredacted_attributes=` token, and an empty list after the `=`
 redacts all of them.
 
@@ -553,16 +658,26 @@ The example maps the capture variable onto that token before the first agent
 is built:
 
 ```python showLineNumbers title="telemetry.py (condensed)"
-def apply_content_capture_setting() -> None:
-    if os.environ.get("OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT", "true").strip().lower() != "false":
+CAPTURE_CONTENT_VARIABLE = "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
+SEMCONV_OPT_IN_VARIABLE = "OTEL_SEMCONV_STABILITY_OPT_IN"
+UNREDACTED_TOKEN_PREFIX = "gen_ai_unredacted_attributes="
+REDACT_ALL_TOKEN = UNREDACTED_TOKEN_PREFIX
+
+
+def apply_content_capture_setting(environ: MutableMapping[str, str] | None = None) -> None:
+    env = os.environ if environ is None else environ
+    if env.get(CAPTURE_CONTENT_VARIABLE, "true").strip().lower() != "false":
         return
-    tokens = [t.strip() for t in os.environ.get("OTEL_SEMCONV_STABILITY_OPT_IN", "").split(",") if t.strip()]
-    if not any(t.startswith("gen_ai_unredacted_attributes=") for t in tokens):
-        os.environ["OTEL_SEMCONV_STABILITY_OPT_IN"] = ",".join([*tokens, "gen_ai_unredacted_attributes="])
+    tokens = [token.strip() for token in env.get(SEMCONV_OPT_IN_VARIABLE, "").split(",")]
+    tokens = [token for token in tokens if token]
+    if any(token.startswith(UNREDACTED_TOKEN_PREFIX) for token in tokens):
+        return
+    env[SEMCONV_OPT_IN_VARIABLE] = ",".join([*tokens, REDACT_ALL_TOKEN])
 ```
 
 Token counts and the other attributes are recorded either way. To keep a few
-attributes readable, list them after the `=`.
+attributes readable, list them after the `=`, separated by `;`. A trailing
+`*` matches a prefix, such as `gen_ai.tool.*`.
 
 ## Adding Cost and Error Type with a Span Exporter
 
@@ -576,6 +691,9 @@ way out:
 - `base14.gen_ai.cost` on each `chat` span, from the token counts and a price
   table. A model with no price, such as a local Ollama model, gets 0 and
   `base14.gen_ai.cost.simulated=true`.
+- `gen_ai.provider.name=ollama` on each `chat` span that names another
+  provider. The exporter is shared with the example's other framework
+  adapters. On Strands, `trace_attributes` already sets it.
 
 A finished span's attributes are frozen, so the exporter rebuilds each span it
 changes. See `CostAndErrorAttributingSpanExporter` in the example's
@@ -583,33 +701,49 @@ changes. See `CostAndErrorAttributingSpanExporter` in the example's
 
 ## Known Gaps
 
-As of Strands Agents 1.57.1, verified 2026-09-27:
+As of Strands Agents 1.69.0, verified 2026-12-08:
 
 - **`gen_ai.provider.name` is `strands-agents`** on every span, not the model
   provider, and no span carries `server.address` or `server.port`. Without an
   override, Scout attributes every model call to `strands-agents`. Set all
   three through `trace_attributes`.
-- **No `error.type`.** A failed span gets error status and a recorded
-  exception only. Add `error.type` in a span exporter.
+- **No `error.type`.** A failed span gets error status and, for most
+  failures, a recorded exception. Add `error.type` in a span exporter.
+- **Some failed tool spans have no exception.** A structured output
+  validation failure and a failed agent called as a tool end with error
+  status and a message only, so a derived `error.type` is `_OTHER`.
 - **No OTLP logs.** Add the `LoggingHandler` yourself.
 - **Metric names are Strands' own.** It records `strands.*` metrics, not the
   `gen_ai.client.*` ones.
+- **Cycle and tool metrics carry a per-call ID.** `event_loop_cycle_id` on
+  the cycle metrics and `tool_use_id` on the tool metrics make one series per
+  cycle or tool call. Drop the attributes in the collector or with an SDK
+  view to keep the series count bounded.
 - **No cache token metrics on Ollama.**
   `strands.event_loop.cache_read.input.tokens` and
   `strands.event_loop.cache_write.input.tokens` are recorded only when the
   provider reports prompt caching, and Ollama does not.
-- **A tool hook that raises loses the tool span.** Strands opens
-  `execute_tool` before `BeforeToolCallEvent` and does not end it when a hook
-  raises, so the span is never exported. Cancel the tool with
-  `event.cancel_tool` instead.
+- **Message content is on span events by default.** `gen_ai.input.messages`
+  and `gen_ai.output.messages` go on
+  `gen_ai.client.inference.operation.details` events. Add
+  `gen_ai_span_attributes_only` to `OTEL_SEMCONV_STABILITY_OPT_IN` to record
+  them as span attributes.
+- **A tool stopped by a hook has no tool span.** Strands opens `execute_tool`
+  after `BeforeToolCallEvent`, so a call cancelled with `event.cancel_tool`,
+  or a hook that raises, records no span. Swap `event.selected_tool` for a
+  tool that raises, as the example's budget does.
 - **An agent called as a tool hides its failures from the outer span.** When
   a tool inside the inner agent fails, the outer `execute_tool` span still
   ends without error. The failure shows only on the inner span.
+- **The tool span misses `AfterToolCallEvent` changes.** Strands ends
+  `execute_tool` before the hook runs, so a result the hook rewrites is not
+  what `gen_ai.tool.call.result` shows.
 - **`cancel_signal` does not interrupt a call in flight.** Strands checks it
   between stream chunks, cycles and tools. Bound the whole run with
   `asyncio.wait_for` as well.
-- **`tool_choice` is ignored on Ollama**, so a forced structured output turn
-  is not forced.
+- **`tool_choice` is ignored on Ollama.** The forced structured output turn
+  offers only the structured output tool, but the model can still answer in
+  text.
 - **`StrandsTelemetry` sets its own resource**, with `service.version` set to
   the Strands version.
 - **Capture is not read from the standard variable.** Map
@@ -715,9 +849,12 @@ That is Strands' default. Set `gen_ai.provider.name` in `trace_attributes`.
 
 ### No message content on spans
 
-`OTEL_SEMCONV_STABILITY_OPT_IN` is missing `gen_ai_latest_experimental`, so
-content went to span events, or a `gen_ai_unredacted_attributes=` token is
-redacting it. Strands reads the variable once, so restart after changing it.
+Messages are on `gen_ai.client.inference.operation.details` span events
+unless `OTEL_SEMCONV_STABILITY_OPT_IN` carries `gen_ai_span_attributes_only`.
+Without `gen_ai_latest_experimental`, Strands writes the older per-message
+events instead. A `gen_ai_unredacted_attributes=` token redacts content that
+is not listed after the `=`. Strands reads the variable once, so restart after
+changing it.
 
 ### Metrics carry a different resource from spans
 
@@ -726,7 +863,9 @@ resource. Build the meter provider yourself.
 
 ### A tool span is missing from a trace
 
-A `BeforeToolCallEvent` hook raised. Set `event.cancel_tool` instead.
+A `BeforeToolCallEvent` hook raised or set `event.cancel_tool`, and the tool
+span opens only after the hook. To keep the span, swap `event.selected_tool`
+for a tool that raises, as in [Budgets](#budgets).
 
 ### Console log lines have no trace ID
 
@@ -771,8 +910,9 @@ Yes, Strands records `gen_ai.usage.input_tokens` and `output_tokens` on each
 
 ### Does Strands record cost?
 
-No, Strands records token counts but not cost. Add a cost attribute in a span
-exporter, as in
+No, Strands records token counts but no cost on spans or metrics. Its
+`cost-estimator` extra reports estimates as stream events, not telemetry. Add
+a cost attribute in a span exporter, as in
 [Adding Cost and Error Type](#adding-cost-and-error-type-with-a-span-exporter).
 
 ### How do I trace one Strands agent calling another?
@@ -782,7 +922,7 @@ Attach the inner agent with `as_tool`. It runs inside the outer agent's
 
 ### Why is gen_ai.provider.name strands-agents?
 
-Strands 1.57.1 writes its own name there. Override it in `trace_attributes`.
+Strands writes its own name there. Override it in `trace_attributes`.
 
 ## What's Next?
 
@@ -824,7 +964,8 @@ ai-filing-analyst/
 `-- src/filing_analyst/
     |-- telemetry.py             providers, logging, redaction, cost and error attributes
     |-- frameworks/strands.py    the two agents, trace attributes, budget and ranking hooks
-    |-- agents.py                what every framework adapter shares
+    |-- frameworks/strands_faults.py  the model wrapper that injects model faults
+    |-- agents.py                what every framework adapter shares, including the trace attributes
     |-- budget.py                the call budget counter
     |-- tools.py                 query_facts, compute_ratio, frame_values
     `-- verifier.py              the grounding check

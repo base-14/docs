@@ -104,20 +104,20 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `openai-agents` | 0.24.0 |
-| `openai` | 3.42.0 |
+| `openai-agents` | 0.26.2 |
+| `openai` | 3.51.0 |
 | `opentelemetry-instrumentation-genai-openai-agents` | 1.3b0 |
 | `opentelemetry-instrumentation-genai-openai` | 1.3b0 |
-| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.2 |
-| `opentelemetry-exporter-otlp-proto-http` | 1.45.2 |
-| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.66b2 |
-| `fastapi` | 0.163.1 |
+| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.3 |
+| `opentelemetry-exporter-otlp-proto-http` | 1.45.3 |
+| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.66b3 |
+| `fastapi` | 0.165.0 |
 | Python | 3.14 |
-| Ollama | 0.34.2, with `qwen3.5:9B` and `gemma4:e2b` |
-| OpenTelemetry Collector Contrib | 0.163.1 |
+| Ollama | 0.40.21, with `qwen3.5:9B` and `gemma4:e2b` |
+| OpenTelemetry Collector Contrib | 0.166.0 |
 | Example | [`ai-filing-analyst`](https://github.com/base-14/examples/tree/main/python/ai-filing-analyst) with `FILING_FRAMEWORK=openai-agents` |
 
-Last verified 2026-09-29 with the OpenAI Agents SDK 0.22.3. The GenAI
+Last verified 2026-12-08 with the OpenAI Agents SDK 0.26.2. The GenAI
 conventions are in Development status and both instrumentations are betas,
 so attribute names can change between releases. Pin all three packages to
 exact versions and re-check the spans after each upgrade.
@@ -133,11 +133,11 @@ import TabItem from '@theme/TabItem';
 ```
 
 ```bash showLineNumbers title="Terminal"
-uv add openai-agents==0.22.3 \
+uv add openai-agents==0.26.2 \
   opentelemetry-instrumentation-genai-openai-agents==1.3b0 \
   opentelemetry-instrumentation-genai-openai==1.3b0 \
-  opentelemetry-sdk==1.45.0 \
-  opentelemetry-exporter-otlp-proto-http==1.45.0
+  opentelemetry-sdk==1.45.3 \
+  opentelemetry-exporter-otlp-proto-http==1.45.3
 ```
 
 ```mdx-code-block
@@ -146,11 +146,11 @@ uv add openai-agents==0.22.3 \
 ```
 
 ```bash showLineNumbers title="Terminal"
-pip install openai-agents==0.22.3 \
+pip install openai-agents==0.26.2 \
   opentelemetry-instrumentation-genai-openai-agents==1.3b0 \
   opentelemetry-instrumentation-genai-openai==1.3b0 \
-  opentelemetry-sdk==1.45.0 \
-  opentelemetry-exporter-otlp-proto-http==1.45.0
+  opentelemetry-sdk==1.45.3 \
+  opentelemetry-exporter-otlp-proto-http==1.45.3
 ```
 
 ```mdx-code-block
@@ -160,7 +160,7 @@ pip install openai-agents==0.22.3 \
 
 Both instrumentations need `opentelemetry-api` 1.43 or later. The agents
 instrumentation emits no model-call spans. The OpenAI client instrumentation
-adds them. For logs, add `opentelemetry-instrumentation-logging==0.66b0`.
+adds them. For logs, add `opentelemetry-instrumentation-logging==0.66b3`.
 
 ## Quick Start
 
@@ -320,6 +320,9 @@ POST /questions
 |       |       |-- execute_tool frame_values
 |       |       |   `-- GET                    SEC frames API
 |       |       `-- chat gemma4:e2b
+|       `-- chat qwen3.5:9B                    ends in text
+|-- invoke_workflow Agent workflow             the reminder run
+|   `-- invoke_agent analyst
 |       |-- chat qwen3.5:9B
 |       `-- execute_tool FilingAnswer          the typed answer
 `-- filing.verify_answer                       hand-written
@@ -334,8 +337,9 @@ own, so both agents share one trace.
 
 The model decides the tool calls, so the shape varies between runs of the
 same question. When the analyst ends a run in text without calling
-`FilingAnswer`, the example runs it once more with a reminder, which adds a
-second `invoke_workflow` under the server span.
+`FilingAnswer`, as in this trace, the example runs it once more with a
+reminder, which adds a second `invoke_workflow` under the server span. A run
+that calls `FilingAnswer` the first time has one `invoke_workflow`.
 
 The attributes worth knowing:
 
@@ -345,7 +349,8 @@ The attributes worth knowing:
   `invoke_agent` and `chat`.
 - `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.response.id`,
   `gen_ai.response.finish_reasons`, `gen_ai.request.temperature`,
-  `server.address` and `server.port` on `chat`.
+  `server.address`, `server.port` and `openai.response.system_fingerprint`
+  on `chat`.
 - `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` and
   `gen_ai.usage.cache_read.input_tokens` on `chat`.
 - `gen_ai.tool.name` and `gen_ai.tool.type` on `execute_tool`, plus
@@ -355,7 +360,8 @@ The attributes worth knowing:
   `gen_ai.tool.definitions` on `chat` when content is captured.
 
 `gen_ai.provider.name` is `openai` on `chat`, whichever server the client
-reached. `invoke_agent` carries no model or provider.
+reached. `invoke_agent` carries no model, provider or server address. The
+example's span processor adds `server.address` and `server.port` to it.
 
 ### OpenAI Agents SDK Metrics
 
@@ -363,7 +369,7 @@ The two instrumentations record these through the global meter provider:
 
 | Metric | What it measures | Attributes |
 | --- | --- | --- |
-| `gen_ai.client.operation.duration` | Model call duration. | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `server.address`, `server.port`. |
+| `gen_ai.client.operation.duration` | Model call duration. | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `server.address`, `server.port`, `openai.response.system_fingerprint`. |
 | `gen_ai.client.token.usage` | Tokens per model call. | The above, plus `gen_ai.token.type`. |
 | `gen_ai.invoke_workflow.duration` | Workflow duration. | `gen_ai.workflow.name`. |
 | `gen_ai.invoke_agent.duration` | Agent run duration. | `gen_ai.agent.name`, and `error.type` on a failed run. |
@@ -371,7 +377,8 @@ The two instrumentations record these through the global meter provider:
 
 `gen_ai.provider.name` on the client metrics is `openai` on any
 OpenAI-compatible server. Filter them by `server.address` to tell servers
-apart.
+apart. A failed agent run or tool call records `error.type` `_OTHER` on its
+duration metric.
 
 ## Request Attributes
 
@@ -379,16 +386,17 @@ apart.
 instrumentations take none, so the example uses a span processor. It sets the
 request's attributes in a context variable around the run, and the processor
 copies them onto each GenAI span as it starts, picking the agent's prompt
-version and model digest from the span's agent name or model:
+version, model digest and model server from the span's agent name or model:
 
 ```python showLineNumbers title="telemetry.py (condensed)"
 class AgentRunAttributesProcessor(SpanProcessor):
-    def on_start(self, span: Span, parent_context: Context | None = None) -> None:
+    def on_start(self, span: Span, parent_context: otel_context.Context | None = None) -> None:
         run = _agent_run.get()
         if run is None or not span.name.startswith(GEN_AI_SPAN_PREFIXES):
             return
         attributes = span.attributes or {}
-        added = {**run.question, **_agent_or_model(run, span.name, attributes)}
+        added: dict[str, AttributeValue] = dict(run.question)
+        added.update(_agent_or_model(run, span.name, attributes))
         span.set_attributes({key: value for key, value in added.items() if key not in attributes})
 ```
 
@@ -403,29 +411,33 @@ another agent. `custom_output_extractor` decides what the outer agent reads:
 
 ```python showLineNumbers title="frameworks/openai_agents.py (condensed)"
 ranking = Agent(
-    name="ranking",
+    name=RANKING_NAME,
     instructions=config.ranking_prompt.system,
-    model=models(config.ranking_model),
-    model_settings=settings,
+    model=self._models(config.ranking_model),
+    model_settings=self._settings,
     tools=openai_tools(tools.ranking, budget),
 )
-analyst = Agent(
-    name="analyst",
+return Agent(
+    name=ANALYST_NAME,
     instructions=analyst_instructions(config, FINISH_RULE),
-    model=models(config.analyst_model),
-    model_settings=settings,
+    model=self._models(config.analyst_model),
+    model_settings=self._settings,
     tools=[
         *openai_tools(tools.analyst, budget),
         *openai_tools([answer_tool(sink)], budget),
         ranking.as_tool(
-            tool_name="rank_among_filers",
+            tool_name=RANKING_TOOL_NAME,
             tool_description=RANKING_TOOL_DESCRIPTION,
             custom_output_extractor=ranking_report,
         ),
     ],
-    tool_use_behavior=StopAtTools(stop_at_tool_names=["FilingAnswer"]),
+    tool_use_behavior=StopAtTools(stop_at_tool_names=[ANSWER_TOOL]),
 )
 ```
+
+`RANKING_NAME` is `ranking`, `ANALYST_NAME` is `analyst`,
+`RANKING_TOOL_NAME` is `rank_among_filers` and `ANSWER_TOOL` is
+`FilingAnswer`.
 
 A tool that fails inside the inner agent shows on its `execute_tool` span with
 error status. The outer `execute_tool rank_among_filers` span ends without
@@ -449,8 +461,13 @@ text `None`, which fails validation. The example registers its tools with
 `strict_mode=False`:
 
 ```python showLineNumbers title="frameworks/openai_agents.py (condensed)"
-def openai_tools(tools: list[Callable[..., Any]], budget: CallBudget) -> list[Tool]:
-    return [function_tool(within_budget(bound, budget), name_override=bound.__name__, strict_mode=False) for bound in tools]
+def openai_tools(
+    tools: list[BoundTool] | list[Callable[..., str]], budget: CallBudget
+) -> list[Tool]:
+    return [
+        function_tool(within_budget(bound, budget), name_override=bound.__name__, strict_mode=False)
+        for bound in tools
+    ]
 ```
 
 ## Budgets
@@ -461,14 +478,22 @@ called as a tool. The example counts both across the two agents with a plain
 
 ```python showLineNumbers title="frameworks/openai_agents.py (condensed)"
 class Hooks(RunHooks[Any]):
-    async def on_llm_start(self, context, agent, system_prompt, input_items) -> None:
+    async def on_llm_start(
+        self,
+        context: RunContextWrapper[Any],
+        agent: Agent[Any],
+        system_prompt: str | None,
+        input_items: list[TResponseInputItem],
+    ) -> None:
         try:
-            self._budget.count_model()  # raises past the budget
+            self._budget.count_model()
         except Exception as error:
             trace.get_current_span().record_exception(error)
             raise
 
-    async def on_tool_start(self, context, agent, tool) -> None:
+    async def on_tool_start(
+        self, context: RunContextWrapper[Any], agent: Agent[Any], tool: Tool
+    ) -> None:
         self._budget.count_tool()
 
 
@@ -493,7 +518,7 @@ records no exception. The hook records the exception on the current span,
 which is `invoke_agent`, so an exporter can report the real type. See
 [Adding Cost and Error Type](#adding-cost-and-error-type-with-a-span-exporter).
 
-The SDK has no wall-clock limit. The example wraps the run in
+The SDK has no wall-clock limit on a run. The example wraps the run in
 `asyncio.wait_for`, which cancels it at the deadline. A cancelled run ends
 `invoke_agent` without error status.
 
@@ -518,39 +543,48 @@ frameworks, and maps it to a mode before instrumenting:
 
 ```python showLineNumbers title="frameworks/openai_agents.py (condensed)"
 def apply_capture_mode() -> None:
-    capture = os.environ.get("OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT", "true").strip().lower() != "false"
-    os.environ["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] = "SPAN_ONLY" if capture else "NO_CONTENT"
+    capture = os.environ.get(CAPTURE_CONTENT_VARIABLE, "true").strip().lower() != "false"
+    os.environ[CAPTURE_CONTENT_VARIABLE] = "SPAN_ONLY" if capture else "NO_CONTENT"
 ```
+
+`CAPTURE_CONTENT_VARIABLE` is
+`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`, from `telemetry.py`.
 
 ## Adding Cost and Error Type with a Span Exporter
 
 The example wraps the OTLP span exporter to add, on the way out:
 
 - `error.type` from the first recorded exception, in place of the
-  instrumentation's `_OTHER`. A failed span with no exception and no type
-  gets the HTTP status code, then `_OTHER`.
+  instrumentation's `_OTHER`. A failed span with no recorded exception gets
+  its HTTP status code, then `_OTHER`. A failed `execute_tool` span has no
+  recorded exception, so it keeps `_OTHER`. The exporter changes spans only,
+  so the duration metrics keep `_OTHER`.
 - `base14.gen_ai.cost` on each `chat` span, from the token counts and a price
   table. A model with no price, such as a local Ollama model, gets 0 and
   `base14.gen_ai.cost.simulated=true`.
 - `gen_ai.provider.name=ollama` on each `chat` span, in place of `openai`.
+  The client metrics keep `openai`.
 
 See `CostAndErrorAttributingSpanExporter` in the example's
 [`telemetry.py`](https://github.com/base-14/examples/blob/main/python/ai-filing-analyst/src/filing_analyst/telemetry.py).
 
 ## Known Gaps
 
-As of the OpenAI Agents SDK 0.22.3 and both instrumentations at 1.2b0,
-verified 2026-09-29:
+As of the OpenAI Agents SDK 0.26.2 and both instrumentations at 1.3b0,
+verified 2026-12-08:
 
 - **Traces go to OpenAI unless you turn that off.** Without
   `disable_openai_trace_export=True`, the SDK's exporter stays active next to
   OpenTelemetry whenever an OpenAI API key is available.
-- **`error.type` is `_OTHER` on failed agent and tool spans**, with no
-  recorded exception. Record the exception in a hook and derive the type in
-  an exporter.
+- **`error.type` is `_OTHER` on failed agent and tool spans** and on their
+  duration metrics, with no recorded exception. Record the exception in a run
+  hook and derive the type in an exporter. That works for `invoke_agent`. A
+  failed `execute_tool` keeps `_OTHER`.
 - **The provider is `openai` on any OpenAI-compatible server**, on spans and
-  metrics. Tell servers apart by `server.address`, or set the provider in an
-  exporter.
+  metrics. Tell servers apart by `server.address`, or set the provider on
+  spans in an exporter.
+- **`invoke_agent` has no model, provider or server address.** Add the server
+  address in a span processor, as the example does.
 - **`true` does not turn content capture on.** Use a mode such as
   `SPAN_ONLY`.
 - **No model-call spans from the agents instrumentation.** Add the OpenAI
@@ -559,6 +593,8 @@ verified 2026-09-29:
   workflow, agent and `chat` spans only.
 - **`invoke_workflow` keeps an unset status when the run fails.** The failure
   shows on `invoke_agent`, and on `chat` when the model call itself failed.
+- **A cancelled run has no error status.** `asyncio.wait_for` cancels the
+  run and `invoke_agent` ends unset. Mark the timeout on your own span.
 - **`output_type` cannot be used with tools on Ollama.** Ollama applies the
   schema to every call. Use a function tool with `StopAtTools`.
 - **Strict tool schemas make every parameter required.** Small models fill
@@ -577,8 +613,10 @@ The trace shows `invoke_agent ranking` under
 ### Find failed runs and why
 
 Filter spans on `status = Error` and group by `error.type`. A model server
-that cannot be reached shows on `chat` as `openai.APIConnectionError`. With
-the example's exporter, `filing_analyst.budget.BudgetExceeded` on
+that cannot be reached shows on `chat` as `openai.APIConnectionError`. The
+example's `model_unavailable` fault raises in the run hook before the call,
+so it has no `chat` span and shows on `invoke_agent` as `ConnectionError`.
+With the example's exporter, `filing_analyst.budget.BudgetExceeded` on
 `invoke_agent` marks a budget stop. Without it, `invoke_agent` reads
 `_OTHER`. A timeout leaves `invoke_agent` without error status. The
 example's server span ends with error status, a 504 and `base14.filing.outcome=timeout`.

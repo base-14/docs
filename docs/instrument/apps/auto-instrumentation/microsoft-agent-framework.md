@@ -42,9 +42,9 @@ are in [.NET](#net).
 
 Call `configure_otel_providers()` once at startup, or set your own providers
 and call `enable_instrumentation()`. Pass `enable_sensitive_data=True` to
-record messages, tool arguments and tool results. The Ollama client leaves
-`server.address` as `Unknown` and sets no conversation ID, so add those in a
-span processor.
+record messages, tool arguments and tool results. The Ollama client reports
+`server.address` as the full host URL with no `server.port`, and a local
+session has no conversation ID, so add those in a span processor.
 
 :::
 
@@ -79,19 +79,19 @@ does.
 - Put a conversation ID and request IDs on spans with a span processor.
 - Turn content capture on with sensitive data.
 - Recognize a budget stop and a failed tool in a trace.
-- Add cost and the real server in a span exporter.
+- Add cost and error type in a span exporter.
 
 ### Signals
 
 | Signal | What Agent Framework emits | What the [example](#complete-example) adds |
 | --- | --- | --- |
-| Traces | `invoke_agent`, `chat` and `execute_tool` spans. | Request IDs, the conversation ID, prompt versions and the server port through a span processor. Cost in a span exporter. FastAPI, httpx and psycopg spans, and one hand-written span. |
+| Traces | `invoke_agent`, `chat` and `execute_tool` spans. | Request IDs, the conversation ID, prompt versions and the server address and port through a span processor. Cost in a span exporter. FastAPI, httpx and psycopg spans, and one hand-written span. |
 | Metrics | `gen_ai.client.operation.duration`, `gen_ai.client.token.usage` and `agent_framework.function.invocation.duration`. | Application counters and a duration histogram under `base14.filing.*`. `http.server.*` and `http.client.duration`. |
 | Logs | Message events for each model call, with sensitive data on. | The OpenTelemetry `LoggingHandler` on the root logger, so every line carries the trace and span ID. |
 
 ## Prerequisites
 
-- Python 3.10 or later. The example uses 3.14.
+- Python 3.11 or later. The example uses 3.14.
 - A model with tool calling. The Quick Start and the example use Ollama with
   `qwen3.5:9B`.
 - An OpenTelemetry Collector. See
@@ -102,18 +102,18 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `agent-framework-core` | 1.19.0 |
-| `agent-framework-ollama` | 1.0.0b260813, which pins `ollama` 0.5.3 |
-| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.0 |
-| `opentelemetry-exporter-otlp-proto-http` | 1.45.0 |
-| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.66b0 |
-| `fastapi` | 0.163.1 |
+| `agent-framework-core` | 1.26.0 |
+| `agent-framework-ollama` | 1.0.0b261112, with `ollama` 0.6.3 |
+| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.3 |
+| `opentelemetry-exporter-otlp-proto-http` | 1.45.3 |
+| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.66b3 |
+| `fastapi` | 0.165.0 |
 | Python | 3.14 |
-| Ollama | 0.34.2, with `qwen3.5:9B` and `gemma4:e2b` |
-| OpenTelemetry Collector Contrib | 0.161.0 |
+| Ollama | 0.40.21, with `qwen3.5:9B` and `gemma4:e2b` |
+| OpenTelemetry Collector Contrib | 0.166.0 |
 | Example | [`ai-filing-analyst`](https://github.com/base-14/examples/tree/main/python/ai-filing-analyst) with `FILING_FRAMEWORK=maf` |
 
-Last verified 2026-09-29 with Agent Framework 1.19.0. The GenAI conventions
+Last verified 2026-12-08 with Agent Framework 1.26.0. The GenAI conventions
 are in Development status and `agent-framework-ollama` is a beta, so
 attribute names can change between releases. Pin exact versions and re-check
 the spans after each upgrade.
@@ -129,10 +129,10 @@ import TabItem from '@theme/TabItem';
 ```
 
 ```bash showLineNumbers title="Terminal"
-uv add agent-framework-core==1.19.0 \
-  agent-framework-ollama==1.0.0b260813 \
-  opentelemetry-sdk==1.45.0 \
-  opentelemetry-exporter-otlp-proto-http==1.45.0
+uv add agent-framework-core==1.26.0 \
+  agent-framework-ollama==1.0.0b261112 \
+  opentelemetry-sdk==1.45.3 \
+  opentelemetry-exporter-otlp-proto-http==1.45.3
 ```
 
 ```mdx-code-block
@@ -141,10 +141,10 @@ uv add agent-framework-core==1.19.0 \
 ```
 
 ```bash showLineNumbers title="Terminal"
-pip install agent-framework-core==1.19.0 \
-  agent-framework-ollama==1.0.0b260813 \
-  opentelemetry-sdk==1.45.0 \
-  opentelemetry-exporter-otlp-proto-http==1.45.0
+pip install agent-framework-core==1.26.0 \
+  agent-framework-ollama==1.0.0b261112 \
+  opentelemetry-sdk==1.45.3 \
+  opentelemetry-exporter-otlp-proto-http==1.45.3
 ```
 
 ```mdx-code-block
@@ -236,10 +236,12 @@ handler, in `telemetry.py`, then:
 
 ```python showLineNumbers title="frameworks/maf.py (condensed)"
 def from_settings(settings: Settings) -> MafFramework:
-    capture = os.environ.get("OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT", "true").strip().lower() != "false"
+    capture = os.environ.get(CAPTURE_CONTENT_VARIABLE, "true").strip().lower() != "false"
     enable_instrumentation(enable_sensitive_data=capture)
     return MafFramework(ollama_clients(settings.ollama_base_url), settings.ollama_think)
 ```
+
+`CAPTURE_CONTENT_VARIABLE` is `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`.
 
 ### FastAPI Requests
 
@@ -289,6 +291,8 @@ POST /questions
 |   |       |-- execute_tool frame_values
 |   |       |   `-- GET                    SEC frames API
 |   |       `-- chat gemma4:e2b
+|   `-- chat qwen3.5:9B                    ends in text
+|-- invoke_agent analyst                   the reminder run
 |   |-- chat qwen3.5:9B
 |   `-- execute_tool FilingAnswer          the typed answer
 `-- filing.verify_answer                   hand-written
@@ -298,18 +302,21 @@ Agent Framework emits one `invoke_agent <agent>` per `agent.run`, one
 `chat <model>` per model call and one `execute_tool <tool>` per tool call. An
 agent attached with `as_tool` runs inside its `execute_tool` span, so both
 agents share one trace. When the analyst ends a run in text without calling
-`FilingAnswer`, the example runs it once more in the same session with a
-reminder, which adds a second `invoke_agent analyst`.
+`FilingAnswer`, as in this trace, the example runs it once more in the same
+session with a reminder, which adds a second `invoke_agent analyst`. The
+models decide the tool calls, so the shape varies between runs.
 
 The attributes worth knowing:
 
 - `gen_ai.agent.name`, `gen_ai.agent.id` and `gen_ai.request.model` on
   `invoke_agent`, with the run's total `gen_ai.usage.input_tokens` and
-  `gen_ai.usage.output_tokens`.
+  `gen_ai.usage.output_tokens`. `gen_ai.agent.description` when the agent has
+  a description.
 - `gen_ai.request.model`, `gen_ai.response.model`,
   `gen_ai.response.finish_reasons` and the call's token counts on `chat`.
-- `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.type` and
-  `gen_ai.tool.description` on `execute_tool`.
+- `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.type`,
+  `gen_ai.tool.description` and the call's duration in seconds as
+  `agent_framework.function.invocation.duration` on `execute_tool`.
 - With sensitive data on, `gen_ai.system_instructions`,
   `gen_ai.input.messages` and `gen_ai.output.messages` on `invoke_agent` and
   `chat`, `gen_ai.tool.definitions` on `invoke_agent`, and
@@ -317,8 +324,9 @@ The attributes worth knowing:
   `execute_tool`.
 
 `gen_ai.provider.name` is `ollama` on `chat` and `microsoft.agent_framework`
-on `invoke_agent`. The Ollama client sets `server.address` to `Unknown` and
-no `server.port`.
+on `invoke_agent`. The Ollama client sets `server.address` on `chat` to the
+host URL it was given, such as `http://host.docker.internal:11434`, and no
+`server.port`. `invoke_agent` has neither.
 
 ### Agent Framework Metrics
 
@@ -326,28 +334,14 @@ no `server.port`.
 | --- | --- | --- |
 | `gen_ai.client.operation.duration` | Model call duration. | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `server.address`, and `error.type` on a failed call. |
 | `gen_ai.client.token.usage` | Tokens per model call. | The same, without `error.type`, plus `gen_ai.token.type`. |
-| `agent_framework.function.invocation.duration` | Tool call duration. | The `execute_tool` span's attributes, `agent_framework.function.name`, and `error.type` on a failed call. |
+| `agent_framework.function.invocation.duration` | Tool call duration. | `gen_ai.operation.name`, `gen_ai.tool.name`, `gen_ai.tool.type`, `agent_framework.function.name`, and `error.type` on a failed call. |
 
 There is no agent-level duration metric. `invoke_agent` spans carry the run
 duration.
 
-`agent_framework.function.invocation.duration` takes the tool span's
-attributes, which include `gen_ai.tool.call.id` on every call and
-`gen_ai.tool.call.arguments` with sensitive data on. Each tool call then
-makes a new time series. Drop those attributes with a metric view or in the
-collector before they reach a metrics backend:
-
-```python showLineNumbers title="Keep tool metrics to the tool name"
-from opentelemetry.sdk.metrics.view import View
-
-tool_duration = View(
-    instrument_name="agent_framework.function.invocation.duration",
-    attribute_keys={"gen_ai.operation.name", "gen_ai.tool.name", "gen_ai.tool.type", "error.type"},
-)
-```
-
-Pass the view in `MeterProvider(views=[...])`, or in
-`configure_otel_providers(views=[...])`.
+The tool metric takes a fixed set of attributes. The tool call ID, arguments
+and result stay on the `execute_tool` span, so the metric needs no view to
+keep its time series bounded.
 
 ## Message Events
 
@@ -368,20 +362,22 @@ processor copies them onto each GenAI span as it starts:
 
 ```python showLineNumbers title="telemetry.py (condensed)"
 class AgentRunAttributesProcessor(SpanProcessor):
-    def on_start(self, span: Span, parent_context: Context | None = None) -> None:
+    def on_start(self, span: Span, parent_context: otel_context.Context | None = None) -> None:
         run = _agent_run.get()
         if run is None or not span.name.startswith(GEN_AI_SPAN_PREFIXES):
             return
         attributes = span.attributes or {}
-        added = {**run.question, **_agent_or_model(run, span.name, attributes)}
+        added: dict[str, AttributeValue] = dict(run.question)
+        added.update(_agent_or_model(run, span.name, attributes))
         span.set_attributes({key: value for key, value in added.items() if key not in attributes})
 ```
 
 `run.question` holds the request ID, `gen_ai.conversation.id` and the ticker.
-The processor also adds `server.port` from the Ollama URL, and the prompt
-version and model digest from the span's agent name or model. It keeps any
-attribute the framework already set, so `server.address` stays `Unknown`. To
-replace it, overwrite it in the processor instead.
+The processor also adds `server.address` and `server.port` from the Ollama
+URL, and the prompt version and model digest, from the span's agent name or
+model. It keeps any attribute the framework already set, so `server.address`
+on `chat` stays the full URL. To replace it, overwrite it in the processor
+instead. The metrics keep the URL either way.
 
 ## Agents as Tools
 
@@ -389,26 +385,31 @@ replace it, overwrite it in the processor instead.
 
 ```python showLineNumbers title="frameworks/maf.py (condensed)"
 ranking = Agent(
-    clients(config.ranking_model),
+    self._clients(config.ranking_model),
     config.ranking_prompt.system,
-    name="ranking",
+    name=RANKING_NAME,
+    description=RANKING_TOOL_DESCRIPTION,
     tools=maf_tools(tools.ranking),
     default_options=options,
     middleware=[middleware.chat(analyst=False), middleware.function()],
 )
-analyst = Agent(
-    clients(config.analyst_model),
+return Agent(
+    self._clients(config.analyst_model),
     analyst_instructions(config, FINISH_RULE),
-    name="analyst",
+    name=ANALYST_NAME,
     tools=[
         *maf_tools(tools.analyst),
         *maf_tools([answer_tool(sink)]),
-        ranking.as_tool(name="rank_among_filers", description=RANKING_TOOL_DESCRIPTION),
+        ranking.as_tool(name=RANKING_TOOL_NAME, description=RANKING_TOOL_DESCRIPTION),
     ],
     default_options=options,
     middleware=[middleware.chat(analyst=True), middleware.function()],
 )
 ```
+
+`RANKING_NAME`, `ANALYST_NAME` and `RANKING_TOOL_NAME` are `ranking`,
+`analyst` and `rank_among_filers`. The ranking agent's description shows as
+`gen_ai.agent.description` on its `invoke_agent` span.
 
 A tool that fails inside the inner agent shows on its `execute_tool` span with
 error status. The outer `execute_tool rank_among_filers` span ends without
@@ -425,12 +426,13 @@ tool instead, whose parameters are the answer's fields. Function middleware
 ends the run once it is called:
 
 ```python showLineNumbers title="frameworks/maf.py (condensed)"
-if context.function.name == "FilingAnswer":
+if context.function.name == ANSWER_TOOL:
     await call_next()
     raise MiddlewareTermination
 ```
 
-The typed answer shows as `execute_tool FilingAnswer`.
+`ANSWER_TOOL` is `FilingAnswer`, so the typed answer shows as
+`execute_tool FilingAnswer`.
 
 ## Budgets
 
@@ -442,21 +444,22 @@ plain `CallBudget` counter, which raises past the budget:
 ```python showLineNumbers title="frameworks/maf.py (condensed)"
 @chat_middleware
 async def on_chat(context: ChatContext, call_next: Next) -> None:
-    budget.count_model()  # raises past the budget
+    self._budget.count_model()
     await call_next()
 
 
 @function_middleware
 async def on_function(context: FunctionInvocationContext, call_next: Next) -> None:
-    exceeded = budget.count_tool()
+    exceeded = self._budget.count_tool()
     if exceeded is not None:
         raise exceeded
     await call_next()
 ```
 
 The exception ends `invoke_agent` with error status and `error.type` set to
-the exception's class name, `BudgetExceeded`. Agent Framework records the
-exception on the span, so the type needs no exporter.
+the exception's class name, `BudgetExceeded`. Agent Framework sets
+`error.type` itself, and records the exception on the span when sensitive
+data is on, so the type needs no exporter.
 
 Agent Framework has no wall-clock limit. The example wraps the run in
 `asyncio.wait_for`, which cancels it at the deadline. A cancelled run does not
@@ -632,15 +635,15 @@ goes in a .NET agent, see
 
 ## Known Gaps
 
-As of Agent Framework 1.19.0 and `agent-framework-ollama` 1.0.0b260813,
-verified 2026-09-29:
+As of Agent Framework 1.26.0 and `agent-framework-ollama` 1.0.0b261112,
+verified 2026-12-08:
 
-- **`server.address` is `Unknown` on Ollama `chat` spans and metrics**, and
-  there is no `server.port`. Overwrite them in a span processor.
+- **`server.address` on Ollama `chat` spans and metrics is the full host
+  URL**, such as `http://host.docker.internal:11434`, and there is no
+  `server.port`. `invoke_agent` has neither. Set them on spans in a span
+  processor. The metrics keep the URL.
 - **No conversation ID with a local session.** Set
   `gen_ai.conversation.id` in a span processor.
-- **The tool duration metric carries `gen_ai.tool.call.id`**, and the tool
-  arguments with sensitive data on. Drop them with a metric view.
 - **`invoke_agent` reports the provider as `microsoft.agent_framework`.** The
   model's provider is on `chat`.
 - **No agent-level duration metric.**
@@ -650,7 +653,8 @@ verified 2026-09-29:
 - **`response_format` cannot be used with tools on Ollama.** Ollama applies
   the schema to every call. Use a function tool and end the run in
   middleware.
-- **`agent-framework-ollama` is a beta.** It pins `ollama` below 0.5.4.
+- **`agent-framework-ollama` is a beta.** It requires `ollama` 0.5.3 or later
+  and below 0.7.
 - **Message events use the v1.36.0 names** and `gen_ai.system`, while the
   spans use the latest conventions and `gen_ai.provider.name`.
 
@@ -691,8 +695,6 @@ so do not add both.
 - **Leave sensitive data off for real data.** It is off by default.
 - **Cap attribute length.** Tool results can be long. The example sets
   `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT=4096`.
-- **Keep the tool metric's attributes small** with a view, as in
-  [Agent Framework Metrics](#agent-framework-metrics).
 - **Bound every run twice.** A call budget in middleware stops a loop, and
   `asyncio.wait_for` stops a slow or stalled model or tool.
 - **Put the prompt version and model digest on spans.** An Ollama tag can

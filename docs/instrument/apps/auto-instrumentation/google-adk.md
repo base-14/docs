@@ -18,9 +18,10 @@ keywords:
     adk AgentTool tracing,
     adk output_schema set_model_response,
     adk before_model_callback,
-    ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS,
+    adk invoke_workflow,
+    ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN,
+    OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT,
     gen_ai.client.inference.operation.details,
-    OTEL_SEMCONV_STABILITY_OPT_IN,
     maybe_set_otel_providers,
     llm observability python,
     ai agent monitoring python,
@@ -39,11 +40,11 @@ model call.
 :::tip TL;DR
 
 Set global tracer, meter and logger providers before the first run, or call
-`maybe_set_otel_providers()`. Set
-`OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`. Each run emits
-`invocation`, `invoke_agent <agent>`, `call_llm`, `generate_content <model>`
-and `execute_tool <tool>` spans. ADK has no per-agent trace attributes, so put
-your request IDs on its spans with a span processor.
+`maybe_set_otel_providers()`. Each run emits `invoke_workflow <agent>`,
+`invoke_agent <agent>`, `generate_content <model>` and `execute_tool <tool>`
+spans, and ADK writes the GenAI conventions' experimental format by default.
+ADK has no per-agent trace attributes, so put your request IDs on its spans
+with a span processor.
 
 :::
 
@@ -79,21 +80,21 @@ does.
 - Put request IDs, prompt versions and the model server on ADK's spans with a
   span processor.
 - Read the inference event ADK writes for each model call.
-- Control content capture, which ADK splits across two variables.
+- Control content capture with one variable.
 - Recognize a budget stop and a failed tool in a trace.
-- Add `error.type` and cost in a span exporter.
+- Add cost and the model server's provider name in a span exporter.
 
 ### Signals
 
 | Signal | What ADK emits | What the [example](#complete-example) adds |
 | --- | --- | --- |
-| Traces | `invocation`, `invoke_agent`, `call_llm`, `generate_content` and `execute_tool` spans. | Request IDs, prompt versions and the model server through a span processor. `error.type`, cost and `gen_ai.provider.name` in a span exporter. FastAPI, httpx and psycopg spans, and one hand-written span. |
-| Metrics | `gen_ai.client.*`, `gen_ai.invoke_agent.*` and `gen_ai.execute_tool.duration`. | Application counters and a duration histogram under `base14.filing.*`. `http.server.*` and `http.client.duration`. |
+| Traces | `invoke_workflow`, `invoke_agent`, `generate_content` and `execute_tool` spans. | Request IDs, prompt versions and the model server through a span processor. Cost and `gen_ai.provider.name=ollama` in a span exporter. FastAPI, httpx and psycopg spans, and one hand-written span. |
+| Metrics | `gen_ai.client.*`, `gen_ai.invoke_agent.*`, `gen_ai.invoke_workflow.duration` and `gen_ai.execute_tool.duration`. | Application counters and a duration histogram under `base14.filing.*`. `http.server.*` and `http.client.duration`. |
 | Logs | A `gen_ai.client.inference.operation.details` event per model call, through the logger provider. | The OpenTelemetry `LoggingHandler` on the root logger, so application log lines carry the trace and span ID. The request ID on every record. |
 
 ## Prerequisites
 
-- Python 3.10 or later. The example uses 3.14.
+- Python 3.11 or later. The example uses 3.14.
 - A model ADK can reach, with tool calling. The Quick Start and the example
   use Ollama with `qwen3.5:9B` through LiteLLM, which needs no API key.
 - An OpenTelemetry Collector. See
@@ -104,24 +105,24 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `google-adk` | 2.10.0 |
-| `litellm` | 1.103.0 |
-| `opentelemetry-sdk`, `opentelemetry-api` | 1.42.1 |
-| `opentelemetry-exporter-otlp-proto-http` | 1.42.1 |
-| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.63b1 |
-| `fastapi` | 0.163.1 |
+| `google-adk` | 2.14.1 |
+| `litellm` | 1.112.1 |
+| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.2 |
+| `opentelemetry-exporter-otlp-proto-http` | 1.45.2 |
+| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.66b2 |
+| `fastapi` | 0.165.0 |
 | Python | 3.14 |
-| Ollama | 0.34.2, with `qwen3.5:9B` and `gemma4:e2b` |
-| OpenTelemetry Collector Contrib | 0.161.0 |
+| Ollama | 0.40.21, with `qwen3.5:9B` and `gemma4:e2b` |
+| OpenTelemetry Collector Contrib | 0.166.0 |
 | Example | [`ai-filing-analyst`](https://github.com/base-14/examples/tree/main/python/ai-filing-analyst) with `FILING_FRAMEWORK=adk` |
 
-Last verified 2026-09-29 with Google ADK 2.10.0. The GenAI conventions are in
+Last verified 2026-12-06 with Google ADK 2.14.1. The GenAI conventions are in
 Development status, so attribute names can change between ADK releases. Pin
 `google-adk` to an exact version and re-check the spans after each upgrade.
 
-`google-adk` 2.10.0 requires `opentelemetry-api` and `opentelemetry-sdk` at
-1.42.1 or earlier. Pin the SDK, the exporters and the instrumentations to
-match, as the table does.
+`google-adk` 2.14.1 requires `opentelemetry-api` and `opentelemetry-sdk` at
+1.39 or later and 1.45.2 or earlier. Pin the SDK, the exporters and the
+instrumentations to match, as the table does.
 
 ## Installation
 
@@ -134,9 +135,9 @@ import TabItem from '@theme/TabItem';
 ```
 
 ```bash showLineNumbers title="Terminal"
-uv add google-adk==2.10.0 litellm==1.103.0 \
-  opentelemetry-sdk==1.42.1 \
-  opentelemetry-exporter-otlp-proto-http==1.42.1
+uv add google-adk==2.14.1 litellm==1.112.1 \
+  opentelemetry-sdk==1.45.2 \
+  opentelemetry-exporter-otlp-proto-http==1.45.2
 ```
 
 ```mdx-code-block
@@ -145,9 +146,9 @@ uv add google-adk==2.10.0 litellm==1.103.0 \
 ```
 
 ```bash showLineNumbers title="Terminal"
-pip install google-adk==2.10.0 litellm==1.103.0 \
-  opentelemetry-sdk==1.42.1 \
-  opentelemetry-exporter-otlp-proto-http==1.42.1
+pip install google-adk==2.14.1 litellm==1.112.1 \
+  opentelemetry-sdk==1.45.2 \
+  opentelemetry-exporter-otlp-proto-http==1.45.2
 ```
 
 ```mdx-code-block
@@ -157,7 +158,7 @@ pip install google-adk==2.10.0 litellm==1.103.0 \
 
 `litellm` is only needed for models other than Gemini. For Gemini, pass the
 model name as a string and leave it out. For logs from your own code, add
-`opentelemetry-instrumentation-logging==0.63b1`.
+`opentelemetry-instrumentation-logging==0.66b2`.
 
 ## Quick Start
 
@@ -212,7 +213,6 @@ Pull the model, point the file at your collector and run it:
 ollama pull qwen3.5:9B
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 export OTEL_SERVICE_NAME=order-agent
-export OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental
 python quickstart.py
 ```
 
@@ -220,17 +220,16 @@ It prints the answer, for example `Order A-100 has been shipped.` Your backend
 then shows one trace for the run under the service `order-agent`:
 
 ```text showLineNumbers title="The Quick Start trace"
-invocation
+invoke_workflow order_agent
 `-- invoke_agent order_agent
-    |-- call_llm
-    |   `-- generate_content ollama_chat/qwen3.5:9B    asks for the tool call
+    |-- generate_content ollama_chat/qwen3.5:9B    asks for the tool call
     |-- execute_tool order_status
-    `-- call_llm
-        `-- generate_content ollama_chat/qwen3.5:9B    writes the answer
+    `-- generate_content ollama_chat/qwen3.5:9B    writes the answer
 ```
 
-The session ID, `order-A-100`, is `gen_ai.conversation.id` on `invoke_agent`
-and `generate_content`. The `gen_ai.*` metrics and two
+The session ID, `order-A-100`, is `gen_ai.conversation.id` on
+`invoke_workflow`, `invoke_agent` and `generate_content`. The `gen_ai.*`
+metrics and two
 `gen_ai.client.inference.operation.details` events arrive with the same
 service name. If no trace shows up, check the endpoint and see
 [Troubleshooting](#troubleshooting).
@@ -243,29 +242,62 @@ agent name must be a Python identifier, so `order_agent`, not `order-agent`.
 
 ADK reads the global tracer, meter and logger providers. Set them before the
 first run and ADK uses them, with your resource. The example does this in
-`telemetry.py` and does not call `maybe_set_otel_providers`:
+`telemetry.py` and does not call `maybe_set_otel_providers`. Imports are left
+out:
 
 ```python showLineNumbers title="telemetry.py (condensed)"
+def build_tracer_provider(
+    exporter: SpanExporter,
+    resource: Resource,
+    processor: Callable[[SpanExporter], SpanProcessor] = BatchSpanProcessor,
+) -> TracerProvider:
+    provider = TracerProvider(resource=resource)
+    provider.add_span_processor(AgentRunAttributesProcessor())
+    provider.add_span_processor(processor(exporter))
+    return provider
+
+
+def build_meter_provider(reader: MetricReader, resource: Resource) -> MeterProvider:
+    return MeterProvider(resource=resource, metric_readers=[reader])
+
+
+def build_logger_provider(exporter: LogRecordExporter, resource: Resource) -> LoggerProvider:
+    provider = LoggerProvider(resource=resource)
+    provider.add_log_record_processor(QuestionIdLogProcessor())
+    provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
+    return provider
+
+
+def install_logging(provider: LoggerProvider) -> None:
+    set_logger_provider(provider)
+    handler = LoggingHandler(logger_provider=provider)
+    handler.addFilter(QuestionIdFilter())
+    logging.getLogger().addHandler(handler)
+
+
 def configure_telemetry() -> None:
-    resource = Resource.create()
-
-    tracer_provider = TracerProvider(resource=resource)
-    tracer_provider.add_span_processor(AgentRunAttributesProcessor())
-    tracer_provider.add_span_processor(BatchSpanProcessor(CostAndErrorAttributingSpanExporter(OTLPSpanExporter(), "ollama")))
-    trace.set_tracer_provider(tracer_provider)
-
-    metrics.set_meter_provider(
-        MeterProvider(resource=resource, metric_readers=[PeriodicExportingMetricReader(OTLPMetricExporter())])
+    apply_content_capture_setting()
+    resource = build_resource()
+    trace.set_tracer_provider(
+        build_tracer_provider(
+            CostAndErrorAttributingSpanExporter(OTLPSpanExporter(), MODEL_PROVIDER), resource
+        )
     )
-
-    logger_provider = LoggerProvider(resource=resource)
-    logger_provider.add_log_record_processor(QuestionIdLogProcessor())
-    logger_provider.add_log_record_processor(BatchLogRecordProcessor(OTLPLogExporter()))
-    set_logger_provider(logger_provider)
-    logging.getLogger().addHandler(LoggingHandler(logger_provider=logger_provider))
+    metrics.set_meter_provider(
+        build_meter_provider(PeriodicExportingMetricReader(OTLPMetricExporter()), resource)
+    )
+    install_logging(build_logger_provider(OTLPLogExporter(), resource))
+    correlate_console_logs()
+    instrument_libraries()
 ```
 
-`AgentRunAttributesProcessor`, `QuestionIdLogProcessor` and
+`build_resource` calls `Resource.create`, which reads `OTEL_SERVICE_NAME` and
+`OTEL_RESOURCE_ATTRIBUTES`, and adds a `service.instance.id` per process and
+`base14.filing.framework`. `MODEL_PROVIDER` is `ollama`.
+`apply_content_capture_setting` maps the capture variable onto Strands'
+redaction, which matters only when the example runs on Strands, and
+`instrument_libraries` instruments psycopg. `AgentRunAttributesProcessor`,
+`QuestionIdLogProcessor`, `QuestionIdFilter` and
 `CostAndErrorAttributingSpanExporter` are the example's own. Each is covered
 below.
 
@@ -295,17 +327,21 @@ earlier, see [FastAPI](./fast-api.md#fastapi-0141-and-earlier).
 | `OTEL_SERVICE_NAME` | `ai-filing-analyst` | The SDK resource. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://otel-collector:4318` | The OTLP exporters. |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` | The OTLP exporters. |
-| `OTEL_SEMCONV_STABILITY_OPT_IN` | `gen_ai_latest_experimental` | ADK. Selects the inference event format. |
-| `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` | `true` | ADK, for content on the inference events. See [Content Capture](#content-capture). |
-| `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` | Set by the example to match the variable above | ADK, for content in its own span attributes. On by default. |
+| `OTEL_SEMCONV_STABILITY_OPT_IN` | `gen_ai_latest_experimental` | ADK. Selects the experimental GenAI format, which is also ADK's default. |
+| `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` | `true` | ADK, for content on the inference events and spans. See [Content Capture](#content-capture). |
+| `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` | Set by the example to match the variable above | ADK, for content in the `gcp.vertex.agent.*` attributes of schema version 1 spans. On by default. |
+| `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN` | Unset | ADK. `1` selects the legacy span format. Unset, ADK uses schema version 2. |
 | `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT` | `4096` | The SDK. Caps each captured value. |
 | `OTEL_PYTHON_LOG_CORRELATION` | `true` | The example. Adds trace and span IDs to console log lines. |
 
-With `gen_ai_latest_experimental`, ADK writes one
-`gen_ai.client.inference.operation.details` event per model call. Without it,
-ADK writes the older per-message events instead: `gen_ai.system.message`,
-`gen_ai.user.message` and `gen_ai.choice`. Spans and metrics are the same
-either way.
+This page describes ADK's default telemetry schema, version 2, which follows
+the GenAI conventions. ADK writes one
+`gen_ai.client.inference.operation.details` event per model call. With
+`ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=1`, ADK emits `invocation` and `call_llm`
+spans in place of `invoke_workflow`, and without `gen_ai_latest_experimental`
+in `OTEL_SEMCONV_STABILITY_OPT_IN` it writes the older per-message events,
+such as `gen_ai.user.message` and `gen_ai.choice`. ADK supports version 1
+until at least 2027-03-31.
 
 ## What ADK Emits
 
@@ -314,54 +350,53 @@ The psycopg `SELECT` and `INSERT` spans are left out.
 
 ```text showLineNumbers title="One ranking question"
 POST /questions
-|-- invocation
+|-- invoke_workflow analyst
 |   `-- invoke_agent analyst
-|       |-- call_llm
-|       |   `-- generate_content ollama_chat/qwen3.5:9B
+|       |-- generate_content ollama_chat/qwen3.5:9B
 |       |-- execute_tool rank_among_filers
-|       |   `-- invocation
+|       |   `-- invoke_workflow ranking
 |       |       `-- invoke_agent ranking
-|       |           |-- call_llm
-|       |           |   `-- generate_content ollama_chat/gemma4:e2b
+|       |           |-- generate_content ollama_chat/gemma4:e2b
 |       |           |-- execute_tool frame_values
 |       |           |   `-- GET                            SEC frames API
-|       |           `-- call_llm
-|       |               `-- generate_content ollama_chat/gemma4:e2b
-|       |-- call_llm
-|       |   `-- generate_content ollama_chat/qwen3.5:9B
+|       |           `-- generate_content ollama_chat/gemma4:e2b
+|       |-- generate_content ollama_chat/qwen3.5:9B
 |       `-- execute_tool set_model_response              the typed answer
 `-- filing.verify_answer                                  hand-written
 ```
 
-ADK emits one `invocation` span per runner call, one `invoke_agent <agent>`
-per agent run, one `call_llm` per model turn with a
-`generate_content <model>` inside it, and one `execute_tool <tool>` per tool
-call. An agent attached with `AgentTool` runs its own `invocation` inside the
+ADK emits one `invoke_workflow <agent>` span per runner call, named after the
+root agent, one `invoke_agent <agent>` per agent run, one
+`generate_content <model>` per model call and one `execute_tool <tool>` per
+tool call. The model and tool spans sit directly under `invoke_agent`. An
+agent attached with `AgentTool` runs its own `invoke_workflow` inside the
 `execute_tool` span, so both agents share one trace. The model name keeps the
 LiteLLM route, `ollama_chat/`.
 
 The model decides the tool calls, so the shape varies between runs of the
 same question.
 
-The attributes worth knowing, with the opt-in set:
+The attributes worth knowing:
 
+- `gen_ai.workflow.name` on `invoke_workflow`, and
+  `gen_ai.workflow.nested=true` on one that runs inside a tool.
 - `gen_ai.agent.name` and `gen_ai.agent.description` on `invoke_agent`.
-- `gen_ai.conversation.id`, the session ID, on `invoke_agent` and
-  `generate_content`.
-- `gen_ai.request.model`, `gen_ai.usage.input_tokens`,
-  `gen_ai.usage.output_tokens` and `gen_ai.response.finish_reasons` on
-  `generate_content`, and on `call_llm`, with
-  `gen_ai.usage.cache_read.input_tokens` when the model reports it.
+- `gen_ai.conversation.id`, the session ID, on `invoke_workflow`,
+  `invoke_agent` and `generate_content`.
+- `gen_ai.request.model`, `gen_ai.provider.name`, `gen_ai.usage.input_tokens`,
+  `gen_ai.usage.output_tokens`, `gen_ai.usage.cache_read.input_tokens` and
+  `gen_ai.response.finish_reasons` on `generate_content`.
 - `gen_ai.tool.definitions` on `generate_content`. The parameters are there
   only when `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` is `SPAN_ONLY`
   or `SPAN_AND_EVENT`.
 - `gen_ai.tool.name`, `gen_ai.tool.description`, `gen_ai.tool.type` and
   `gen_ai.tool.call.id` on `execute_tool`.
+- `error.type` on a failed span, set to the exception's class name.
 
-ADK also writes keys of its own under `gcp.vertex.agent.*`: the request and
-response on `call_llm`, and the tool arguments and result on `execute_tool`,
-while content capture in spans is on. `call_llm` carries
-`gen_ai.system=gcp.vertex.agent`. No span carries `gen_ai.provider.name` or
+ADK also writes `gcp.vertex.agent.event_id` and
+`gcp.vertex.agent.invocation_id` on `generate_content`, and
+`gcp.vertex.agent.event_id` on `execute_tool`. Through LiteLLM,
+`gen_ai.provider.name` is the route, `ollama_chat`. No ADK span carries
 `server.address`.
 
 ### ADK Metrics
@@ -372,6 +407,9 @@ ADK records these through the global meter provider:
 | --- | --- | --- |
 | `gen_ai.client.operation.duration` | Model call duration. | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.agent.name`. |
 | `gen_ai.client.token.usage` | Tokens per model call. | The above, plus `gen_ai.token.type`. |
+| `gen_ai.client.inference.operation.input_tokens`, `.output_tokens` | Input and output tokens per model call. | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`. |
+| `gen_ai.client.inference.usage.input_tokens`, `.output_tokens`, `.cache_read.input_tokens`, `.cache_write.input_tokens`, `.reasoning.output_tokens` | Token counters. | The above, plus `gen_ai.token.modality`. |
+| `gen_ai.invoke_workflow.duration` | Runner call duration. | `gen_ai.operation.name`, `gen_ai.workflow.name`, `gen_ai.workflow.nested` on a nested run, and `error.type` on a failed or cancelled run. |
 | `gen_ai.invoke_agent.duration` | Agent run duration. | `gen_ai.agent.name`, and `error.type` on a failed run. |
 | `gen_ai.invoke_agent.inference_calls` | Model calls per agent run. | `gen_ai.agent.name`. |
 | `gen_ai.invoke_agent.tool_calls` | Tool calls per agent run. | `gen_ai.agent.name`. |
@@ -382,11 +420,11 @@ Through LiteLLM, `gen_ai.provider.name` on the metrics is the route, such as
 
 ### Inference Events
 
-With the opt-in set, ADK writes a `gen_ai.client.inference.operation.details`
-log record for each model call, through the global logger provider. It
-carries the trace and span ID of the model call, the agent name, the
-conversation ID, the token counts, the finish reasons and the tool
-definitions. With content capture on, it also carries
+ADK writes a `gen_ai.client.inference.operation.details` log record for each
+model call, through the global logger provider. It carries the trace and span
+ID of the model call, the agent name, the conversation ID, the provider name,
+the token counts, the finish reasons and the tool definitions. With content
+capture on, it also carries
 `gen_ai.system_instructions`, `gen_ai.input.messages` and
 `gen_ai.output.messages`. The record has no body.
 
@@ -398,20 +436,24 @@ them onto each GenAI span as it starts:
 
 ```python showLineNumbers title="telemetry.py (condensed)"
 class AgentRunAttributesProcessor(SpanProcessor):
-    def on_start(self, span: Span, parent_context: Context | None = None) -> None:
+    def on_start(self, span: Span, parent_context: otel_context.Context | None = None) -> None:
         run = _agent_run.get()
-        if run is None or not span.name.startswith(("invoke_agent", "invocation", "call_llm", "generate_content", "execute_tool")):
+        if run is None or not span.name.startswith(GEN_AI_SPAN_PREFIXES):
             return
         attributes = span.attributes or {}
-        added = {**run.question, **_agent_or_model(run, span.name, attributes)}
+        added: dict[str, AttributeValue] = dict(run.question)
+        added.update(_agent_or_model(run, span.name, attributes))
         span.set_attributes({key: value for key, value in added.items() if key not in attributes})
 ```
 
-`run.question` holds the request ID, `gen_ai.conversation.id` and the
-ticker. `_agent_or_model` picks the agent's prompt version, model digest and
-server from the span's agent name or model, so the ranking agent's spans carry
-its own. ADK sets its own attributes after the span starts, so where both
-set a key, ADK's value wins.
+`GEN_AI_SPAN_PREFIXES` covers `invoke_workflow`, `invoke_agent`,
+`generate_content` and `execute_tool`, among the span names of other
+frameworks. `run.question` holds the request ID, `gen_ai.conversation.id` and
+the ticker. `_agent_or_model` picks the agent's prompt version, model digest
+and server from the span's agent name or model, so the ranking agent's spans
+carry its own. `server.address` and `server.port` come from the Ollama URL.
+ADK sets its own attributes after the span starts, so where both set a key,
+ADK's value wins.
 
 The session ID is ADK's `gen_ai.conversation.id`. The example uses the
 request ID as the analyst's session ID, so the two match.
@@ -422,34 +464,39 @@ request ID as the analyst's session ID, so the two match.
 
 ```python showLineNumbers title="frameworks/adk.py (condensed)"
 ranking = LlmAgent(
-    name="ranking",
-    model=models(config.ranking_model),
+    name=RANKING_NAME,
+    model=self._models(config.ranking_model),
     description=RANKING_TOOL_DESCRIPTION,
     instruction=verbatim(config.ranking_prompt.system),
     tools=list(tools.ranking),
+    generate_content_config=settings,
     **hooks,
 )
 ranking_tool = AgentTool(agent=ranking)
-ranking_tool.name = "rank_among_filers"
-
-analyst = LlmAgent(
-    name="analyst",
-    model=models(config.analyst_model),
+ranking_tool.name = RANKING_TOOL_NAME
+return LlmAgent(
+    name=ANALYST_NAME,
+    model=self._models(config.analyst_model),
     instruction=verbatim(analyst_instructions(config, FINISH_RULE)),
     tools=[*tools.analyst, ranking_tool],
     output_schema=FilingAnswer,
+    generate_content_config=settings,
     **hooks,
 )
 ```
 
-`hooks` maps the four `*_callback` arguments to the methods of one
-`Callbacks` object, shown in [Budgets](#budgets).
+This is the body of `build_analyst`. `RANKING_NAME` is `ranking`,
+`ANALYST_NAME` is `analyst` and `RANKING_TOOL_NAME` is `rank_among_filers`.
+`self._models` builds a `LiteLlm` on the `ollama_chat` route for a model ID,
+and `settings` holds the temperature. `hooks` maps the four `*_callback`
+arguments to the methods of one `Callbacks` object, shown in
+[Budgets](#budgets).
 
 The inner agent runs in a new session, so ADK sets that session's UUID as
-`gen_ai.conversation.id` on its `invoke_agent` and `generate_content` spans,
-not the outer session ID. The example's processor puts the request ID on its
-other spans. Search by your own
-request ID attribute to see both agents.
+`gen_ai.conversation.id` on its `invoke_workflow`, `invoke_agent` and
+`generate_content` spans, not the outer session ID. ADK sets no conversation
+ID on `execute_tool`, so the example's processor puts the request ID there.
+Search by your own request ID attribute to see both agents.
 
 ADK fills `{name}` placeholders in a string instruction from session state.
 The ranking prompt holds `{rank}` as text, so the example passes each prompt
@@ -477,8 +524,10 @@ without years. The example moves the answer tool to the end of the request in
 def answer_tool_last(llm_request: LlmRequest) -> None:
     for tool in llm_request.config.tools or []:
         if isinstance(tool, types.Tool) and tool.function_declarations:
-            tool.function_declarations.sort(key=lambda declaration: declaration.name == "set_model_response")
+            tool.function_declarations.sort(key=lambda declaration: declaration.name == ANSWER_TOOL)
 ```
+
+`ANSWER_TOOL` is `set_model_response`.
 
 The typed answer arrives as the final event's text, and the example
 validates it with Pydantic after the run.
@@ -491,24 +540,48 @@ example counts model and tool calls across both agents with a plain
 
 ```python showLineNumbers title="frameworks/adk.py (condensed)"
 class Callbacks:
-    async def before_model(self, callback_context: CallbackContext, llm_request: LlmRequest) -> LlmResponse | None:
+    async def before_model(
+        self, callback_context: CallbackContext, llm_request: LlmRequest
+    ) -> LlmResponse | None:
         answer_tool_last(llm_request)
-        self._budget.count_model()  # raises past the budget
+        self._budget.count_model()
+        if callback_context.agent_name == ANALYST_NAME:
+            await before_model_call(self._fault, SLOW_MODEL_SECONDS)
         return None
 
-    def before_tool(self, tool: BaseTool, args: dict[str, Any], tool_context: ToolContext) -> dict[str, Any] | None:
+    def before_tool(
+        self, tool: BaseTool, args: dict[str, Any], tool_context: AdkToolContext
+    ) -> dict[str, Any] | None:
         exceeded = self._budget.count_tool()
         if exceeded is None:
             return None
+        trace.get_current_span().set_attribute(ERROR_TYPE_ATTRIBUTE, BUDGET_ERROR_TYPE)
         return {"error": "budget", "detail": str(exceeded)}
 
-    def on_tool_error(self, tool: BaseTool, args: dict[str, Any], tool_context: ToolContext, error: Exception) -> dict[str, Any] | None:
+    def on_tool_error(
+        self,
+        tool: BaseTool,
+        args: dict[str, Any],
+        tool_context: AdkToolContext,
+        error: Exception,
+    ) -> dict[str, Any] | None:
+        if tool.name == RANKING_TOOL_NAME:
+            count_ranking(self._collector, failed=True)
+        logger.warning("Tool %s failed: %s", tool.name, type(error).__name__)
         return {"error": type(error).__name__, "detail": str(error)}
 ```
 
-A model call over the budget raises, which ends `call_llm`, `invoke_agent`
-and `invocation` with error status. A dict returned from `before_tool`
-replaces the tool's result, so the tool does not run.
+`count_model` raises once the run passes its model call budget, and
+`count_tool` returns the stop instead. `before_model_call` injects the
+example's model faults into the analyst's calls, and `count_ranking` counts
+ranking outcomes for a metric.
+
+`before_model` runs before ADK opens the model span, so a model call over the
+budget raises with no `generate_content` span, and ends `invoke_agent` and
+`invoke_workflow` with error status and `error.type=BudgetExceeded`. A dict
+returned from `before_tool` replaces the tool's result, so the tool does not
+run. The example also sets `error.type=filing_analyst.budget.BudgetExceeded`
+on that tool's span.
 
 A tool that raises ends the whole run. The example's `on_tool_error` returns
 the error to the model as a tool result instead, so the model can answer
@@ -516,12 +589,13 @@ without it.
 
 ADK marks a function tool's span with error status and `error.type=TOOL_ERROR`
 whenever the tool's result is a dict with an `error` key, whether the tool,
-`before_tool` or `on_tool_error` produced it. An `AgentTool` span ends without
-error.
+`before_tool` or `on_tool_error` produced it. An `AgentTool` span and a
+`set_model_response` span end without error.
 
 ADK has no wall-clock limit. The example wraps the run in `asyncio.wait_for`,
-which cancels it at the deadline. A cancelled run ends `invoke_agent` without
-error status.
+which cancels it at the deadline. A cancelled run ends `invoke_agent` and
+`invoke_workflow` without error status. The `gen_ai.invoke_workflow.duration`
+metric records it with `error.type=CancelledError`.
 
 ## Logs and Trace Correlation
 
@@ -538,73 +612,81 @@ attribute.
 
 ## Content Capture
 
-ADK splits content capture across two variables:
+`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` controls content:
 
-- `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` controls content on
-  the inference events. `true` puts it on the event only. `SPAN_ONLY`,
-  `EVENT_ONLY` and `SPAN_AND_EVENT` pick where it goes. Unset or `false`
-  records none.
-- `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` controls the request, response,
-  tool arguments and tool results in the `gcp.vertex.agent.*` span
-  attributes. It is on unless set to `false`.
+- `true` or `EVENT_ONLY` puts the system instructions and messages on the
+  inference events only.
+- `SPAN_ONLY` puts them on the `generate_content` span, with the tool
+  parameters in `gen_ai.tool.definitions`, and puts
+  `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result` on
+  `execute_tool`. `SPAN_AND_EVENT` does both.
+- Unset or `false` records none.
 
-Setting only the first to `false` leaves prompts and tool results on the
-spans. The example sets the second from the first before the first run:
+`ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` applies only to schema version 1,
+where it controls the request, response, tool arguments and tool results in
+the `gcp.vertex.agent.*` span attributes. It is on unless set to `false`. The
+example sets it from the first variable before the first run, so content
+stays off in either schema:
 
 ```python showLineNumbers title="frameworks/adk.py (condensed)"
 def apply_capture_setting() -> None:
-    capture = os.environ.get("OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT", "true").strip().lower() != "false"
-    os.environ["ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS"] = "true" if capture else "false"
+    capture = os.environ.get(CAPTURE_CONTENT_VARIABLE, "true").strip().lower() != "false"
+    os.environ[ADK_CAPTURE_VARIABLE] = "true" if capture else "false"
 ```
+
+`CAPTURE_CONTENT_VARIABLE` is `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`
+and `ADK_CAPTURE_VARIABLE` is `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS`.
 
 ## Adding Cost and Error Type with a Span Exporter
 
-ADK records the exception on a failed `generate_content`, `call_llm`,
-`invoke_agent` and `invocation` span but sets no `error.type` there, and
-records no cost. The example wraps the OTLP span exporter to add both on the
+ADK records token counts but no cost, and names the provider after the
+LiteLLM route. The example wraps the OTLP span exporter to add these on the
 way out:
 
-- `error.type` from the first recorded exception, then from the HTTP status
-  code, then `_OTHER`.
 - `base14.gen_ai.cost` on each `generate_content` span, from the token counts
   and a price table. A model with no price, such as a local Ollama model, gets
   0 and `base14.gen_ai.cost.simulated=true`.
-- `gen_ai.provider.name=ollama` on each `generate_content` span, since ADK
-  writes none.
+- `gen_ai.provider.name=ollama` on each `generate_content` span, in place of
+  ADK's `ollama_chat`.
+- `error.type` on a failed span that has none, from the first recorded
+  exception, then from the HTTP status code, then `_OTHER`. ADK sets
+  `error.type` on its own failed spans, so this covers other instrumentations.
 
 See `CostAndErrorAttributingSpanExporter` in the example's
 [`telemetry.py`](https://github.com/base-14/examples/blob/main/python/ai-filing-analyst/src/filing_analyst/telemetry.py).
 
 ## Known Gaps
 
-As of Google ADK 2.10.0, verified 2026-09-29:
+As of Google ADK 2.14.1, verified 2026-12-06:
 
-- **OpenTelemetry is capped at 1.42.1.** Libraries that need a later SDK
+- **OpenTelemetry is capped at 1.45.2.** Libraries that need a later SDK
   cannot share an environment with ADK.
-- **No `gen_ai.provider.name` or `server.address` on spans.** The metrics
-  carry the LiteLLM route, such as `ollama_chat`, as the provider. Add the
-  provider and server in a span processor or exporter.
+- **The provider is the LiteLLM route, and no span has `server.address`.**
+  Spans, metrics and inference events carry `gen_ai.provider.name=ollama_chat`.
+  Set the provider and server in a span processor or exporter.
 - **Model names keep the LiteLLM route.** `gen_ai.request.model` reads
   `ollama_chat/qwen3.5:9B`, on spans and metrics.
-- **No `error.type` on failed agent and model spans.** The metrics carry it.
-  Add it in a span exporter.
+- **`error.type` is the bare class name.** A budget stop reads
+  `BudgetExceeded`, while the recorded `exception.type` reads
+  `filing_analyst.budget.BudgetExceeded`.
+- **A cancelled run has no error status.** `invoke_agent` and
+  `invoke_workflow` end without error. Only the
+  `gen_ai.invoke_workflow.duration` metric records `error.type=CancelledError`.
 - **A tool that raises ends the run.** Return the error from
   `on_tool_error_callback` to hand it to the model instead.
 - **A tool error returned to the model is marked by the result's shape.** A
   function tool whose result is a dict with an `error` key ends with error
-  status and `error.type=TOOL_ERROR`. An `AgentTool` span ends without error.
+  status and `error.type=TOOL_ERROR`. An `AgentTool` span and a
+  `set_model_response` span end without error.
 - **An agent called through `AgentTool` gets its own conversation ID**, the
   inner session's UUID.
 - **Span names depend on ADK's telemetry schema version.** This page shows
-  version 1, the default outside Agent Engine. On Agent Engine, or with
-  `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=2`, `invoke_workflow <agent>` replaces
-  `invocation`.
+  version 2, the default. `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=1` brings back
+  `invocation` in place of `invoke_workflow`, and `call_llm` around each
+  model call.
 - **`set_model_response` is listed first.** With a schema that has fields
   like the tools' parameters, a small model can fill tool parameters from it.
   Move it to the end in `before_model_callback`.
-- **Content capture has two switches.** Setting
-  `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false` alone leaves
-  content in the `gcp.vertex.agent.*` span attributes.
 - **String instructions are templates.** `{name}` in an instruction is filled
   from session state. Pass literal braces through an instruction provider.
 
@@ -613,18 +695,21 @@ As of Google ADK 2.10.0, verified 2026-09-29:
 ### Follow one request across both agents
 
 Search spans by your own request ID attribute. The trace shows
-`invoke_agent ranking` under `execute_tool rank_among_filers`, with its own
-`gen_ai.request.model`. `gen_ai.conversation.id` differs between the two
-agents.
+`invoke_workflow ranking` and `invoke_agent ranking` under
+`execute_tool rank_among_filers`, and the ranking agent's `generate_content`
+spans carry its own `gen_ai.request.model`. `gen_ai.conversation.id` differs
+between the two agents.
 
 ### Find failed runs and why
 
-Filter spans on `status = Error` and group by `error.type`. With the
-example's exporter, a model server that cannot be reached shows on
-`generate_content` as `litellm.exceptions.APIConnectionError`, and
-`filing_analyst.budget.BudgetExceeded` on `invoke_agent` marks a budget stop.
-A timeout leaves `invoke_agent` without error status. The example's server
-span ends with error status, a 504 and `base14.filing.outcome=timeout`.
+Filter spans on `status = Error` and group by `error.type`. A model call that
+fails ends `generate_content` with error status and the exception's class
+name. An error raised before the model call, such as the example's injected
+`model_unavailable` fault, opens no model span and shows on `invoke_agent`
+and `invoke_workflow` as `ConnectionError`. `BudgetExceeded` on the same two
+spans marks a budget stop. A timeout leaves both without error status. The
+example's server span ends with error status, a 504 and
+`base14.filing.outcome=timeout`.
 
 ### Find a tool that failed inside a run that completed
 
@@ -642,18 +727,18 @@ Sum `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` on
 
 ### Read a model call's messages
 
-With content capture on, open the `gen_ai.client.inference.operation.details`
-record for the `generate_content` span. It holds the system instructions and
-the messages in the conventions' format.
+With content capture set to `true` or `EVENT_ONLY`, open the
+`gen_ai.client.inference.operation.details` record for the `generate_content`
+span. It holds the system instructions and the messages in the conventions'
+format.
 
 ## Production Patterns
 
-- **Turn content capture off for real data.** Set both
-  `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false` and
-  `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`.
-- **Cap attribute length.** Tool results and the `gcp.vertex.agent.*`
-  request attributes can be long. The example sets
-  `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT=4096`.
+- **Turn content capture off for real data.** Set
+  `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false`. Under schema
+  version 1, also set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`.
+- **Cap attribute length.** Tool definitions, messages and tool results can
+  be long. The example sets `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT=4096`.
 - **Bound every run twice.** A call budget in the callbacks stops a loop, and
   `asyncio.wait_for` stops a slow or stalled model or tool.
 - **Put the prompt version and model digest on spans.** An Ollama tag can
@@ -702,15 +787,17 @@ one at startup, or call `maybe_set_otel_providers()` with
 
 ### Inference events arrive as separate message events
 
-`OTEL_SEMCONV_STABILITY_OPT_IN` does not contain
-`gen_ai_latest_experimental`, so ADK writes `gen_ai.user.message`,
-`gen_ai.choice` and similar events instead of
-`gen_ai.client.inference.operation.details`.
+`ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=1` is set and
+`OTEL_SEMCONV_STABILITY_OPT_IN` does not contain `gen_ai_latest_experimental`,
+so ADK writes `gen_ai.user.message`, `gen_ai.choice` and similar events
+instead of `gen_ai.client.inference.operation.details`. Unset the schema
+variable, or add the opt-in.
 
 ### Prompts still show with capture turned off
 
-`ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` is unset, so ADK keeps content in the
-`gcp.vertex.agent.*` span attributes. Set it to `false`.
+Under schema version 1, `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` is unset, so
+ADK keeps content in the `gcp.vertex.agent.*` span attributes. Set it to
+`false`.
 
 ### A tool error stops the run
 
@@ -720,8 +807,8 @@ class. Add a callback that returns the error as a result.
 
 ### Dependency conflict on opentelemetry-sdk
 
-Another package needs OpenTelemetry later than 1.42.1. Pin the SDK and the
-instrumentations to 1.42.1 and 0.63b1, or run that package in another
+Another package needs OpenTelemetry later than 1.45.2. Pin the SDK and the
+instrumentations to 1.45.2 and 0.66b2, or run that package in another
 environment.
 
 ## FAQ
@@ -733,8 +820,8 @@ events to the global tracer, meter and logger providers.
 
 ### Which spans does an ADK agent run produce?
 
-One `invocation` per runner call, one `invoke_agent <agent>` per agent run,
-one `call_llm` with a `generate_content <model>` per model call, and one
+One `invoke_workflow <agent>` per runner call, one `invoke_agent <agent>` per
+agent run, one `generate_content <model>` per model call, and one
 `execute_tool <tool>` per tool call.
 
 ### Does ADK work with OpenTelemetry on models other than Gemini?
@@ -749,14 +836,16 @@ set around the run. ADK has no per-agent trace attributes.
 
 ### How do I turn off prompt capture in ADK?
 
-Set `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false` and
-`ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`. The first covers the inference
-events, the second ADK's span attributes.
+Set `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false`. It covers the
+inference events and the spans. Under schema version 1, also set
+`ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` for ADK's `gcp.vertex.agent.*`
+span attributes.
 
 ### Does ADK record token usage?
 
 Yes, ADK records `gen_ai.usage.input_tokens` and `output_tokens` on each
-`generate_content` span and in the `gen_ai.client.token.usage` metric.
+`generate_content` span, and in the `gen_ai.client.token.usage` and
+`gen_ai.client.inference.*` token metrics.
 
 ### Does ADK record cost?
 
