@@ -10,7 +10,7 @@ keywords: [capo api, capo rest api, collector api, opamp rest api]
 
 # REST API
 
-Base URL: `https://capo.base14.io`. The [Scout CLI](../../scout-cli/scout-access/capo.md)
+Base URL: `https://capo.base14.io`. The [Scout CLI](/scout-cli/scout-access/capo)
 wraps every endpoint below.
 
 ## Authentication

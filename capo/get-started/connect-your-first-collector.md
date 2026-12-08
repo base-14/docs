@@ -78,9 +78,9 @@ them later.
 ## 3. Start it
 
 Start the Supervisor. Platform-specific steps for Linux hosts, Docker and
-Kubernetes are in [fleet management](../../instrument/collector-setup/fleet-management.md);
+Kubernetes are in [fleet management](/instrument/collector-setup/fleet-management);
 use the Capo endpoint and token URL above. On Kubernetes with Scout Operator,
-see [remote configuration](../../instrument/collector-setup/scout-operator/remote-configuration.md).
+see [remote configuration](/instrument/collector-setup/scout-operator/remote-configuration).
 
 ## 4. Check that it works
 

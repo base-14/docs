@@ -38,6 +38,6 @@ can do. The plan counts how many of the matching collectors can take it.
 ## From a terminal or CI
 
 The same operation is `scout capo apply` in the
-[Scout CLI](../../scout-cli/scout-access/capo.md), and
-[collector configuration as code](../../operate/collector-config-as-code.md)
+[Scout CLI](/scout-cli/scout-access/capo), and
+[collector configuration as code](/operate/collector-config-as-code)
 runs it from a Git pull request.

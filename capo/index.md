@@ -1,6 +1,7 @@
 ---
 title: Capo overview
 sidebar_label: Overview
+slug: /
 sidebar_position: 0
 description:
   Capo manages a fleet of OpenTelemetry Collectors over OpAMP. See every
@@ -16,7 +17,7 @@ Capo is base14's fleet manager for OpenTelemetry Collectors. Collectors connect
 to it over [OpAMP](https://opentelemetry.io/docs/specs/opamp/), report their
 health and the configuration they run, and take new configurations from it.
 You use it at [capo.base14.io](https://capo.base14.io), from the
-[Scout CLI](../scout-cli/scout-access/capo.md), from an AI agent through its
+[Scout CLI](/scout-cli/scout-access/capo), from an AI agent through its
 [MCP server](./ai-agents/connect-an-ai-agent.md), or inside Scout's Console.
 
 ## What you can do with it
@@ -50,8 +51,8 @@ People sign in with their organisation's short name; collectors sign in with a
 Capo works on its own, with any OpenTelemetry backend, or alongside Scout.
 In a Scout account the same fleet appears under **Collectors** in the Console,
 and logX, the Metrics Catalog and traceX use Capo for **Stop collecting** and
-**Mark as PII**. See [fleet management](../instrument/collector-setup/fleet-management.md)
-and [collector change approval](../operate/collector-change-approval.md) for the
+**Mark as PII**. See [fleet management](/instrument/collector-setup/fleet-management)
+and [collector change approval](/operate/collector-change-approval) for the
 Scout side.
 
 ## Where to start
