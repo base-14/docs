@@ -60,6 +60,7 @@ const sidebars: SidebarsConfig = {
         'api/authentication',
         'api/conventions',
         'api/errors',
+        'api/exports',
         {
           type: 'category',
           label: 'Endpoint reference',
