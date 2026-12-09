@@ -37,6 +37,7 @@ Prometheus scrape target and ships telemetry to base14 Scout.
 | PostgreSQL Advanced | [PostgreSQL Advanced](./collecting-postgres-advanced-telemetry) | Query stats, table/index sizes, replication        |
 | MySQL               | [MySQL](./collecting-mysql-telemetry)                          | Connections, queries, InnoDB, replication           |
 | MongoDB             | [MongoDB](./collecting-mongodb-telemetry)                      | Operations, connections, document metrics, cursors  |
+| MongoDB Advanced    | [MongoDB Advanced](./collecting-mongodb-advanced-telemetry)    | Query shapes, index usage, sharding, checkpoints    |
 | Cassandra           | [Cassandra](./collecting-cassandra-telemetry)                  | Client requests, compaction, storage, caches        |
 | CouchDB             | [CouchDB](./collecting-couchdb-telemetry)                      | Request rates, document operations, view stats      |
 | Elasticsearch       | [Elasticsearch](./collecting-elasticsearch-telemetry)          | Cluster health, node stats, JVM, index operations   |

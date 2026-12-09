@@ -29,6 +29,9 @@ hit/miss, connection-pool use, lock and page-fault pressure, and
 per-database sizing. This guide sets up a monitoring user, configures the
 receiver, and ships metrics to base14 Scout.
 
+> For query shapes, index usage, sharding and the mongoX app, see
+> [MongoDB Advanced Monitoring](./mongodb-advanced.md).
+
 The receiver talks to MongoDB itself, so there is no `up` target-health
 metric (that one is Prometheus-receiver-only). On this path the liveness
 signal is `mongodb.health` (1 = healthy) together with the receiver
