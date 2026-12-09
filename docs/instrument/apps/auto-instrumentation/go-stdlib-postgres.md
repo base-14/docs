@@ -369,7 +369,6 @@ func initTelemetry(ctx context.Context, serviceName, endpoint string) (shutdownF
  tp := sdktrace.NewTracerProvider(
   sdktrace.WithBatcher(traceExp),
   sdktrace.WithResource(res),
-  sdktrace.WithSampler(sdktrace.AlwaysSample()),
  )
 
  metricExp, err := otlpmetrichttp.New(ctx,
