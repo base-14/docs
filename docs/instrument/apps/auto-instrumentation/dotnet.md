@@ -130,7 +130,7 @@ Before starting, ensure you have:
 | ASP.NET Core                                    | 6.0.0           | 10.0+               |
 | OpenTelemetry                                   | 1.7.0           | 1.11+               |
 | Entity Framework                                | 6.0.0           | 10.0+               |
-| `OpenTelemetry.AutoInstrumentation` (zero-code) | 1.17.0          | 1.17.0+             |
+| `OpenTelemetry.AutoInstrumentation` (zero-code) | 1.17.0          | 1.19.1 on .NET 8, 1.20.0+ on .NET 10 |
 
 ## Required Packages
 
@@ -454,8 +454,8 @@ OpenTelemetry code.
 
 ```xml showLineNumbers title="HelloSqlServer.csproj"
 <ItemGroup>
-  <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.0" />
-  <PackageReference Include="OpenTelemetry.AutoInstrumentation" Version="1.17.0" />
+  <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+  <PackageReference Include="OpenTelemetry.AutoInstrumentation" Version="1.19.1" />
 </ItemGroup>
 ```
 
@@ -539,7 +539,9 @@ and `process.runtime.version`.
 - The project marks every instrumentation Experimental. Span and metric names
   can change between releases.
 - ARM64 support is experimental. The example was verified on linux/arm64.
-- On .NET 8 the profiler logs a warning that support ends on 2026-11-10.
+- On .NET 8 the profiler logs a warning about .NET 8's end of support, on
+  2026-11-10. `OpenTelemetry.AutoInstrumentation` 1.19.1 is the last release
+  that supports .NET 8.
 - Keep `InvariantGlobalization` off. Microsoft.Data.SqlClient fails to open a
   connection when it is on.
 
