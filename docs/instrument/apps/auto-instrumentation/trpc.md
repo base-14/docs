@@ -40,10 +40,11 @@ import TabItem from '@theme/TabItem';
 
 ## Introduction
 
-Implement OpenTelemetry instrumentation for tRPC applications to get full
-distributed tracing across your TypeScript backend, including Prisma database
-queries, inter-service HTTP calls, and structured logging with trace context.
-This guide shows you how to instrument a tRPC application using the
+tRPC has no OpenTelemetry package of its own, so you instrument the server it
+runs on. Start the OpenTelemetry Node.js SDK before the app loads, and each
+tRPC call shows up as an HTTP span with Prisma queries and outbound calls
+nested under it. This guide shows you how to instrument a tRPC application
+using the
 OpenTelemetry Node.js SDK with `PrismaInstrumentation` for automatic database
 query spans, `getNodeAutoInstrumentations()` for HTTP server and client
 tracing, and Pino for structured logs correlated to traces.

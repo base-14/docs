@@ -18,7 +18,7 @@ keywords:
   - codex exec telemetry
 ---
 
-# Codex CLI
+# OpenAI Codex CLI monitoring with OpenTelemetry
 
 Add an `[otel]` table to `~/.codex/config.toml` with an OTLP exporter for
 each signal, and point them at an OpenTelemetry Collector. Export is off by

@@ -27,8 +27,11 @@ keywords:
 
 # Elixir Phoenix OpenTelemetry instrumentation
 
-Implement OpenTelemetry instrumentation for `Phoenix` applications to collect
-traces; monitor HTTP requests and database queries using the Elixir OTel SDK.
+To trace a Phoenix app with OpenTelemetry, add the `opentelemetry`,
+`opentelemetry_exporter`, `opentelemetry_phoenix` and `opentelemetry_ecto`
+packages, then call the two `setup` functions when your application starts.
+Each request becomes a span, Ecto queries appear as child spans, and the OTLP
+exporter sends them to a Collector.
 
 > **Note:** This guide provides a concise overview based on the official
 > OpenTelemetry documentation. For complete information, please consult the

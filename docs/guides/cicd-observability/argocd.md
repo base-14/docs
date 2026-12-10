@@ -26,7 +26,7 @@ tags:
   - base14 scout
 ---
 
-# Argo CD
+# Argo CD monitoring with OpenTelemetry
 
 Argo CD serves Prometheus-format metrics from each of its five
 components: the application controller, the API server, the repo server,

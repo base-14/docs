@@ -30,11 +30,12 @@ keywords:
 
 # Axum OpenTelemetry instrumentation
 
-Implement OpenTelemetry instrumentation for Rust Axum applications to enable
-comprehensive application performance monitoring (APM), distributed tracing, and
-observability. This guide shows you how to instrument your Axum application to
-collect traces, metrics, and logs from HTTP requests, database queries,
-background jobs, and custom business logic using the OpenTelemetry Rust SDK.
+To add OpenTelemetry to an Axum app, wrap the router in `tower-http`'s
+`TraceLayer` and bridge the `tracing` crate to OpenTelemetry with
+`tracing-opentelemetry`. Every request then becomes a span, SQLx queries and
+your own `#[instrument]` functions become child spans, and the OTLP exporter
+sends traces, metrics and logs to a Collector. This guide uses Axum 0.8 and
+the OpenTelemetry Rust crates at 0.33.
 
 Axum is a Tokio-based async Rust web framework. [Actix Web](./actix-web.md) is
 the other widely used Rust option.

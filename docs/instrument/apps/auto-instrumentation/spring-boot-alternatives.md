@@ -25,8 +25,11 @@ keywords:
 
 # Spring Boot OpenTelemetry alternatives
 
-This guide covers alternative approaches to Spring Boot OpenTelemetry
-instrumentation beyond the recommended OpenTelemetry SDK Integration approach.
+There are two main alternatives to wiring the OpenTelemetry SDK into a Spring
+Boot app yourself: the **OpenTelemetry Java agent**, which instruments 150+
+libraries with no code changes, and Spring Boot 4's own
+**`spring-boot-starter-opentelemetry`**, which exports through Micrometer.
+This guide sets up both and explains when each one fits.
 
 > 📌 **Looking for the recommended approach?**
 >

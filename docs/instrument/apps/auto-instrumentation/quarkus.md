@@ -45,12 +45,12 @@ keywords:
 
 ## Introduction
 
-Quarkus is a Kubernetes-native Java framework optimized for GraalVM and
-HotSpot, designed for cloud-native applications with supersonic startup times
-and incredibly low memory footprint. Unlike traditional Java frameworks,
-Quarkus provides **built-in OpenTelemetry support** through its extension
-ecosystem, making instrumentation significantly simpler than manual
-configuration.
+Quarkus has OpenTelemetry built in through the `quarkus-opentelemetry`
+extension. Add the extension, set `quarkus.otel.exporter.otlp.endpoint` to
+your Collector, and REST endpoints and Hibernate Panache queries are traced
+without code changes, in JVM mode and in GraalVM native images. You don't
+need the OpenTelemetry Java agent, and it can't attach to a native image
+anyway.
 
 Quarkus is a Kubernetes-native JVM framework that competes with
 [Spring Boot](./spring-boot.md). [Micronaut](./micronaut.md) and

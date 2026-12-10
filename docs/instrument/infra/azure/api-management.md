@@ -25,6 +25,12 @@ keywords:
 
 ## Overview
 
+To monitor Azure API Management with OpenTelemetry, point the Collector's
+`azure_monitor` receiver at your subscription. It polls Azure Monitor every
+60 seconds for each APIM service's request counts, gateway and backend
+latency, and capacity, and exports them to base14 Scout.
+Nothing is installed inside APIM.
+
 This guide is the **execution playbook** for Azure API Management. For
 the cross-surface architecture (auth, push vs pull, latency, the trace
 gap), read [Azure Monitoring with OpenTelemetry - Architecture for

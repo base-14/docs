@@ -35,9 +35,9 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-Implement OpenTelemetry instrumentation for Litestar applications to capture
-distributed traces, metrics, and structured logs from your async Python APIs.
-This guide shows you how to auto-instrument Litestar with the
+Litestar ships its own OpenTelemetry support: add `OpenTelemetryPlugin` from
+`litestar.plugins.opentelemetry` to your app and every request becomes a
+span. This guide shows you how to combine it with the
 `opentelemetry-instrument` CLI wrapper and the `OpenTelemetryPlugin` shipped in
 `litestar.plugins.opentelemetry`, so HTTP server spans, asyncpg queries, httpx
 outbound calls, and SQLAlchemy operations land in your collector with no SDK

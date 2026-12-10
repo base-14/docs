@@ -27,7 +27,13 @@ keywords:
   ]
 ---
 
-# LLM Observability
+# LLM observability with OpenTelemetry
+
+LLM observability means recording what each model call did: which model
+answered, how many tokens it used, what it cost, how long it took and
+whether it failed, linked to the request and agent step that made the call.
+With OpenTelemetry, that data lives in the same traces as the rest of your
+application.
 
 Trace every layer of a Python AI application, from the HTTP request through
 the agent pipeline to each model call and database query, in one
