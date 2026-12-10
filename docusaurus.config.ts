@@ -6,8 +6,9 @@ import rehypeFaqDetails from "./src/plugins/rehype-faq-details";
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 const config: Config = {
-  title: "base14 Scout",
-  tagline: "Reduce downtime drastically!",
+  title: "base14",
+  tagline:
+    "Docs for base14 Scout, an OpenTelemetry-native observability platform for traces, metrics, logs and LLM telemetry.",
   favicon: "favicon/favicon.ico",
 
   // Set the production url of your site here
