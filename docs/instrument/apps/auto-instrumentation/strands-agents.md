@@ -947,6 +947,8 @@ Strands writes its own name there. Override it in `trace_attributes`.
   failed runs or budget stops.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   tokens by model and runs by outcome.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

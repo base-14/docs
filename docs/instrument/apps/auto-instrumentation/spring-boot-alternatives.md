@@ -906,3 +906,5 @@ The following topics are covered in the SDK Integration guide:
   Local development collector setup
 - [Kubernetes Deployment](../../collector-setup/kubernetes-helm-setup.md) -
   Production collector deployment
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

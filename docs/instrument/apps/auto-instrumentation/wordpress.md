@@ -1409,3 +1409,5 @@ alongside the rest of your services.
   reporting under the same conventions.
 - [Symfony](./symfony.md) - the same for Symfony.
 - [Slim](./slim.md) - for smaller PHP services alongside the WordPress site.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

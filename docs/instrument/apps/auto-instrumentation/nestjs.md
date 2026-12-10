@@ -1451,3 +1451,5 @@ Complete working example:
 - [Hono Instrumentation](./hono.md) - Lightweight Node.js web framework
 - [BullMQ Instrumentation](./bullmq.md) - Trace the background jobs NestJS
   enqueues
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

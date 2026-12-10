@@ -549,6 +549,8 @@ request. Count them per request to see how often the model misses the schema.
 
 - [Docker Compose Setup](../../collector-setup/docker-compose-example.md) -
   Local development with the OpenTelemetry Collector.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

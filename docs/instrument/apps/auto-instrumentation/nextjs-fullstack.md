@@ -1539,3 +1539,5 @@ correlates them for
   side of this guide.
 - [Custom JavaScript browser instrumentation](../custom-instrumentation/javascript-browser.md):
   manual browser spans and metrics beyond the auto-instrumentations.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

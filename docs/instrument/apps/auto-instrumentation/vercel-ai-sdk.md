@@ -1205,6 +1205,8 @@ and [Express](./express.md).
   run cost, failure rate or duration.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   cost, fan-out and tool definition tokens.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

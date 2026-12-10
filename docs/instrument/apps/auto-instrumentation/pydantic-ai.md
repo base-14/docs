@@ -798,6 +798,8 @@ Give each agent the `TemporalDurability` capability and use Temporal's
   token usage or failed runs.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   tokens and cost by model.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

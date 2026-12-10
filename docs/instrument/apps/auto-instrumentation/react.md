@@ -357,6 +357,8 @@ mutate the attributes object to redact specific fields such as
   for manual span / metric / log emission
 - [Query your RUM data in Scout](../../../operate/rum/getting-started.md) once
   sessions, errors, and Core Web Vitals are flowing
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## References
 

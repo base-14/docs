@@ -631,6 +631,8 @@ that span. The example's graph is linear and has no conditional edge.
 
 - [Docker Compose Setup](../../collector-setup/docker-compose-example.md) -
   Local development with the OpenTelemetry Collector.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

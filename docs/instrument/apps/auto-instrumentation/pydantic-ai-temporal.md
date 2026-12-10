@@ -1067,6 +1067,8 @@ that includes the document text.
   sanctions check errors or budget escalations.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   cases, waits and agent failures.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

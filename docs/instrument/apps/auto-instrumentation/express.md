@@ -2057,3 +2057,5 @@ calls in real time.
 - [Fastify Instrumentation](./fastify.md) - High-performance Node.js web
   framework
 - [Hono Instrumentation](./hono.md) - Lightweight, edge-first Node.js framework
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

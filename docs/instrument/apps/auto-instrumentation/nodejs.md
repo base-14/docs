@@ -933,3 +933,5 @@ performance across your applications.
   Local development with collector
 - [Kubernetes Deployment](../../collector-setup/kubernetes-helm-setup.md) -
   Production Kubernetes setup
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

@@ -1844,3 +1844,5 @@ across services.
   route handlers
 - [Node.js Custom Instrumentation](../custom-instrumentation/javascript-node.md)
   covers manual spans and metrics in depth
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

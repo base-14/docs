@@ -1395,3 +1395,5 @@ without locking you into a single vendor's agent.
   propagated trace context.
 - [Node.js instrumentation](./nodejs.md) - the Node SDK behind the backend in
   this guide.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
