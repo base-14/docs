@@ -26,6 +26,7 @@ instrumented applications. Use the guides below to wire up each AWS service.
 
 | Guide | What it covers |
 | ----- | -------------- |
+| [Connect an AWS Account](./connect-aws-account.md) | Cross-account IAM role Scout uses to read CloudWatch, Logs, and CUR data. |
 | [CloudWatch Metrics](./cloudwatch-metrics/overview.md) | Four ways to get CloudWatch metrics into Scout - push and pull compared. |
 | [AWS RDS](./rds.md) | PostgreSQL metrics, logs, and alerts. |
 | [AWS ALB](./elb.md) | Load balancer request rates, latencies, and target health. |
