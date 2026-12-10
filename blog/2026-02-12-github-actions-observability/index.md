@@ -2,7 +2,7 @@
 slug: github-actions-observability
 date: 2026-02-12
 title: GitHub Actions Observability with Scout
-description: "Export GitHub Actions workflows as OpenTelemetry traces to Scout. Identify slow steps, track failure patterns, and gain full visibility into your CI/CD pipelines."
+description: "The Scout OpenTelemetry CI/CD Action turns each GitHub Actions run into a trace: workflow, jobs and steps as spans, with no changes to your workflows."
 authors: [ranjan-sakalley]
 tags: [github-actions, ci-cd, observability, opentelemetry, devops]
 ---

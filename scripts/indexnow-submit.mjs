@@ -2,15 +2,20 @@
 // Submit changed URLs to IndexNow, which feeds Bing and ChatGPT search.
 // Prints the URL list and exits. Pass --submit to actually POST it.
 // Usage:
-//   node scripts/indexnow-submit.mjs /docs/instrument/apps/go/ /blog/some-post/
+//   node scripts/indexnow-submit.mjs /instrument/apps/go/ /blog/some-post/
 //   node scripts/indexnow-submit.mjs --since HEAD~1 --submit
+//   node scripts/indexnow-submit.mjs --host base14.io /scout/apm /pricing
+// --host picks the site; each host has its own key file at https://<host>/<key>.txt.
+// --since reads changed files from this repo, so it only works for docs.base14.io.
 // Google does not participate in IndexNow. It picks up changes from the
 // sitemap's lastmod dates, or from Search Console's URL Inspection tool.
 
 import { execSync } from "node:child_process";
 
-const HOST = "docs.base14.io";
-const KEY = "a376aa45793a5381580c1c809adf430f";
+const KEYS = {
+  "docs.base14.io": "a376aa45793a5381580c1c809adf430f",
+  "base14.io": "bca9580698479092c640f75618995d1a",
+};
 const ENDPOINT = "https://api.indexnow.org/IndexNow";
 
 function urlsFromGit(ref) {
@@ -33,12 +38,30 @@ function toUrlPath(file) {
     const slug = dir.replace(/^\d{4}-\d{2}-\d{2}-/, "");
     return `/blog/${slug}/`;
   }
-  const path = file.replace(/\.mdx?$/, "").replace(/\/index$/, "");
+  // Docs are served from the site root (routeBasePath "/"), so drop the docs/ folder.
+  const path = file
+    .replace(/^docs\//, "")
+    .replace(/\.mdx?$/, "")
+    .replace(/\/index$/, "");
   return `/${path}/`;
 }
 
-const args = process.argv.slice(2).filter((a) => a !== "--submit");
-const submit = process.argv.includes("--submit");
+const argv = process.argv.slice(2);
+const submit = argv.includes("--submit");
+const hostAt = argv.indexOf("--host");
+const HOST = hostAt === -1 ? "docs.base14.io" : argv[hostAt + 1];
+const KEY = KEYS[HOST];
+if (!KEY) {
+  console.error(`Unknown host ${HOST}. Known: ${Object.keys(KEYS).join(", ")}`);
+  process.exit(1);
+}
+const args = argv.filter(
+  (a, i) => a !== "--submit" && a !== "--host" && argv[i - 1] !== "--host",
+);
+if (args[0] === "--since" && HOST !== "docs.base14.io") {
+  console.error("--since only maps docs files; list base14.io paths by hand.");
+  process.exit(1);
+}
 let paths;
 if (args[0] === "--since") {
   if (!args[1]) {

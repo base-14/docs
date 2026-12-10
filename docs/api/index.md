@@ -1,5 +1,5 @@
 ---
-title: Scout API
+title: Scout API overview
 sidebar_label: Overview
 description:
   Query your Scout observability data over HTTP — traces, logs, metrics,

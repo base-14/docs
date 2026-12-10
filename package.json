@@ -8,7 +8,7 @@
     "gen:api": "docusaurus gen-api-docs scout",
     "clean:api": "docusaurus clean-api-docs scout",
     "start": "docusaurus start",
-    "build": "docusaurus build",
+    "build": "docusaurus build && node scripts/seo/markdown-alternates.mjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
