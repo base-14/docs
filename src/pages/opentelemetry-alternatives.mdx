@@ -1,0 +1,148 @@
+---
+title: "OpenTelemetry alternatives: what to use instead"
+description: "OpenTelemetry alternatives compared: vendor agents, Prometheus, Micrometer and OpenTracing, which of them speak OTLP, and backends that accept OTLP."
+keywords:
+  - opentelemetry alternatives
+  - opentelemetry alternative
+  - alternatives to opentelemetry
+  - is opentelemetry ready for production
+  - otlp backends
+  - opentelemetry vs prometheus
+  - opentelemetry vs vendor agent
+  - opentracing opencensus replacement
+---
+
+# OpenTelemetry alternatives: what to use instead, and when
+
+OpenTelemetry is a standard, not a product, so an "OpenTelemetry alternative"
+means one of two things. Either you replace the instrumentation layer (the
+SDKs and agents in your code) with something else, or you keep OpenTelemetry
+and choose a different backend to send the data to. This page covers both,
+and says when skipping OpenTelemetry is the right call.
+
+_Facts on this page were checked against each project's own docs on
+December 10, 2026._
+
+## Alternatives to the OpenTelemetry SDKs and agents
+
+The real question for each option is whether it locks you to one backend. The
+last column answers that: if a tool emits or accepts
+[OTLP](https://opentelemetry.io/docs/specs/otlp/), the OpenTelemetry wire
+protocol (stable for traces, metrics and logs), you can still move the data
+elsewhere later.
+
+| Option | What it is | Emits or accepts OTLP? |
+| ------ | ---------- | ---------------------- |
+| [Datadog Agent and SDKs](https://docs.datadoghq.com/opentelemetry/instrument/api_support/) | Datadog's host agent and tracing libraries | Yes. The Agent [accepts OTLP](https://docs.datadoghq.com/opentelemetry/setup/otlp_ingest_in_the_agent/) traces, metrics and logs, and the SDKs support the OpenTelemetry APIs in 8 languages |
+| [New Relic language agents](https://docs.newrelic.com/docs/apm/agents/manage-apm-agents/opentelemetry-api-support/) | New Relic's APM agents | Partly. Recent agents capture OpenTelemetry API calls, but report through New Relic's own path |
+| [Dynatrace OneAgent](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-and-opentelemetry/oneagent-otel) | Dynatrace's host agent | Partly. It picks up OpenTelemetry spans and has an optional local OTLP endpoint for traces only |
+| [Elastic APM agents](https://www.elastic.co/docs/solutions/observability/apm/opentelemetry) | Elastic's classic language agents | Partly, through an OpenTelemetry bridge. Elastic now recommends its [EDOT](https://www.elastic.co/docs/reference/opentelemetry) distributions, which are OpenTelemetry and emit OTLP |
+| [Prometheus client libraries](https://prometheus.io/docs/guides/opentelemetry/) | Pull-based metrics libraries scraped by Prometheus | The libraries don't, but the Prometheus server accepts OTLP metrics over HTTP since 3.0 (`--web.enable-otlp-receiver`). Metrics only |
+| [Micrometer](https://docs.micrometer.io/micrometer/reference/implementations/otlp.html) | JVM metrics facade, used by Spring Boot | Yes. `micrometer-registry-otlp` pushes OTLP metrics, and [Micrometer Tracing](https://docs.micrometer.io/tracing/reference/tracers.html) can use OpenTelemetry as its tracer |
+| [OpenTracing](https://www.cncf.io/blog/2022/01/31/cncf-archives-the-opentracing-project/) | Vendor-neutral tracing API | No. Archived by the CNCF in 2022 |
+| [OpenCensus](https://opentelemetry.io/blog/2023/sunsetting-opencensus/) | Google-originated metrics and tracing libraries | No. Its repositories were archived on July 31, 2023 |
+
+OpenTracing and OpenCensus aren't real choices any more: OpenTelemetry
+[came from merging the two](https://opentelemetry.io/docs/what-is-opentelemetry/),
+and both point users to it. Grafana Beyla isn't on the list either. Grafana
+donated it to OpenTelemetry, where it is now
+[OpenTelemetry eBPF Instrumentation](https://opentelemetry.io/docs/zero-code/obi/)
+(OBI, v1.0.0 in October 2026), so it's part of OpenTelemetry rather than an
+alternative to it.
+
+## Backends that accept OpenTelemetry data
+
+If what you want to change is where the data goes, most backends now take
+OTLP directly. Signals and hosting below come from each vendor's docs. For
+prices, see the [CloudWatch alternatives comparison](/cloudwatch-alternative#cloudwatch-alternatives-compared).
+
+| Backend | OTLP signals accepted | Where it runs |
+| ------- | --------------------- | ------------- |
+| [Jaeger v2](https://www.jaegertracing.io/docs/latest/architecture/) | Traces | Self-hosted (built on the OpenTelemetry Collector) |
+| [Grafana Tempo, Mimir, Loki](https://grafana.com/docs/grafana-cloud/send-data/otlp/send-data-otlp/) | Traces (Tempo), metrics (Mimir), logs (Loki) | Self-hosted or Grafana Cloud |
+| [Prometheus](https://prometheus.io/docs/guides/opentelemetry/) | Metrics, over HTTP | Self-hosted |
+| [Elasticsearch](https://www.elastic.co/docs/manage-data/ingest/otlp-endpoint) | Metrics; logs and traces in preview since 9.5 | Self-managed or Elastic Cloud |
+| [New Relic](https://docs.newrelic.com/docs/opentelemetry/best-practices/opentelemetry-otlp/) | Traces, metrics, logs | SaaS |
+| [Honeycomb](https://docs.honeycomb.io/send-data/opentelemetry/) | Traces, metrics, logs | SaaS |
+| [Dynatrace](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) | Traces, metrics, logs, over HTTP only | SaaS, or through a self-hosted ActiveGate |
+| [Datadog](https://docs.datadoghq.com/opentelemetry/setup/otlp_ingest_in_the_agent/) | Traces, metrics, logs, through the Datadog Agent or Collector | SaaS |
+| [AWS CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLPEndpoint.html) | Traces, metrics, logs, over HTTP with SigV4 auth | SaaS |
+| [Google Cloud Observability](https://docs.cloud.google.com/stackdriver/docs/otlp/overview) | Traces, metrics, logs | SaaS |
+| [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/containers/opentelemetry-protocol-ingestion) | Traces, metrics, logs | SaaS |
+| [SigNoz](https://github.com/SigNoz/signoz) | Traces, metrics, logs | Self-hosted or cloud |
+| [Uptrace](https://uptrace.dev/get/hosted/install) | Traces, metrics, logs | Self-hosted or cloud |
+| [ClickHouse](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/clickhouseexporter) | Not native: through the Collector's ClickHouse exporter | Self-hosted or ClickHouse Cloud |
+
+## When not to use OpenTelemetry
+
+OpenTelemetry isn't always worth the setup. Skip it, or wait, when:
+
+- **You only need metrics and already run Prometheus.** Client libraries plus
+  scraping are simpler, and Prometheus can still take OTLP later if you add
+  tracing.
+- **You're fully committed to one vendor and use its extras.** A vendor
+  agent can turn on features like profiling or security scanning that
+  OpenTelemetry doesn't cover the same way. If leaving isn't on the cards,
+  the agent is less work.
+- **Your language's signal isn't stable yet.** Logs are still in development
+  for Python, JavaScript and Ruby, for example (table below). You can use
+  OpenTelemetry for traces and keep your existing logging.
+
+Otherwise the main argument for OpenTelemetry is the one in the tables:
+instrument once, and changing backend becomes a configuration change rather
+than a code change.
+
+## Is OpenTelemetry production ready?
+
+For traces, yes, in almost every language. Metrics and logs depend on the
+language. This is the status
+[opentelemetry.io lists](https://opentelemetry.io/docs/languages/), checked on
+December 10, 2026:
+
+| Language | Traces | Metrics | Logs |
+| -------- | ------ | ------- | ---- |
+| Java, .NET, Go, C++, PHP | Stable | Stable | Stable |
+| Python | Stable | Stable | Development |
+| JavaScript | Stable | Stable | Development |
+| Rust | Beta | Stable | Stable |
+| Ruby, Erlang/Elixir, Swift | Stable | Development | Development |
+| Kotlin | Development | Development | Development |
+
+The OTLP protocol itself is stable for all three signals. On the Collector,
+each component has its own stability level, so check the level of every
+receiver, processor and exporter you plan to run.
+
+## Where base14 Scout fits
+
+base14 Scout is an OpenTelemetry-native backend: it takes OTLP from the
+OpenTelemetry Collector and stores logs, metrics and traces together. If you
+keep OpenTelemetry for instrumentation, Scout is one of the backends you can
+point it at. Start with the
+[Collector setup guide](/instrument/collector-setup/otel-collector-config).
+
+## FAQ
+
+### Is OpenTelemetry ready for production?
+
+Yes for traces in nearly every language, and for metrics in most. Logs are
+still in development for some languages, including Python and JavaScript.
+See [Is OpenTelemetry production ready?](#is-opentelemetry-production-ready)
+for the full table.
+
+### What can I use instead of OpenTelemetry?
+
+A vendor agent (Datadog, New Relic, Dynatrace, Elastic), Prometheus client
+libraries for metrics, or Micrometer on the JVM. Most of them now emit or
+accept OTLP anyway, so you can switch back later.
+
+### Are OpenTracing and OpenCensus still alternatives?
+
+No. Both are archived, and OpenTelemetry is the project they merged into.
+Migrate existing OpenTracing or OpenCensus code to OpenTelemetry.
+
+## Related reading
+
+- [Spring Boot OpenTelemetry alternatives](/instrument/apps/auto-instrumentation/spring-boot-alternatives):
+  the Java agent versus Spring Boot 4's native starter, for Spring users.
+- [CloudWatch alternatives compared](/cloudwatch-alternative)
+- [OpenTelemetry RUM without a vendor SDK](/opentelemetry-rum)

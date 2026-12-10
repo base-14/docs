@@ -31,6 +31,9 @@ libraries with no code changes, and Spring Boot 4's own
 **`spring-boot-starter-opentelemetry`**, which exports through Micrometer.
 This guide sets up both and explains when each one fits.
 
+Looking for alternatives to OpenTelemetry itself? See
+[OpenTelemetry alternatives](/opentelemetry-alternatives).
+
 > 📌 **Looking for the recommended approach?**
 >
 > See [Spring Boot OpenTelemetry Instrumentation](./spring-boot.md) for the
