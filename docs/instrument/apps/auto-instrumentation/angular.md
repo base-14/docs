@@ -999,6 +999,23 @@ the browser and API tell one story:
   auto-instrumentations, with `trace_id` and `span_id` injected, so a backend
   log line links to the exact request span.
 
+The backend runs on Node, so it uses OpenTelemetry JS SDK 3 (Node 22.15 or
+later) while the browser stays on SDK 2. They are separate installs and never
+share packages:
+
+```bash showLineNumbers
+npm install @opentelemetry/api@^1.10.0 \
+  @opentelemetry/sdk-node@^0.302.0 \
+  @opentelemetry/auto-instrumentations-node@^0.84.1 \
+  @opentelemetry/exporter-trace-otlp-proto@^0.302.0 \
+  @opentelemetry/exporter-metrics-otlp-proto@^0.302.0 \
+  @opentelemetry/exporter-logs-otlp-proto@^0.302.0 \
+  @opentelemetry/sdk-metrics@^3.1.2 \
+  @opentelemetry/sdk-logs@^3.1.2 \
+  @opentelemetry/resources@^3.1.2 \
+  @opentelemetry/semantic-conventions
+```
+
 ```typescript title="backend/src/instrumentation.ts" showLineNumbers
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';

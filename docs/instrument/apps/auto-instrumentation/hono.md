@@ -1317,7 +1317,7 @@ hono-postgres/
     "@hono/node-server": "^1.19.19",
     "@hono/otel": "^1.4.1",
     "@hono/zod-validator": "^0.7.6",
-    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/api": "~1.9.0",
     "@opentelemetry/api-logs": "^0.223.2",
     "@opentelemetry/auto-instrumentations-node": "^0.81.2",
     "@opentelemetry/exporter-logs-otlp-http": "^0.223.2",

@@ -1569,7 +1569,8 @@ Stay on ioredis 5.x until the instrumentation supports ioredis 6.
 1. **Configure BatchSpanProcessor with appropriate limits**:
 
    ```typescript
-   const batchProcessor = new BatchSpanProcessor(exporter, {
+   const batchProcessor = new BatchSpanProcessor({
+     exporter,
      maxQueueSize: 2048, // Reduce if memory is constrained
      scheduledDelayMillis: 5000, // Increase to batch more spans
      maxExportBatchSize: 512,
@@ -1852,10 +1853,10 @@ endpoints further reduces overhead.
 
 ### Which Node.js and Express versions does OpenTelemetry support?
 
-- **Node.js**: 24.0.0+ (Krypton LTS recommended, active until April 2028)
-- **Express**: 5.0.0+ (5.0.1+ recommended for latest security improvements)
-- **OpenTelemetry SDK**: 0.200+ (always use latest stable version for bug
-  fixes)
+- **Node.js**: 22.15.0+ (24 LTS recommended, active until April 2028)
+- **Express**: 5.0.0+ (5.3.0 is the version tested here)
+- **OpenTelemetry SDK**: JS SDK 3 (`@opentelemetry/sdk-node` 0.300+); use the
+  latest stable release for bug fixes
 - Full TypeScript support with type definitions included
 
 ### How do I instrument MongoDB and Mongoose queries in Express.js?
@@ -2003,7 +2004,7 @@ Another example, on Express 5 with PostgreSQL:
     "test:coverage": "vitest run --coverage"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=22.15.0"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.10.0",

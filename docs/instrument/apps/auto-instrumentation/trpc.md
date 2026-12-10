@@ -186,6 +186,7 @@ npm install @opentelemetry/api \
   @opentelemetry/exporter-logs-otlp-grpc \
   @opentelemetry/sdk-metrics \
   @opentelemetry/sdk-logs \
+  @opentelemetry/sdk-trace \
   @opentelemetry/resources \
   @opentelemetry/semantic-conventions \
   @prisma/instrumentation
@@ -205,6 +206,7 @@ yarn add @opentelemetry/api \
   @opentelemetry/exporter-logs-otlp-grpc \
   @opentelemetry/sdk-metrics \
   @opentelemetry/sdk-logs \
+  @opentelemetry/sdk-trace \
   @opentelemetry/resources \
   @opentelemetry/semantic-conventions \
   @prisma/instrumentation
@@ -224,6 +226,7 @@ pnpm add @opentelemetry/api \
   @opentelemetry/exporter-logs-otlp-grpc \
   @opentelemetry/sdk-metrics \
   @opentelemetry/sdk-logs \
+  @opentelemetry/sdk-trace \
   @opentelemetry/resources \
   @opentelemetry/semantic-conventions \
   @prisma/instrumentation
@@ -334,6 +337,7 @@ pnpm add -D typescript prisma tsx @types/node
     "@opentelemetry/exporter-metrics-otlp-grpc": "^0.302.0",
     "@opentelemetry/exporter-logs-otlp-grpc": "^0.302.0",
     "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@opentelemetry/sdk-trace": "^3.1.2",
     "@opentelemetry/sdk-logs": "^3.1.2",
     "@opentelemetry/resources": "^3.1.2",
     "@opentelemetry/semantic-conventions": "^1.45.0",

@@ -1,6 +1,7 @@
 import type { Plugin } from '@docusaurus/types';
 import * as fs from 'fs';
 import * as path from 'path';
+import matter from 'gray-matter';
 
 // Adds Article and BreadcrumbList JSON-LD to the comparison and cost pages in src/pages.
 //
@@ -11,18 +12,20 @@ import * as path from 'path';
 // can't silently fall back to the date of its latest commit.
 
 const SITE = 'https://docs.base14.io';
-const ORG = { '@id': 'https://base14.io/#organization' };
+const ORG = {
+  '@type': 'Organization',
+  '@id': 'https://base14.io/#organization',
+  name: 'base14',
+  url: 'https://base14.io',
+};
 
 type PageMeta = { file: string; route: string; title: string; description: string; published: string; modified: string };
 
-function frontMatter(src: string): string {
-  const m = src.match(/^---\n([\s\S]*?)\n---/);
-  return m ? m[1] : '';
-}
-
-function field(fm: string, key: string): string | undefined {
-  const m = fm.match(new RegExp(`^${key}:\\s*"?([^"\\n]+)"?\\s*$`, 'm'));
-  return m?.[1].trim();
+// YAML turns an unquoted 2026-09-27 into a Date; quoted values stay strings.
+function isoDate(value: unknown): string | undefined {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
+  return undefined;
 }
 
 function readPages(siteDir: string): PageMeta[] {
@@ -31,9 +34,10 @@ function readPages(siteDir: string): PageMeta[] {
     .readdirSync(dir)
     .filter((f) => f.endsWith('.mdx'))
     .map((f) => {
-      const fm = frontMatter(fs.readFileSync(path.join(dir, f), 'utf8'));
-      const modified = fm.match(/^last_update:\s*\n\s+date:\s*(\S+)/m)?.[1];
-      const published = field(fm, 'date_published');
+      const fm = matter(fs.readFileSync(path.join(dir, f), 'utf8')).data as Record<string, unknown>;
+      const lastUpdate = fm.last_update as { date?: unknown } | undefined;
+      const modified = isoDate(lastUpdate?.date);
+      const published = isoDate(fm.date_published);
       if (!modified || !published) {
         throw new Error(
           `src/pages/${f} needs date_published and last_update.date front matter ` +
@@ -43,8 +47,8 @@ function readPages(siteDir: string): PageMeta[] {
       return {
         file: f,
         route: `/${f.replace(/\.mdx$/, '')}/`,
-        title: field(fm, 'title') ?? f,
-        description: field(fm, 'description') ?? '',
+        title: typeof fm.title === 'string' ? fm.title : f,
+        description: typeof fm.description === 'string' ? fm.description : '',
         published,
         modified,
       };

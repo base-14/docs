@@ -183,9 +183,8 @@ Add these packages for specific component instrumentation:
 
 ```bash showLineNumbers
 # Logs export (optional)
-npm install @opentelemetry/api-logs
-npm install @opentelemetry/sdk-logs
-npm install @opentelemetry/exporter-logs-otlp-http
+npm install @opentelemetry/sdk-logs@^3.1.2
+npm install @opentelemetry/exporter-logs-otlp-http@^0.302.0
 
 # Pino trace correlation (optional)
 npm install pino-opentelemetry-transport
