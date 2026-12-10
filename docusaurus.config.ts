@@ -465,6 +465,10 @@ const config: Config = {
               to: "/new-relic-alternative/",
             },
             {
+              label: "New Relic Pricing",
+              to: "/new-relic-pricing/",
+            },
+            {
               label: "CloudWatch Alternative",
               to: "/cloudwatch-alternative/",
             },

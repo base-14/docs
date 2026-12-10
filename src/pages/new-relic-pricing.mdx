@@ -1,0 +1,196 @@
+---
+title: "New Relic pricing: plans, per-user and per-GB costs"
+description: "New Relic pricing explained: the free tier, Standard, Pro and Enterprise, per-user and per-GB rates, Data Plus, compute pricing and three worked examples."
+keywords:
+  - new relic pricing
+  - new relic cost
+  - new relic free tier
+  - is new relic free
+  - new relic pricing per user
+  - new relic pricing per gb
+  - new relic data plus
+  - new relic ccu pricing
+---
+
+# New Relic pricing explained
+
+_Prices verified on newrelic.com on December 10, 2026._
+
+New Relic charges for two things: the data you send and the people who use
+it. Data costs $0.40 per GB after 100 GB free each month ($0.60 per GB on Data
+Plus). Users cost $0 (Basic), $49 (Core) or up to $349 a month (Full Platform),
+depending on what they need to see. Hosts, agents and containers are not
+billed. There is also a free tier and a compute-based option that replaces user
+licenses.
+
+## New Relic free tier
+
+New Relic is free for small teams, with no credit card and no time limit.
+
+| What you get | Free tier |
+| --- | --- |
+| Data ingest | 100 GB per month, from any source |
+| Users | 1 Full Platform user, unlimited Basic users |
+| Retention | At least 8 days |
+| Synthetic checks | 500 per month, plus unlimited ping monitors |
+| Over the limit | Ingest stops until next month or until you upgrade |
+
+New Relic rounds monthly usage up to the next whole GB, so 100.2 GB counts as
+101 GB. An alert fires at 85% of the free limit.
+
+## Standard, Pro and Enterprise
+
+| | Standard | Pro | Enterprise |
+| --- | --- | --- | --- |
+| Full Platform users | Up to 5 | Unlimited | Unlimited |
+| Support | Tickets, 2-business-day response | 2-hour response on critical issues | 1-hour response on critical issues, priority routing |
+| Billing | Pay as you go | Pay as you go or annual commitment | Annual commitment |
+| Data Plus | Yes | Yes | Yes, with FedRAMP Moderate and HIPAA eligibility |
+| Compute pricing | Not stated | Contact sales | Contact sales |
+
+On a commitment, unused funds roll over for up to 12 months.
+
+## New Relic pricing per user
+
+| User type | Free | Standard | Pro | Enterprise |
+| --- | --- | --- | --- | --- |
+| Basic | $0 | $0 | $0 | $0 |
+| Core | Not included | $49 | $49 | $49 |
+| Full Platform | 1 included | $10 for the first, $99 for each after (max 5) | $349 on an annual commitment, $418.80 pay as you go | Contact sales |
+
+Prices are per user per month. What each user type can open:
+
+- **Basic:** sending data, queries (NRQL), custom dashboards and basic alerts.
+  No curated APM, infrastructure or tracing views.
+- **Core:** everything in Basic, plus Errors Inbox, the logs UI and CodeStream
+  in the IDE.
+- **Full Platform:** the whole product, including APM, distributed tracing,
+  infrastructure, browser, mobile and synthetics.
+
+A user is billed at the highest type they held during the calendar month, so
+upgrading someone for one incident costs the full month.
+
+## New Relic pricing per GB
+
+| Data option | Price after the free 100 GB | Retention |
+| --- | --- | --- |
+| Original data | $0.40 per GB | Defaults below |
+| Data Plus | $0.60 per GB | Up to 90 extra days on most data types |
+
+The EU data center adds $0.05 per GB. Extended retention costs $0.05 per GB
+ingested per month for each extra 30 days. Egress is free, and some data, such
+as aggregated infrastructure metrics and synthetic check results, is not
+counted as ingest.
+
+Data Plus also adds advanced log obfuscation, more data export options and a
+higher query limit: 60 billion data points per minute, against 20 billion on
+original data.
+
+### Default retention
+
+| Data | Original data | Data Plus |
+| --- | --- | --- |
+| APM events and errors | 8 days | 98 days |
+| APM transaction traces | 8 days | 8 days |
+| Distributed traces | 8 days | 98 days |
+| Browser | 8 days | 98 days |
+| Logs | 30 days | 120 days |
+| Custom events | 30 days | 120 days |
+| Aggregated metrics | 13 months | 13 months |
+
+## Compute-based pricing (CCU)
+
+Instead of paying per user, Pro and Enterprise customers can pay for compute
+capacity units (CCUs): the capacity used by successful actions such as a query
+or a page load. Failed requests aren't charged. With compute pricing, everyone
+gets full access, and you still pay for data ingest.
+
+Advanced Compute is a separate meter (aCCU) for features such as New Relic AI
+and Transaction 360, and admins can switch it off per feature. New Relic does
+not publish a price per CCU; it is quoted by sales.
+
+## What New Relic costs: three examples
+
+These use the published rates above and the original data option unless
+stated.
+
+**A three-person startup on Standard.** Three Full Platform users and 300 GB
+of data a month:
+
+- Users: $10 + 2 × $99 = $208
+- Data: (300 − 100) GB × $0.40 = $80
+- Total: **$288 a month**
+
+**A 20-engineer team on Pro.** Ten Full Platform users on an annual
+commitment, ten Core users and 2,100 GB a month:
+
+- Users: 10 × $349 + 10 × $49 = $3,980
+- Data: 2,000 GB × $0.40 = $800
+- Total: **$4,780 a month**
+
+**The same team on Data Plus.** Data costs 2,000 GB × $0.60 = $1,200, so the
+total is **$5,180 a month**, in exchange for longer retention and the
+compliance features.
+
+For a 100-engineer team with 30 Full Platform and 25 Core users sending about
+18,975 GB a month, the bill comes to about **$19,245 a month**. The
+[New Relic alternative](/new-relic-alternative) page breaks that example down.
+
+## FAQ
+
+### Is New Relic free?
+
+Yes. The free tier includes 100 GB of data a month, one Full Platform user,
+unlimited Basic users and 500 synthetic checks, with no time limit. If you go
+over 100 GB on the free plan, ingest stops until the next month.
+
+### How much does New Relic cost per user?
+
+Basic users are free and Core users are $49 a month. Full Platform users cost
+$10 for the first and $99 for each after that on Standard (up to five), and
+$349 a month on Pro with an annual commitment, or $418.80 pay as you go.
+
+### How much does New Relic charge per GB?
+
+$0.40 per GB after the first 100 GB each month, or $0.60 per GB on Data Plus.
+Data stored in the EU data center costs $0.05 per GB more.
+
+### What is New Relic Data Plus?
+
+A $0.60 per GB data option that adds up to 90 days of retention on most data
+types, advanced log obfuscation, more export options, a higher query limit,
+and FedRAMP Moderate and HIPAA eligibility on Enterprise.
+
+### Does New Relic charge per host?
+
+No. Hosts, agents and containers are included. You pay for users, or for
+compute on Pro and Enterprise, plus data ingest.
+
+### What is the difference between New Relic Standard and Pro?
+
+Standard caps Full Platform users at five and uses ticket support with a
+two-business-day response. Pro has no cap on Full Platform users, a two-hour
+response on critical issues, annual commitments and the option of
+compute-based pricing.
+
+### How long does New Relic keep data?
+
+On original data, APM, trace and browser data is kept for 8 days, logs and
+custom events for 30 days, and aggregated metrics for 13 months. Data Plus adds
+up to 90 days to most types, so logs are kept for 120 days.
+
+## How this compares with base14 Scout
+
+[base14 Scout](https://base14.io/scout) has no per-user charge. It costs a
+$250 monthly platform fee plus $0.10 per million metric points and $0.25 per
+million log records and spans, with 30 days of retention on every signal. The
+100-engineer example above comes to about $5,375 a month on Scout. See the
+[New Relic alternative](/new-relic-alternative) page for the full comparison,
+or [Scout pricing](https://base14.io/scout/pricing) for the current rates.
+
+## Related reading
+
+- [New Relic alternative that doesn't charge per seat](/new-relic-alternative)
+- [Datadog alternative that doesn't charge per host](/datadog-alternative)
+- [How to evaluate an observability platform](/evaluate-observability-platform)
+- [Observability cost optimization](/observability-cost-optimization)
