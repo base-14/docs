@@ -31,7 +31,7 @@ keywords:
   ]
 ---
 
-# Fastify
+# Fastify OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for Fastify applications to enable
 comprehensive application performance monitoring (APM), distributed tracing, and

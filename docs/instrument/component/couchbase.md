@@ -20,7 +20,7 @@ keywords:
   - couchbase telemetry collection
 ---
 
-# Couchbase
+# Couchbase monitoring with OpenTelemetry
 
 Couchbase Server 7.0+ serves Prometheus text at `/metrics` on the
 management port `:8091` (basic auth - any user with the

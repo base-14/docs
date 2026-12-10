@@ -22,7 +22,7 @@ keywords:
   ]
 ---
 
-# Flutter
+# Flutter OpenTelemetry instrumentation
 
 `scout_flutter` is a single Dart package that ships **zero-config
 OpenTelemetry RUM** for Flutter on iOS, Android, macOS, and web. Auto-

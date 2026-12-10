@@ -20,7 +20,7 @@ keywords:
   - consul telemetry collection
 ---
 
-# Consul
+# Consul monitoring with OpenTelemetry
 
 Consul serves Prometheus-format metrics at
 `/v1/agent/metrics?format=prometheus` on the HTTP API port `8500` once

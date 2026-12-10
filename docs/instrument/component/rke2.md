@@ -20,7 +20,7 @@ keywords:
   - rke2 observability
 ---
 
-# RKE2
+# RKE2 monitoring with OpenTelemetry
 
 RKE2 runs the API server, controller-manager, scheduler, etcd and
 kube-proxy as static pods under its own containerd, and the kubelet as a

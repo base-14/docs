@@ -20,7 +20,7 @@ keywords:
   - redis telemetry collection
 ---
 
-# Redis
+# Redis monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's Redis receiver collects 33 metrics from
 Redis 6.0+ over a single TCP connection, including command throughput,

@@ -20,7 +20,7 @@ keywords:
   - couchdb telemetry collection
 ---
 
-# CouchDB
+# CouchDB monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's CouchDB receiver collects 8 metrics from
 CouchDB 3.x across request latency, HTTP request and response counts,

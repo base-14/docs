@@ -29,7 +29,7 @@ keywords:
   ]
 ---
 
-# Google ADK
+# Google ADK OpenTelemetry instrumentation
 
 Google's Agent Development Kit (ADK) has OpenTelemetry tracing and metrics
 built in. It writes to the global tracer, meter and logger providers, so once

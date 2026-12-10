@@ -41,7 +41,7 @@ keywords:
   ]
 ---
 
-# NestJS
+# NestJS OpenTelemetry instrumentation
 
 ## Overview
 

@@ -20,7 +20,7 @@ keywords:
   - trino telemetry collection
 ---
 
-# Trino
+# Trino monitoring with OpenTelemetry
 
 Trino serves OpenMetrics at `/metrics` on its HTTP port with no exporter and
 no sidecar. The OpenTelemetry Collector's `prometheus` receiver scrapes it,

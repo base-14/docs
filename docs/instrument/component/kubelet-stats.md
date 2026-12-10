@@ -20,7 +20,7 @@ keywords:
   - kubernetes observability
 ---
 
-# Kubelet Stats
+# Kubelet stats monitoring with OpenTelemetry
 
 The Collector's `kubelet_stats` receiver reads each node's kubelet for
 what is running there now: CPU, memory, filesystem and network for the

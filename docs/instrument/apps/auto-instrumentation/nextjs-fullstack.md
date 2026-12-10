@@ -35,7 +35,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# Next.js (Full-Stack)
+# Full-stack Next.js OpenTelemetry instrumentation
 
 :::info Server side only?
 

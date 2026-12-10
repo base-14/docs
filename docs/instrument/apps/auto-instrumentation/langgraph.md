@@ -26,7 +26,7 @@ keywords:
   ]
 ---
 
-# LangGraph
+# LangGraph OpenTelemetry instrumentation
 
 Trace a LangGraph pipeline with OpenTelemetry when its nodes are plain
 functions that call model SDKs directly. LangGraph emits no spans of its own,

@@ -20,7 +20,7 @@ keywords:
 sidebar_position: 41
 ---
 
-# Caddy
+# Caddy monitoring with OpenTelemetry
 
 Caddy exposes Prometheus-format metrics natively at `/metrics` on its
 admin API (`:2019`) once the `metrics` global option is set, so no

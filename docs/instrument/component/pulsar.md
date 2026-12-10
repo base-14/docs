@@ -20,7 +20,7 @@ keywords:
   - pulsar telemetry collection
 ---
 
-# Pulsar
+# Pulsar monitoring with OpenTelemetry
 
 Apache Pulsar serves Prometheus text at `/metrics` on its web port (`:8080`).
 A standalone process hosts the broker, the BookKeeper managed-ledger storage,

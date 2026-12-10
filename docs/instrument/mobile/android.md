@@ -21,7 +21,7 @@ keywords:
   ]
 ---
 
-# Android
+# Android OpenTelemetry instrumentation
 
 `scout-android` is a native Kotlin SDK that ships **zero-config
 OpenTelemetry RUM** for Android. One `Scout.initialize(...)` call

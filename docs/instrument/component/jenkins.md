@@ -20,7 +20,7 @@ keywords:
   - jenkins telemetry collection
 ---
 
-# Jenkins
+# Jenkins monitoring with OpenTelemetry
 
 Jenkins exposes Prometheus text at `/prometheus/` (trailing slash) on the
 web port `:8080` when the Prometheus Metrics plugin is installed. The

@@ -30,7 +30,7 @@ keywords:
   ]
 ---
 
-# Strands Agents
+# Strands Agents OpenTelemetry instrumentation
 
 Strands Agents has OpenTelemetry tracing and metrics built in. It writes to
 the global tracer and meter providers, so once you set them, every agent run

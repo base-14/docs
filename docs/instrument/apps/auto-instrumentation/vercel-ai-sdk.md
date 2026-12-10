@@ -29,7 +29,7 @@ keywords:
   ]
 ---
 
-# Vercel AI SDK
+# Vercel AI SDK OpenTelemetry instrumentation
 
 AI SDK 7 emits OpenTelemetry spans through `@ai-sdk/otel`. You register it,
 then add what it cannot know: the run a span belongs to, the run's cost and the

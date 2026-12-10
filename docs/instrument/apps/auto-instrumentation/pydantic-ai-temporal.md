@@ -28,7 +28,7 @@ keywords:
   ]
 ---
 
-# Pydantic AI on Temporal
+# Pydantic AI on Temporal OpenTelemetry instrumentation
 
 This guide sets up OpenTelemetry for Pydantic AI agents that run as Temporal
 workflows. Each workflow stays one trace across replay, activity retries and

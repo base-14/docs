@@ -21,7 +21,7 @@ keywords:
   - hatchet telemetry collection
 ---
 
-# Hatchet
+# Hatchet monitoring with OpenTelemetry
 
 Hatchet serves Prometheus text on port `9090` once
 `SERVER_PROMETHEUS_ENABLED` is set; the OpenTelemetry Collector's

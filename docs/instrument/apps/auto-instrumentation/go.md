@@ -40,7 +40,7 @@ keywords:
   ]
 ---
 
-# Go
+# Go OpenTelemetry instrumentation
 
 ## Introduction
 

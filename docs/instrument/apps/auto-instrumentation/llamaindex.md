@@ -26,7 +26,7 @@ keywords:
   ]
 ---
 
-# LlamaIndex
+# LlamaIndex OpenTelemetry instrumentation
 
 Trace a LlamaIndex application's model calls with OpenTelemetry. There is no
 official LlamaIndex instrumentation, but LlamaIndex's OpenAI, OpenAI-compatible,

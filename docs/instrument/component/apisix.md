@@ -20,7 +20,7 @@ keywords:
   - apisix ai gateway token monitoring
 ---
 
-# Apache APISIX
+# Apache APISIX monitoring with OpenTelemetry
 
 Apache APISIX exposes metrics through its bundled `prometheus` plugin, on
 port `9091` at `/apisix/prometheus/metrics`, in Prometheus text format.

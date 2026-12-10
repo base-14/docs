@@ -21,7 +21,7 @@ keywords:
   - iot monitoring snmp
 ---
 
-# SNMP
+# SNMP monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `snmpreceiver` polls SNMP-speaking
 devices over UDP, converts enterprise and standard MIB OIDs to named

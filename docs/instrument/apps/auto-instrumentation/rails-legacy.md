@@ -22,7 +22,7 @@ keywords:
   ]
 ---
 
-# Ruby on Rails (Legacy)
+# Ruby on Rails OpenTelemetry instrumentation for older versions
 
 > This guide covers Ruby 3.0 (EOL: March 2024), Ruby 2.7 (EOL: March 2023),
 > Rails 6.1 (EOL: April 2024), and Rails 5.2 (EOL: June 2022)

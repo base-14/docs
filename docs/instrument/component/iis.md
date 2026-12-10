@@ -20,7 +20,7 @@ keywords:
   - windows web server monitoring
 ---
 
-# IIS (Windows)
+# IIS monitoring with OpenTelemetry on Windows
 
 The OpenTelemetry Collector's `iisreceiver` collects 12 metrics from
 IIS 10+ on Windows Server 2016+, including request counts, connection

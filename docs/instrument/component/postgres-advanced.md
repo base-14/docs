@@ -20,7 +20,7 @@ keywords:
   - pgdashex prometheus
 ---
 
-# PostgreSQL Advanced
+# Advanced PostgreSQL monitoring with OpenTelemetry
 
 Pgdashex is a PostgreSQL monitoring agent that collects comprehensive
 database metrics across 17 metric groups - including query statistics,

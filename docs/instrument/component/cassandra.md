@@ -20,7 +20,7 @@ keywords:
 sidebar_position: 21
 ---
 
-# Cassandra
+# Cassandra monitoring with OpenTelemetry
 
 The OpenTelemetry Collector scrapes a Prometheus JMX exporter to collect
 320+ Cassandra metrics - coordinator read/write latency, request errors,

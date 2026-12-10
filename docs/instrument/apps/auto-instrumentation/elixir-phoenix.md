@@ -25,7 +25,7 @@ keywords:
   ]
 ---
 
-# Elixir Phoenix
+# Elixir Phoenix OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for `Phoenix` applications to collect
 traces; monitor HTTP requests and database queries using the Elixir OTel SDK.

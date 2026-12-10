@@ -20,7 +20,7 @@ keywords:
   - dragonflydb telemetry collection
 ---
 
-# DragonflyDB
+# DragonflyDB monitoring with OpenTelemetry
 
 DragonflyDB is a Redis-compatible in-memory data store: same Redis wire
 protocol and cache model, different engine. If you already run Redis, the

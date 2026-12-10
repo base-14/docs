@@ -30,7 +30,7 @@ keywords:
   ]
 ---
 
-# Ruby on Rails
+# Ruby on Rails OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for Ruby on Rails applications to enable
 comprehensive application performance monitoring (APM), distributed tracing, and

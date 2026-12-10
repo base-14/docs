@@ -20,7 +20,7 @@ keywords:
   - cockroachdb telemetry collection
 ---
 
-# CockroachDB
+# CockroachDB monitoring with OpenTelemetry
 
 CockroachDB is distributed, PostgreSQL-wire-compatible SQL, so if you already
 run the [PostgreSQL receiver](./postgres.md) you know most of the SQL-layer

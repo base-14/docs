@@ -21,7 +21,7 @@ keywords:
   ]
 ---
 
-# iOS
+# iOS OpenTelemetry instrumentation
 
 Scout for iOS is a native Swift SDK that ships **zero-config
 OpenTelemetry RUM**. One `Scout.start(...)` call auto-captures the full

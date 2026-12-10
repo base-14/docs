@@ -20,7 +20,7 @@ keywords:
 sidebar_position: 44
 ---
 
-# SQL Server
+# SQL Server monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `sqlserverreceiver` connects to Microsoft
 SQL Server 2017+ over TDS and collects 34 metrics on Linux, including

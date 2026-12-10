@@ -20,7 +20,7 @@ keywords:
   - nats telemetry collection
 ---
 
-# NATS
+# NATS monitoring with OpenTelemetry
 
 NATS serves JSON monitoring data at its HTTP port (`:8222`). The
 `prometheus-nats-exporter` sidecar converts that into Prometheus text on

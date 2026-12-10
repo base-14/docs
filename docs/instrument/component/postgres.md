@@ -20,7 +20,7 @@ keywords:
   - postgresql telemetry collection
 ---
 
-# PostgreSQL Basic
+# PostgreSQL monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's PostgreSQL receiver collects 23 metrics from
 PostgreSQL, including backend connections, transaction commit and

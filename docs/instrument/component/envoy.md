@@ -20,7 +20,7 @@ keywords:
   - envoy telemetry collection
 ---
 
-# Envoy
+# Envoy monitoring with OpenTelemetry
 
 Envoy exposes Prometheus-format metrics at its admin interface
 `/stats/prometheus` (default `:9901`) when the `admin` block is configured in

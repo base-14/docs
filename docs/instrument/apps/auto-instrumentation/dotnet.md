@@ -29,7 +29,7 @@ keywords:
   ]
 ---
 
-# ASP.NET Core
+# ASP.NET Core OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for .NET ASP.NET Core applications to
 enable comprehensive application performance monitoring (APM), distributed

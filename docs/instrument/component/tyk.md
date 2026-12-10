@@ -20,7 +20,7 @@ keywords:
   - tyk gateway tracing
 ---
 
-# Tyk Gateway
+# Tyk Gateway monitoring with OpenTelemetry
 
 Tyk Gateway sends metrics and traces over OTLP to the OpenTelemetry
 Collector's `otlp` receiver. There is no Prometheus endpoint

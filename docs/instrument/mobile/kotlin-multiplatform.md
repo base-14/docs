@@ -18,7 +18,7 @@ keywords:
   ]
 ---
 
-# Kotlin Multiplatform
+# Kotlin Multiplatform OpenTelemetry instrumentation
 
 `scout-kmp` is the unified Kotlin Multiplatform entry point for Scout
 RUM. One `commonMain` call routes to the native `scout-android` and

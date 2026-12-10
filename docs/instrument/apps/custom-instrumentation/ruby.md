@@ -18,7 +18,7 @@ keywords:
   ]
 ---
 
-# Ruby
+# Ruby custom instrumentation with OpenTelemetry
 
 Implement OpenTelemetry custom instrumentation for Ruby applications to collect
 traces, metrics, and logs using the Ruby OpenTelemetry SDK. This guide covers

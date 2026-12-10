@@ -20,7 +20,7 @@ keywords:
   - opensearch telemetry collection
 ---
 
-# OpenSearch
+# OpenSearch monitoring with OpenTelemetry
 
 OpenSearch serves Prometheus-format metrics at `/_prometheus/metrics` on
 the HTTP port (`:9200`) once the

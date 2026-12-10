@@ -21,7 +21,7 @@ keywords:
   - containerd tracing
 ---
 
-# containerd
+# containerd monitoring with OpenTelemetry
 
 containerd serves Prometheus metrics from its own HTTP listener, with no
 exporter to install. The listener is off by default. Turn it on in

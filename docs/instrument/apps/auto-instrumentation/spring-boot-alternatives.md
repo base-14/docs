@@ -23,7 +23,7 @@ keywords:
   ]
 ---
 
-# Spring Boot Alternatives
+# Spring Boot OpenTelemetry alternatives
 
 This guide covers alternative approaches to Spring Boot OpenTelemetry
 instrumentation beyond the recommended OpenTelemetry SDK Integration approach.

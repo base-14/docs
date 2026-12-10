@@ -35,7 +35,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# BullMQ
+# BullMQ OpenTelemetry instrumentation
 
 ## Overview
 

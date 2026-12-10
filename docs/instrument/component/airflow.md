@@ -20,7 +20,7 @@ keywords:
   - airflow telemetry collection
 ---
 
-# Apache Airflow
+# Apache Airflow monitoring with OpenTelemetry
 
 Airflow builds an OpenTelemetry SDK inside each of its processes and
 pushes metrics and traces to a Collector. There is no exporter to run

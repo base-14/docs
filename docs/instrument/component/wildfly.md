@@ -22,7 +22,7 @@ keywords:
   - wildfly telemetry collection
 ---
 
-# WildFly
+# WildFly monitoring with OpenTelemetry
 
 The OpenTelemetry JMX Scraper collects 14 WildFly-specific metrics and 19
 JVM metrics from WildFly 26+ - Undertow request throughput, 5xx error

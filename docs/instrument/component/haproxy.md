@@ -20,7 +20,7 @@ keywords:
   - haproxy telemetry collection
 ---
 
-# HAProxy
+# HAProxy monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `haproxyreceiver` collects 33 metrics from
 HAProxy - request rates, sessions, connection errors, backend health,

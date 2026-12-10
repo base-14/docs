@@ -20,7 +20,7 @@ keywords:
   - scylladb telemetry collection
 ---
 
-# ScyllaDB
+# ScyllaDB monitoring with OpenTelemetry
 
 ScyllaDB is a C++/seastar rewrite of Cassandra: same CQL wire protocol and
 data model, different engine. If you already run Cassandra, the query side

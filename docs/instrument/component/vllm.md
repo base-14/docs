@@ -21,7 +21,7 @@ keywords:
   - vllm telemetry collection
 ---
 
-# vLLM
+# vLLM monitoring with OpenTelemetry
 
 vLLM's OpenAI-compatible server serves Prometheus text at `/metrics` on
 its API port (`8000`). The OpenTelemetry Collector scrapes it with the

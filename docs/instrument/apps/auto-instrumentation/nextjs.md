@@ -39,7 +39,7 @@ keywords:
   ]
 ---
 
-# Next.js (Collector)
+# Next.js OpenTelemetry instrumentation with a collector
 
 :::info Sending to a collector you run
 

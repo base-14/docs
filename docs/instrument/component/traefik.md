@@ -20,7 +20,7 @@ keywords:
   - traefik telemetry collection
 ---
 
-# Traefik
+# Traefik monitoring with OpenTelemetry
 
 Traefik exposes Prometheus-format metrics on a dedicated metrics
 entrypoint (default `:8082/metrics`) when `--metrics.prometheus` is

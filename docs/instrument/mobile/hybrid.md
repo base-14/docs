@@ -21,7 +21,7 @@ keywords:
   ]
 ---
 
-# Hybrid (Native + Flutter)
+# Hybrid native and Flutter OpenTelemetry instrumentation
 
 An add-to-app hybrid is a native Android (Kotlin) or iOS (Swift) app that embeds
 Flutter for some screens. To instrument one, initialize the native SDK and

@@ -32,7 +32,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# Mastra
+# Mastra OpenTelemetry instrumentation
 
 Mastra has its own tracing, and the `@mastra/otel-bridge` package turns it
 into OpenTelemetry spans. With the bridge, Mastra creates its spans on the

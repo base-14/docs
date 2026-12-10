@@ -21,7 +21,7 @@ keywords:
   - mongodb opentelemetry collector
 ---
 
-# MongoDB Advanced
+# Advanced MongoDB monitoring with OpenTelemetry
 
 The mongoX collector is the Scout uplink distribution
 (`scout-otel-uplink`) run beside every mongod and mongos, one instance per

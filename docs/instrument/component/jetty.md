@@ -21,7 +21,7 @@ keywords:
   - jetty telemetry collection
 ---
 
-# Jetty
+# Jetty monitoring with OpenTelemetry
 
 The OpenTelemetry JMX Scraper collects 6 Jetty-specific metrics and 19
 JVM metrics from Eclipse Jetty 9.4+ - thread-pool busy/idle/queue counts,

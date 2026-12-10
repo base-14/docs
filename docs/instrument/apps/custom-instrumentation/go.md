@@ -18,7 +18,7 @@ keywords:
   ]
 ---
 
-# Go
+# Go custom instrumentation with OpenTelemetry
 
 Implement OpenTelemetry custom instrumentation for Go applications to collect
 traces, metrics, and logs using the Go OpenTelemetry SDK. This guide covers

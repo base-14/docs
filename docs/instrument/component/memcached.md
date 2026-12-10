@@ -20,7 +20,7 @@ keywords:
   - memcached telemetry collection
 ---
 
-# Memcached
+# Memcached monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `memcachedreceiver` collects 11 metrics
 from Memcached 1.6+ - cache byte usage and item counts, the operation

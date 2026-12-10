@@ -20,7 +20,7 @@ keywords:
   - milvus telemetry collection
 ---
 
-# Milvus
+# Milvus monitoring with OpenTelemetry
 
 Milvus serves Prometheus text at `/metrics` on port `9091` with no flag to
 enable it, and can push OTLP traces to the Collector once tracing is turned

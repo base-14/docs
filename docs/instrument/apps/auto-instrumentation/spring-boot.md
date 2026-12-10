@@ -33,7 +33,7 @@ keywords:
   ]
 ---
 
-# Spring Boot
+# Spring Boot OpenTelemetry instrumentation
 
 Spring Boot is one of the most widely adopted Java frameworks for building
 enterprise microservices and web applications. However, understanding

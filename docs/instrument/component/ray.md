@@ -21,7 +21,7 @@ keywords:
   - ray telemetry collection
 ---
 
-# Ray
+# Ray monitoring with OpenTelemetry
 
 Ray's head node serves Prometheus text on the port passed to
 `--metrics-export-port`; the OpenTelemetry Collector's Prometheus receiver

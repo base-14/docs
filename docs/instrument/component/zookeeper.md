@@ -20,7 +20,7 @@ keywords:
   - zookeeper telemetry collection
 ---
 
-# ZooKeeper
+# ZooKeeper monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `zookeeperreceiver` collects 16 metrics from
 ZooKeeper 3.5+, spanning active connections, request latency, znode counts,

@@ -20,7 +20,7 @@ keywords:
   - solr telemetry collection
 ---
 
-# Solr
+# Solr monitoring with OpenTelemetry
 
 Solr exposes Prometheus-format metrics natively at
 `/solr/admin/metrics?wt=prometheus`, so no exporter sidecar is needed.

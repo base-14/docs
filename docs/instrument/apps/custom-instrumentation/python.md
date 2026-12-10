@@ -16,7 +16,7 @@ keywords:
   ]
 ---
 
-# Python
+# Python custom instrumentation with OpenTelemetry
 
 Implement OpenTelemetry custom instrumentation for `Python` applications to
 collect logs, metrics, and traces using the Python OTel SDK.

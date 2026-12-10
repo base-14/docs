@@ -20,7 +20,7 @@ keywords:
   - kafka telemetry collection
 ---
 
-# Kafka
+# Kafka monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's Kafka Metrics receiver collects 16 metrics
 from Kafka 2.x, 3.x, and 4.x, including consumer group lag, partition

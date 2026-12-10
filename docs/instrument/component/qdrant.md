@@ -20,7 +20,7 @@ keywords:
   - qdrant telemetry collection
 ---
 
-# Qdrant
+# Qdrant monitoring with OpenTelemetry
 
 Qdrant serves Prometheus text at `/metrics` on its REST port (`6333`) with
 no flag to enable it. The OpenTelemetry Collector scrapes it with the

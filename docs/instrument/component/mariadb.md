@@ -20,7 +20,7 @@ keywords:
   - mariadb telemetry collection
 ---
 
-# MariaDB
+# MariaDB monitoring with OpenTelemetry
 
 MariaDB speaks the MySQL wire protocol, so the OpenTelemetry Collector's
 `mysql` receiver monitors it without a separate exporter. It connects over

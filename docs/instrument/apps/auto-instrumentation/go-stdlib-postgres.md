@@ -30,7 +30,7 @@ keywords:
   ]
 ---
 
-# Go stdlib + Postgres
+# Go stdlib + Postgres OpenTelemetry instrumentation
 
 ```mdx-code-block
 import Tabs from '@theme/Tabs';

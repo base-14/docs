@@ -27,7 +27,7 @@ keywords:
   ]
 ---
 
-# LangChain
+# LangChain OpenTelemetry instrumentation
 
 Trace a LangChain agent with the official OpenTelemetry GenAI instrumentation,
 `opentelemetry-instrumentation-genai-langchain`. One call at startup gives you

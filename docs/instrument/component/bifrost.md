@@ -21,7 +21,7 @@ keywords:
   - bifrost telemetry collection
 ---
 
-# Bifrost
+# Bifrost monitoring with OpenTelemetry
 
 Bifrost serves Prometheus text at `/metrics` on its main port with no
 switch to turn on, and the OpenTelemetry Collector's `prometheus`

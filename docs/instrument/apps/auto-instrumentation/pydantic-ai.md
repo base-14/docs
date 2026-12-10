@@ -27,7 +27,7 @@ keywords:
   ]
 ---
 
-# Pydantic AI
+# Pydantic AI OpenTelemetry instrumentation
 
 Pydantic AI has OpenTelemetry instrumentation built in. Call
 `Agent.instrument_all` once at startup and every agent run emits GenAI spans

@@ -20,7 +20,7 @@ keywords:
   - dbt telemetry collection
 ---
 
-# dbt
+# dbt monitoring with OpenTelemetry
 
 dbt v2 pushes traces and logs over OTLP/HTTP when you set one environment
 variable. There is no exporter to run and no endpoint to scrape. Each

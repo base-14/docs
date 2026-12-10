@@ -20,7 +20,7 @@ keywords:
   - tomcat telemetry collection
 ---
 
-# Tomcat
+# Tomcat monitoring with OpenTelemetry
 
 The OpenTelemetry JMX Scraper connects to Apache Tomcat 8.5+ over JMX
 RMI and collects 8 Tomcat-specific metrics and 19 JVM metrics - request

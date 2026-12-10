@@ -20,7 +20,7 @@ keywords:
   - tidb telemetry collection
 ---
 
-# TiDB
+# TiDB monitoring with OpenTelemetry
 
 TiDB is a distributed, MySQL-wire-compatible SQL database: the SQL layer
 speaks the MySQL protocol on port `4000`, so if you already run the

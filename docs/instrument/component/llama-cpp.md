@@ -20,7 +20,7 @@ keywords:
   - llama.cpp telemetry collection
 ---
 
-# llama.cpp
+# llama.cpp monitoring with OpenTelemetry
 
 llama.cpp's `llama-server` serves Prometheus text at `/metrics` on its
 API port (`8080`) when started with `--metrics`. The OpenTelemetry

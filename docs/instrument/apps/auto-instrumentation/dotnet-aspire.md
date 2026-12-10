@@ -35,7 +35,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# .NET Aspire
+# .NET Aspire OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for .NET Aspire applications to capture
 distributed traces, metrics, and structured logs across an orchestrated set of

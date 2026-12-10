@@ -20,7 +20,7 @@ keywords:
   - kubernetes observability
 ---
 
-# K8s Cluster
+# Kubernetes cluster monitoring with OpenTelemetry
 
 The Collector's `k8s_cluster` receiver watches the API server and turns
 object state into metrics: replicas available against desired, pod phases,

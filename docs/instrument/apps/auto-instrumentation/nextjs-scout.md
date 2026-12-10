@@ -33,7 +33,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# Next.js
+# Next.js OpenTelemetry instrumentation
 
 ## Introduction
 

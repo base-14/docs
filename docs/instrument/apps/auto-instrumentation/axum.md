@@ -29,7 +29,7 @@ keywords:
   ]
 ---
 
-# Axum
+# Axum OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for Rust Axum applications to enable
 comprehensive application performance monitoring (APM), distributed tracing, and

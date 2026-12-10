@@ -20,7 +20,7 @@ keywords:
   - vault telemetry collection
 ---
 
-# Vault
+# Vault monitoring with OpenTelemetry
 
 Vault serves Prometheus-format metrics at
 `/v1/sys/metrics?format=prometheus` on the API port `8200`. Vault retains

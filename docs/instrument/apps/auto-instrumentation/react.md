@@ -24,7 +24,7 @@ keywords:
   ]
 ---
 
-# React (web)
+# React OpenTelemetry instrumentation for the browser
 
 `@base-14/scout-react` ships **zero-config Real User Monitoring** for React
 web apps. One npm install, one `Scout.initialize()` call, and every click,

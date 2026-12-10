@@ -20,7 +20,7 @@ keywords:
   ]
 ---
 
-# CSharp
+# C# custom instrumentation with OpenTelemetry
 
 Implement OpenTelemetry custom instrumentation for C# and .NET applications to
 collect traces, metrics, and logs using the .NET OpenTelemetry SDK. This guide

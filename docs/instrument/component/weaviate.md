@@ -20,7 +20,7 @@ keywords:
   - weaviate telemetry collection
 ---
 
-# Weaviate
+# Weaviate monitoring with OpenTelemetry
 
 Weaviate serves Prometheus text on port `2112` once
 `PROMETHEUS_MONITORING_ENABLED` is set. The endpoint is off by default, and

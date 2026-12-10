@@ -21,7 +21,7 @@ keywords:
   - litellm telemetry collection
 ---
 
-# LiteLLM Gateway
+# LiteLLM Gateway monitoring with OpenTelemetry
 
 The LiteLLM proxy serves Prometheus text at `/metrics/` on its API port
 (`4000`) once the `prometheus` callback is enabled. The endpoint sits

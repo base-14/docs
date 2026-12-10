@@ -21,7 +21,7 @@ keywords:
   - restate telemetry collection
 ---
 
-# Restate
+# Restate monitoring with OpenTelemetry
 
 Restate serves Prometheus text on the node-control port `5122` with no
 switch to turn on, and the OpenTelemetry Collector's `prometheus`

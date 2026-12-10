@@ -30,7 +30,7 @@ keywords:
   ]
 ---
 
-# Microsoft Agent Framework
+# Microsoft Agent Framework OpenTelemetry instrumentation
 
 Microsoft Agent Framework has OpenTelemetry built in. With instrumentation on,
 which is the default, every agent run emits `invoke_agent`, `chat` and

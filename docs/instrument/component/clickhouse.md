@@ -20,7 +20,7 @@ keywords:
   - clickhouse telemetry collection
 ---
 
-# ClickHouse
+# ClickHouse monitoring with OpenTelemetry
 
 ClickHouse serves its own metrics in Prometheus format at `:9363/metrics`
 when the `<prometheus>` section is enabled in the server config - no

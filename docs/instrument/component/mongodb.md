@@ -20,7 +20,7 @@ keywords:
   - mongodb telemetry collection
 ---
 
-# MongoDB
+# MongoDB monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `mongodbreceiver` connects directly to
 MongoDB 4.0+ and reads `serverStatus`, `dbStats`, and `$indexStats` to

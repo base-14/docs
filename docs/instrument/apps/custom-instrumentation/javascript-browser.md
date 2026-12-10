@@ -19,7 +19,7 @@ keywords:
   ]
 ---
 
-# JavaScript Browser
+# Browser JavaScript custom instrumentation with OpenTelemetry
 
 This guide provides instructions for setting up **custom instrumentation** for
 JavaScript browser applications using the OpenTelemetry JavaScript SDK.

@@ -20,7 +20,7 @@ keywords:
   - kubernetes observability
 ---
 
-# kube-state-metrics
+# kube-state-metrics monitoring with OpenTelemetry
 
 kube-state-metrics serves Prometheus-format metrics for the state of
 Kubernetes objects: pods, containers, deployments, nodes, jobs,

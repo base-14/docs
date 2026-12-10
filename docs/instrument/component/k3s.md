@@ -20,7 +20,7 @@ keywords:
   - k3s observability
 ---
 
-# K3s
+# K3s monitoring with OpenTelemetry
 
 K3s runs the API server, controller-manager, scheduler, kubelet and
 kube-proxy in a single `k3s` process, and they share one Prometheus

@@ -20,7 +20,7 @@ keywords:
   - activemq telemetry collection
 ---
 
-# ActiveMQ
+# ActiveMQ monitoring with OpenTelemetry
 
 The OpenTelemetry JMX Scraper collects 18 ActiveMQ metrics and 19 JVM
 metrics from Apache ActiveMQ Classic 5.x/6.x - queue size,

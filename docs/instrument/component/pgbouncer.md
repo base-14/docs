@@ -20,7 +20,7 @@ keywords:
   - pgbouncer exporter prometheus
 ---
 
-# PgBouncer
+# PgBouncer monitoring with OpenTelemetry
 
 PgBouncer exposes its statistics only over its admin console; the
 prometheuscommunity `pgbouncer_exporter` translates them to Prometheus on

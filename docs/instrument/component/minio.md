@@ -20,7 +20,7 @@ keywords:
   - minio telemetry collection
 ---
 
-# MinIO
+# MinIO monitoring with OpenTelemetry
 
 MinIO serves Prometheus-format metrics at `/minio/metrics/v3` (the current
 v3 metrics API) on the S3 API port `:9000`. The OpenTelemetry Collector's

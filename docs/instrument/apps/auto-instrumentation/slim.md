@@ -29,7 +29,7 @@ keywords:
   ]
 ---
 
-# Slim Framework
+# Slim Framework OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for Slim Framework applications to
 enable distributed tracing, metrics, and log correlation. This guide covers both

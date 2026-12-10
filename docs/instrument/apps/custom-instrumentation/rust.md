@@ -20,7 +20,7 @@ keywords:
   ]
 ---
 
-# Rust
+# Rust custom instrumentation with OpenTelemetry
 
 Implement OpenTelemetry custom instrumentation for Rust applications to collect
 traces, metrics, and logs using the tracing ecosystem and OpenTelemetry SDK.

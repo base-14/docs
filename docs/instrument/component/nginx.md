@@ -21,7 +21,7 @@ keywords:
   - nginx telemetry collection
 ---
 
-# NGINX
+# NGINX monitoring with OpenTelemetry
 
 Open-source (OSS) NGINX exposes a small set of connection and request counters
 through its `stub_status` module - and nothing else over HTTP. The

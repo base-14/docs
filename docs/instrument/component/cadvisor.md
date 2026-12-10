@@ -20,7 +20,7 @@ keywords:
   - cadvisor telemetry collection
 ---
 
-# cAdvisor
+# cAdvisor monitoring with OpenTelemetry
 
 cAdvisor (Container Advisor) exposes Prometheus text at `/metrics` on
 `:8080`. The OpenTelemetry Collector's `prometheus` receiver scrapes it

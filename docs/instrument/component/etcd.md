@@ -21,7 +21,7 @@ keywords:
   - monitor etcd kubernetes
 ---
 
-# etcd
+# etcd monitoring with OpenTelemetry
 
 etcd exposes Prometheus-format metrics at `/metrics` on its client port
 (`2379`). The OpenTelemetry Collector scrapes this endpoint with the

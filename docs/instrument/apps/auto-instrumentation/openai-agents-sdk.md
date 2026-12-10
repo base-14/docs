@@ -28,7 +28,7 @@ keywords:
   ]
 ---
 
-# OpenAI Agents SDK
+# OpenAI Agents SDK OpenTelemetry instrumentation
 
 The OpenAI Agents SDK has a tracing system of its own, which sends traces to
 OpenAI by default. The OpenTelemetry contrib instrumentation turns that

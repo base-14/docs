@@ -20,7 +20,7 @@ keywords:
   - mysql telemetry collection
 ---
 
-# MySQL
+# MySQL monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `mysqlreceiver` connects directly to MySQL
 and reads `SHOW GLOBAL STATUS`, global variables, and

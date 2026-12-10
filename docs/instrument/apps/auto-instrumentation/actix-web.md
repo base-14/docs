@@ -29,7 +29,7 @@ keywords:
   ]
 ---
 
-# Actix Web
+# Actix Web OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for Rust Actix Web applications to
 enable comprehensive application performance monitoring (APM), distributed

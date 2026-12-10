@@ -30,7 +30,7 @@ keywords:
   ]
 ---
 
-# Elysia (Bun)
+# Elysia (Bun) OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for Elysia applications running on
 the Bun runtime to enable distributed tracing, custom metrics, and structured

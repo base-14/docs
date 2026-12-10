@@ -20,7 +20,7 @@ keywords:
   - temporal telemetry collection
 ---
 
-# Temporal
+# Temporal monitoring with OpenTelemetry
 
 Temporal exposes Prometheus text on `:8000` when the `PROMETHEUS_ENDPOINT`
 environment variable is set. The OpenTelemetry Collector's `prometheus`

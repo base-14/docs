@@ -20,7 +20,7 @@ keywords:
   - influxdb telemetry collection
 ---
 
-# InfluxDB
+# InfluxDB monitoring with OpenTelemetry
 
 InfluxDB serves Prometheus text at `/metrics` on the API port `8086`. In
 InfluxDB 2.x this endpoint is public - no token, unlike the token-gated

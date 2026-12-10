@@ -16,7 +16,7 @@ keywords:
   ]
 ---
 
-# Javascript Node
+# Node.js custom instrumentation with OpenTelemetry
 
 Implement OpenTelemetry custom instrumentation for Node.js applications to
 collect logs, metrics, and traces using the Node.js OTel SDK.

@@ -36,7 +36,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# tRPC
+# tRPC OpenTelemetry instrumentation
 
 ## Introduction
 

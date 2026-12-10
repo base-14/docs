@@ -18,7 +18,7 @@ keywords:
   - claude code traces
 ---
 
-# Claude Code
+# Claude Code monitoring with OpenTelemetry
 
 Set `CLAUDE_CODE_ENABLE_TELEMETRY=1` and the OTLP exporter variables in the
 environment Claude Code starts in, and point them at an OpenTelemetry

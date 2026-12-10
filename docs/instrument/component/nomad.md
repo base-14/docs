@@ -20,7 +20,7 @@ keywords:
   - nomad telemetry collection
 ---
 
-# Nomad
+# Nomad monitoring with OpenTelemetry
 
 Nomad serves Prometheus-format text at
 `/v1/metrics?format=prometheus` on the HTTP API port `4646` once

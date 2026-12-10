@@ -20,7 +20,7 @@ keywords:
   - apache telemetry collection
 ---
 
-# Apache HTTP Server
+# Apache HTTP Server monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `apache` receiver scrapes Apache's
 `mod_status` page to collect 13 metrics from Apache HTTP Server 2.4+ -

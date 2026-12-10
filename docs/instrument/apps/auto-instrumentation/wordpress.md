@@ -34,7 +34,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# WordPress
+# WordPress OpenTelemetry instrumentation
 
 ## Introduction
 

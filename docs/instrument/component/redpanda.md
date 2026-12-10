@@ -20,7 +20,7 @@ keywords:
   - redpanda telemetry collection
 ---
 
-# Redpanda
+# Redpanda monitoring with OpenTelemetry
 
 Redpanda serves Prometheus text at `/public_metrics` on the admin port
 `:9644` with no plugin and no sidecar. The OpenTelemetry Collector's

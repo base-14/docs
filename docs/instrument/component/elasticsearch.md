@@ -20,7 +20,7 @@ keywords:
   - elasticsearch telemetry collection
 ---
 
-# Elasticsearch
+# Elasticsearch monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `elasticsearchreceiver` connects to the
 Elasticsearch HTTP API and collects 90+ metrics across cluster health,
