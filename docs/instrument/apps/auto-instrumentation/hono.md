@@ -36,7 +36,8 @@ To add OpenTelemetry to Hono on Node.js, start the OpenTelemetry Node.js SDK
 with `getNodeAutoInstrumentations()` before your app loads, then add
 `app.use('*', httpInstrumentationMiddleware())` from `@hono/otel` for spans
 named after each route. Database, Redis and BullMQ calls come from the
-auto-instrumentations. Tested with Hono 4.13 and Node.js 24, on the OpenTelemetry JS SDK 2.x line.
+auto-instrumentations. Tested with Hono 4.13 and Node.js 24, on the
+OpenTelemetry JS SDK 2.x line.
 
 Hono applications benefit from automatic instrumentation of HTTP and database
 layers, combined with the `@hono/otel` middleware for framework-specific span
