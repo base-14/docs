@@ -42,12 +42,13 @@ function walk(dir, test, out = []) {
 const clean = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 
 function decodeEntities(s) {
+  // &amp; last, so "&amp;lt;" decodes to "&lt;" and not "<"
   return s
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&#x27;|&#39;/g, "'");
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&amp;/g, "&");
 }
 
 // key -> current string, for every violation found now
