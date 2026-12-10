@@ -42,7 +42,7 @@ Storing and querying this data at production volume is what base14 Scout does.
 
 Before starting, ensure you have:
 
-- Node.js 14 or later installed
+- Node.js 22.15 or later installed
 - A Node.js project set up
 - Access to package installation (npm/yarn)
 
@@ -54,15 +54,18 @@ Install the following necessary packages or add them to `package.json`:
 npm install @opentelemetry/sdk-node
 npm install @opentelemetry/exporter-trace-otlp-http
 npm install @opentelemetry/resources
-npm install @opentelemetry/sdk-trace-node
-npm install @opentelemetry/sdk-trace-base
+npm install @opentelemetry/sdk-trace
 npm install @opentelemetry/exporter-metrics-otlp-http
 npm install @opentelemetry/sdk-metrics
 npm install @opentelemetry/sdk-logs
 npm install @opentelemetry/exporter-logs-otlp-http
 npm install @opentelemetry/api
-npm install @opentelemetry/api-logs
 ```
+
+These commands install OpenTelemetry JS SDK 3, which needs Node.js 22.15 or
+later. In SDK 3, `@opentelemetry/sdk-trace` replaces `sdk-trace-base` and
+`sdk-trace-node`, and the logs API ships in `@opentelemetry/api`, so you no
+longer need `@opentelemetry/api-logs`.
 
 > **Note**: Ensure the scout collector is properly configured to receive and
 > process the telemetry data before forwarding to Scout backend.
@@ -78,14 +81,14 @@ Resource is an immutable representation of entity producing telemetry.
 ```javascript
 // instrumentation.js
 const { NodeSDK } = require("@opentelemetry/sdk-node");
-const { Resource } = require("@opentelemetry/resources");
+const { resourceFromAttributes } = require("@opentelemetry/resources");
 const {
   OTLPTraceExporter,
 } = require("@opentelemetry/exporter-trace-otlp-http");
-const { BatchSpanProcessor } = require("@opentelemetry/sdk-trace-base");
+const { BatchSpanProcessor } = require("@opentelemetry/sdk-trace");
 
 // Define your service information
-const resource = new Resource({
+const resource = resourceFromAttributes({
   "service.name": "node-js-service",
   "service.version": "1.0.0",
 });
@@ -93,11 +96,13 @@ const resource = new Resource({
 // Initialize NodeSDK with trace configuration
 const sdk = new NodeSDK({
   resource,
-  spanProcessor: new BatchSpanProcessor(
-    new OTLPTraceExporter({
-      url: "http://scout-collector:4318/v1/traces",
+  spanProcessors: [
+    new BatchSpanProcessor({
+      exporter: new OTLPTraceExporter({
+        url: "http://scout-collector:4318/v1/traces",
+      }),
     }),
-  ),
+  ],
 });
 
 // Start the SDK
@@ -177,7 +182,7 @@ router.get("/ping", async (req, res) => {
     span.setAttributes({
       "http.method": req.method,
       "http.route": "/ping",
-      "request.size": JSON.stringify(req.body).length,
+      "request.size": JSON.stringify(req.body ?? {}).length,
     });
 
     // Add an event for the request
@@ -197,12 +202,10 @@ router.get("/ping", async (req, res) => {
       timestamp: response.timestamp,
     });
 
-    // Return the response
-    res.status(200).json(response);
-
     // Set span status to OK
     span.setStatus({ code: 1 }); // 1 = OK, 2 = Error
 
+    // Return the response
     res.status(200).json(response);
   } catch (error) {
     // Handle error
@@ -231,11 +234,13 @@ const { PeriodicExportingMetricReader } = require("@opentelemetry/sdk-metrics");
 
 const sdk = new NodeSDK({
   resource,
-  metricReader: new PeriodicExportingMetricReader({
-    exporter: new OTLPMetricExporter({
-      url: "http://scout-collector:4318/v1/metrics",
+  metricReaders: [
+    new PeriodicExportingMetricReader({
+      exporter: new OTLPMetricExporter({
+        url: "http://scout-collector:4318/v1/metrics",
+      }),
     }),
-  }),
+  ],
 });
 
 sdk.start();
@@ -319,20 +324,22 @@ const { OTLPLogExporter } = require("@opentelemetry/exporter-logs-otlp-http");
 
 const sdk = new NodeSDK({
   resource,
-  logRecordProcessor: new BatchLogRecordProcessor(
-    new OTLPLogExporter({
-      url: "http://scout-collector:4318/v1/logs",
+  logRecordProcessors: [
+    new BatchLogRecordProcessor({
+      exporter: new OTLPLogExporter({
+        url: "http://scout-collector:4318/v1/logs",
+      }),
     }),
-  ),
+  ],
 });
 ```
 
 ### Creating Logs
 
 ```javascript
-const logAPI = require('@opentelemetry/api-logs');
+const { logs, SeverityNumber, trace, context } = require('@opentelemetry/api');
 
-const logger = logAPI.logs.getLogger('node-js-service');
+const logger = logs.getLogger('node-js-service');
 
 // Health check endpoint with logging
 router.get('/ping', async (req, res) => {
@@ -348,18 +355,21 @@ router.get('/ping', async (req, res) => {
     // Emit log with health check details
     logger.emit({
       body: 'Health check performed',
-      severityNumber: logAPI.SeverityNumber.INFO,
+      severityNumber: SeverityNumber.INFO,
       attributes: {
         status: healthStatus.status,
         uptime: healthStatus.uptime,
         endpoint: req.url,
         timestamp: healthStatus.timestamp
       },
-      traceId: span.spanContext().traceId,
-      spanId: span.spanContext().spanId,
+      // Link the log to the span
+      context: trace.setSpan(context.active(), span),
     });
 
     res.json(healthStatus);
+  } finally {
+    span.end();
+  }
 });
 ```
 
@@ -377,10 +387,9 @@ want to see. Spans reach Scout through the OTLP HTTP exporter.
 ### What npm packages are required for Node.js OpenTelemetry instrumentation?
 
 Install `@opentelemetry/sdk-node`, `@opentelemetry/api`,
-`@opentelemetry/exporter-trace-otlp-http`,
-`@opentelemetry/sdk-trace-node`, and `@opentelemetry/sdk-trace-base`. Add
-the matching metrics and logs exporters and SDK packages when you emit
-those signals.
+`@opentelemetry/exporter-trace-otlp-http`, and `@opentelemetry/sdk-trace`.
+Add the matching metrics and logs exporters and SDK packages when you emit
+those signals. SDK 3 needs Node.js 22.15 or later.
 
 ### How do I create custom metrics in Node.js with OpenTelemetry?
 
@@ -393,7 +402,8 @@ configuration.
 
 Configure a `BatchLogRecordProcessor` with an `OTLPLogExporter` pointing at
 your Scout Collector on port 4318 at `/v1/logs`, then emit structured log
-records through `@opentelemetry/api-logs` so they carry trace context.
+records through the logs API in `@opentelemetry/api` so they carry trace
+context.
 
 ## References
 

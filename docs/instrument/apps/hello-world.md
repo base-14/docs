@@ -54,16 +54,15 @@ import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem';
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@opentelemetry/api": "^1.9.0",
-    "@opentelemetry/api-logs": "^0.213.0",
-    "@opentelemetry/exporter-logs-otlp-http": "^0.213.0",
-    "@opentelemetry/exporter-metrics-otlp-http": "^0.213.0",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.213.0",
-    "@opentelemetry/resources": "^2.6.0",
-    "@opentelemetry/sdk-logs": "^0.213.0",
-    "@opentelemetry/sdk-metrics": "^2.6.0",
-    "@opentelemetry/sdk-trace-base": "^2.6.0",
-    "@opentelemetry/sdk-trace-node": "^2.6.0"
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/context-async-hooks": "^3.1.2",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.302.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.302.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+    "@opentelemetry/resources": "^3.1.2",
+    "@opentelemetry/sdk-logs": "^3.1.2",
+    "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@opentelemetry/sdk-trace": "^3.1.2"
   }
 }
 ```
@@ -72,6 +71,11 @@ import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem';
 npm install
 ```
 
+This is OpenTelemetry JS SDK 3, which needs Node.js 22.15 or later. It matches
+the full source linked below. `@opentelemetry/sdk-trace` replaces
+`sdk-trace-base` and `sdk-trace-node`, and the logs API now ships in
+`@opentelemetry/api`.
+
 ### The Code
 
 ```js title="main.js" showLineNumbers
@@ -79,7 +83,7 @@ function sayHello(tracer, otelLogger, helloCounter) {
   tracer.startActiveSpan("say-hello", (span) => {
     otelLogger.emit({
       severityText: "INFO",
-      severityNumber: SeverityNumber.INFO,
+      severityNumber: api.SeverityNumber.INFO,
       body: "Hello, World!",
     });
     helloCounter.add(1);

@@ -125,7 +125,7 @@ frameworks. For framework-specific details, see:
 
 Before starting, ensure you have:
 
-- **Node.js 18.x or later** (20.x LTS recommended for production)
+- **Node.js 22.15 or later** (22.x or 24.x LTS recommended for production)
 - **npm 9.x or later** or **yarn 1.22+** package manager
 - **Scout Collector** configured and accessible
   - See
@@ -140,10 +140,10 @@ Before starting, ensure you have:
 
 | Component                   | Minimum Version | Recommended Version |
 | --------------------------- | --------------- | ------------------- |
-| Node.js                     | 18.0.0          | 20.x LTS or 22.x    |
-| @opentelemetry/sdk-node     | 0.40.0          | 0.54+               |
-| @opentelemetry/auto-inst... | 0.40.0          | 0.54+               |
-| TypeScript (optional)       | 4.5.0           | 5.3.0+              |
+| Node.js                     | 22.15.0         | 22.x or 24.x LTS    |
+| @opentelemetry/sdk-node     | 0.300.0         | 0.302+              |
+| @opentelemetry/auto-inst... | 0.82.0          | 0.84+               |
+| TypeScript (optional)       | 5.9.0           | 5.9+ or 7.x         |
 
 ### Supported Libraries
 
@@ -171,8 +171,13 @@ npm install --save \
   @opentelemetry/auto-instrumentations-node \
   @opentelemetry/exporter-trace-otlp-http \
   @opentelemetry/resources \
+  @opentelemetry/sdk-trace \
   @opentelemetry/semantic-conventions
 ```
+
+This installs OpenTelemetry JS SDK 3 (`sdk-node` 0.300 and later), which needs
+Node.js 22.15 or later. In SDK 3, `@opentelemetry/sdk-trace` replaces
+`sdk-trace-base` and `sdk-trace-node`.
 
 For TypeScript projects, add type definitions:
 
@@ -201,24 +206,25 @@ const {
 const {
   OTLPTraceExporter,
 } = require('@opentelemetry/exporter-trace-otlp-http');
-const { Resource } = require('@opentelemetry/resources');
+const { resourceFromAttributes } = require('@opentelemetry/resources');
 const {
   SEMRESATTRS_SERVICE_NAME,
   SEMRESATTRS_SERVICE_VERSION,
   SEMRESATTRS_DEPLOYMENT_ENVIRONMENT,
 } = require('@opentelemetry/semantic-conventions');
 
+const otlpEndpoint =
+  process.env.OTEL_EXPORTER_OTLP_ENDPOINT || 'http://localhost:4318';
+
 const sdk = new NodeSDK({
-  resource: new Resource({
+  resource: resourceFromAttributes({
     [SEMRESATTRS_SERVICE_NAME]: process.env.SERVICE_NAME || 'nodejs-service',
     [SEMRESATTRS_SERVICE_VERSION]: process.env.SERVICE_VERSION || '1.0.0',
     [SEMRESATTRS_DEPLOYMENT_ENVIRONMENT]:
       process.env.NODE_ENV || 'development',
   }),
   traceExporter: new OTLPTraceExporter({
-    url:
-      process.env.OTEL_EXPORTER_OTLP_ENDPOINT ||
-      'http://localhost:4318/v1/traces',
+    url: `${otlpEndpoint}/v1/traces`,
   }),
   instrumentations: [
     getNodeAutoInstrumentations({
@@ -300,6 +306,11 @@ OTEL_BSP_MAX_EXPORT_BATCH_SIZE=512
 OTEL_BSP_SCHEDULE_DELAY=5000
 ```
 
+The SDK reads the `OTEL_BSP_*` variables only when it builds the batch
+processor itself, from `traceExporter` or `OTEL_TRACES_EXPORTER`. If you pass
+your own `spanProcessors`, as the production config below does, it ignores
+them. Set those values in code instead.
+
 Then use the `--require` flag to load instrumentation:
 
 ```bash showLineNumbers
@@ -317,24 +328,25 @@ For TypeScript projects with ES modules:
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
-import { Resource } from '@opentelemetry/resources';
+import { resourceFromAttributes } from '@opentelemetry/resources';
 import {
   SEMRESATTRS_SERVICE_NAME,
   SEMRESATTRS_SERVICE_VERSION,
   SEMRESATTRS_DEPLOYMENT_ENVIRONMENT,
 } from '@opentelemetry/semantic-conventions';
 
+const otlpEndpoint =
+  process.env.OTEL_EXPORTER_OTLP_ENDPOINT || 'http://localhost:4318';
+
 const sdk = new NodeSDK({
-  resource: new Resource({
+  resource: resourceFromAttributes({
     [SEMRESATTRS_SERVICE_NAME]: process.env.SERVICE_NAME || 'nodejs-service',
     [SEMRESATTRS_SERVICE_VERSION]: process.env.SERVICE_VERSION || '1.0.0',
     [SEMRESATTRS_DEPLOYMENT_ENVIRONMENT]:
       process.env.NODE_ENV || 'development',
   }),
   traceExporter: new OTLPTraceExporter({
-    url:
-      process.env.OTEL_EXPORTER_OTLP_ENDPOINT ||
-      'http://localhost:4318/v1/traces',
+    url: `${otlpEndpoint}/v1/traces`,
   }),
   instrumentations: [getNodeAutoInstrumentations()],
 });
@@ -349,9 +361,8 @@ Update `tsconfig.json`:
 ```json showLineNumbers title="tsconfig.json"
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "commonjs",
-    "moduleResolution": "node",
+    "target": "ES2022",
+    "module": "nodenext",
     "esModuleInterop": true,
     "strict": true
   }
@@ -375,10 +386,8 @@ const {
 const {
   OTLPTraceExporter,
 } = require('@opentelemetry/exporter-trace-otlp-http');
-const { Resource } = require('@opentelemetry/resources');
-const {
-  BatchSpanProcessor,
-} = require('@opentelemetry/sdk-trace-base');
+const { resourceFromAttributes } = require('@opentelemetry/resources');
+const { BatchSpanProcessor } = require('@opentelemetry/sdk-trace');
 const {
   SEMRESATTRS_SERVICE_NAME,
   SEMRESATTRS_SERVICE_VERSION,
@@ -387,7 +396,7 @@ const {
 } = require('@opentelemetry/semantic-conventions');
 
 const traceExporter = new OTLPTraceExporter({
-  url: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
+  url: `${process.env.OTEL_EXPORTER_OTLP_ENDPOINT}/v1/traces`,
   headers: {
     // Optional: Add authentication headers for Scout
     // 'Authorization': `Bearer ${process.env.SCOUT_API_KEY}`
@@ -396,7 +405,7 @@ const traceExporter = new OTLPTraceExporter({
 });
 
 const sdk = new NodeSDK({
-  resource: new Resource({
+  resource: resourceFromAttributes({
     [SEMRESATTRS_SERVICE_NAME]: process.env.SERVICE_NAME,
     [SEMRESATTRS_SERVICE_VERSION]: process.env.SERVICE_VERSION,
     [SEMRESATTRS_DEPLOYMENT_ENVIRONMENT]: process.env.NODE_ENV,
@@ -407,12 +416,15 @@ const sdk = new NodeSDK({
     'k8s.pod.name': process.env.K8S_POD_NAME,
     'k8s.namespace.name': process.env.K8S_NAMESPACE,
   }),
-  spanProcessor: new BatchSpanProcessor(traceExporter, {
-    maxQueueSize: 2048,
-    maxExportBatchSize: 512,
-    scheduledDelayMillis: 5000,
-    exportTimeoutMillis: 30000,
-  }),
+  spanProcessors: [
+    new BatchSpanProcessor({
+      exporter: traceExporter,
+      maxQueueSize: 2048,
+      maxExportBatchSize: 512,
+      scheduledDelayMillis: 5000,
+      exportTimeoutMillis: 30000,
+    }),
+  ],
   instrumentations: [
     getNodeAutoInstrumentations({
       '@opentelemetry/instrumentation-fs': {
@@ -446,7 +458,7 @@ process.on('SIGINT', shutdown);
 ### Docker Deployment
 
 ```dockerfile showLineNumbers title="Dockerfile"
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
@@ -604,21 +616,13 @@ module.exports = {
 
 **Solutions:**
 
-1. Verify collector connectivity:
+1. Verify collector connectivity. An empty OTLP payload should return
+   HTTP 200:
 
-```javascript showLineNumbers
-const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-http');
-
-const exporter = new OTLPTraceExporter({
-  url: 'http://localhost:4318/v1/traces',
-});
-
-// Send test span
-exporter
-  .export([{ name: 'test-span' }], (result) => {
-    console.log('Export result:', result);
-  })
-  .catch(console.error);
+```bash showLineNumbers
+curl -i -X POST http://localhost:4318/v1/traces \
+  -H 'Content-Type: application/json' \
+  -d '{"resourceSpans":[]}'
 ```
 
 1. Enable debug logging:
@@ -675,10 +679,13 @@ async function processData() {
 1. Reduce batch size and queue limits:
 
 ```javascript
-spanProcessor: new BatchSpanProcessor(traceExporter, {
-  maxQueueSize: 1024,  // Reduced from 2048
-  maxExportBatchSize: 256,  // Reduced from 512
-}),
+spanProcessors: [
+  new BatchSpanProcessor({
+    exporter: traceExporter,
+    maxQueueSize: 1024, // Reduced from 2048
+    maxExportBatchSize: 256, // Reduced from 512
+  }),
+],
 ```
 
 1. Disable unnecessary instrumentations:
@@ -720,12 +727,15 @@ OpenTelemetry instrumentation adds minimal overhead to Node.js applications:
 #### 1. Use BatchSpanProcessor in Production
 
 ```javascript showLineNumbers
-const { BatchSpanProcessor } = require('@opentelemetry/sdk-trace-base');
+const { BatchSpanProcessor } = require('@opentelemetry/sdk-trace');
 
-spanProcessor: new BatchSpanProcessor(traceExporter, {
-  maxQueueSize: 2048,
-  scheduledDelayMillis: 5000,  // Export every 5 seconds
-});
+spanProcessors: [
+  new BatchSpanProcessor({
+    exporter: traceExporter,
+    maxQueueSize: 2048,
+    scheduledDelayMillis: 5000, // Export every 5 seconds
+  }),
+],
 ```
 
 #### 2. Skip Health Check and Metrics Endpoints
