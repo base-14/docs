@@ -67,68 +67,57 @@ data with a [push](./cloudwatch-firehose-receiver.md) or
 ## Prerequisites
 
 - A base14 Scout tenant with the CloudWatch datasource enabled (see Step 1).
-- AWS credentials with CloudWatch read access (see Step 2).
-- The AWS region where your metrics live.
+- An IAM role in your AWS account that Scout can assume (see Step 2).
+- The AWS region where your metrics and logs live.
 
 ## Step 1: Enable the CloudWatch datasource
 
-To enable the CloudWatch datasource in Scout,
-[contact the base14 team](mailto:support@base14.io).
+[Contact the base14 team](mailto:support@base14.io) to enable the CloudWatch
+datasource for your tenant. base14 also gives you an **external ID** for
+Step 2.
 
-## Step 2: Grant CloudWatch read permissions
+## Step 2: Create a role for Scout in your AWS account
 
-The datasource needs read-only access to the CloudWatch metrics APIs. Attach a
-policy like this to the IAM identity the datasource authenticates as:
+Scout reads CloudWatch by assuming a read-only IAM role in your account. You
+share no access keys. Follow
+[Connect an AWS Account](../connect-aws-account.md) to create the role, and
+attach:
 
-```json showLineNumbers title="cloudwatch-datasource-policy.json"
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "AllowReadingMetricsFromCloudWatch",
-      "Effect": "Allow",
-      "Action": [
-        "cloudwatch:DescribeAlarmsForMetric",
-        "cloudwatch:DescribeAlarmHistory",
-        "cloudwatch:DescribeAlarms",
-        "cloudwatch:ListMetrics",
-        "cloudwatch:GetMetricData",
-        "cloudwatch:GetInsightRuleReport"
-      ],
-      "Resource": "*"
-    },
-    {
-      "Sid": "AllowReadingResourcesForTags",
-      "Effect": "Allow",
-      "Action": ["ec2:DescribeRegions", "tag:GetResources"],
-      "Resource": "*"
-    }
-  ]
-}
-```
+- [CloudWatch metrics](../connect-aws-account.md#cloudwatch-metrics)
+  permissions, for metric panels.
+- [CloudWatch Logs](../connect-aws-account.md#cloudwatch-logs) permissions,
+  if you also want to run Logs Insights queries.
 
-For authentication, you have two practical options:
+The AWS managed `CloudWatchReadOnlyAccess` policy covers both.
 
-- **Access and secret key** - create an IAM user with the policy above and use
-  its keys.
-- **Assume role** - let the datasource assume a role in your account. The role
-  must trust base14's Scout account as the calling principal; coordinate the
-  role ARN and trust policy with base14.
+Send the role ARN to base14 when it is ready.
 
-## Step 3: Configure the datasource in Scout
+## Step 3: Configure the datasource in Scout UI
 
-Once base14 has enabled it, in Scout go to **Connections > Data sources > Add
-data source > CloudWatch**, then set:
+In Scout UI, go to **Connections > Data sources**, open the **CloudWatch**
+datasource, and set:
 
-- **Authentication Provider** - `Access & secret key` (paste the IAM user
-  keys) or `Assume Role ARN` (enter the role ARN from Step 2).
-- **Default Region** - the region your metrics live in, for example
-  `us-east-1`.
-- **Namespaces of Custom Metrics** - optional, only if you publish custom
-  CloudWatch namespaces.
+| Field | Value |
+| --- | --- |
+| Authentication Provider | `AWS SDK Default` |
+| Assume Role ARN | Your role ARN from Step 2, for example `arn:aws:iam::123456789012:role/scout-cw-integration` |
+| External ID | The external ID base14 gave you |
+| Default Region | The region your data lives in, for example `ap-south-1` |
+| Namespaces of Custom Metrics | Optional, only if you publish custom namespaces |
 
-Click **Save & test**. A green result confirms Scout can reach CloudWatch with
-the credentials.
+Leave **Access Key ID** and **Secret Access Key** empty. `AWS SDK Default`
+uses base14's Scout identity, which then assumes your role.
+
+Click **Save & test**. A green result confirms Scout can reach CloudWatch
+through your role.
+
+:::note Several AWS accounts or regions
+
+Add one CloudWatch datasource per AWS account, each with that account's role
+ARN. One datasource can query any region: the region is a per-query setting
+that defaults to **Default Region**.
+
+:::
 
 ## Step 4: Build panels against the CloudWatch datasource
 
@@ -165,10 +154,21 @@ panel that uses this datasource queries CloudWatch when the dashboard loads.
 
 **Fix**:
 
-1. Confirm the IAM policy from Step 2 is attached.
-2. Verify the access key or assume-role ARN is correct and, for assume-role,
-   that the trust policy allows base14's account.
-3. Check the default region matches where the metrics live.
+1. Confirm **Authentication Provider** is `AWS SDK Default` and the
+   **External ID** matches the one base14 gave you.
+2. Confirm your role's trust policy matches
+   [Connect an AWS Account](../connect-aws-account.md#trust-policy).
+3. Confirm the CloudWatch metrics permissions from Step 2 are attached.
+4. Check the default region matches where the metrics live.
+
+### Log queries fail with AccessDenied
+
+**Cause**: the role has CloudWatch metrics permissions but not CloudWatch Logs
+ones.
+
+**Fix**: add the
+[CloudWatch Logs](../connect-aws-account.md#cloudwatch-logs) statement to the
+role.
 
 ### A panel shows no data
 
@@ -206,6 +206,12 @@ CloudWatch retention and cannot be joined with your OTLP telemetry in Scout.
 Scout provisions datasources centrally. To enable the CloudWatch datasource,
 [contact the base14 team](mailto:support@base14.io).
 
+### Do I need to give base14 AWS access keys for the CloudWatch datasource?
+
+No. You create a read-only IAM role in your account and Scout assumes it with
+an external ID that is unique to your tenant. See
+[Connect an AWS Account](../connect-aws-account.md).
+
 ### When should I use the CloudWatch datasource instead of ingesting metrics?
 
 Use it when you only need to visualize CloudWatch and do not need the data
@@ -215,6 +221,8 @@ correlation, ingest with a push or pull approach instead.
 
 ## Related Guides
 
+- [Connect an AWS Account](../connect-aws-account.md) - the cross-account
+  role Scout uses to read your AWS data.
 - [AWS CloudWatch Overview](./overview.md) - compare all four approaches.
 - [Firehose to the OTel Collector](./cloudwatch-firehose-receiver.md) - push
   ingestion with the lowest latency.
