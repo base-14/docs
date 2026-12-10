@@ -1,5 +1,5 @@
 ---
-title: Symfony OpenTelemetry Instrumentation - Doctrine, HTTP & Log Correlation
+title: "Symfony OpenTelemetry: Doctrine, HTTP and logs"
 sidebar_label: Symfony
 sidebar_position: 29
 description:
@@ -35,12 +35,12 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-Implement OpenTelemetry instrumentation for Symfony applications to enable
-automatic distributed tracing, Doctrine ORM query monitoring, HTTP client
-tracing, and structured log correlation. This guide shows you how to
-auto-instrument your Symfony application to collect traces, metrics, and logs
-from HTTP requests, database queries, service-to-service calls, and custom
-business logic using the OpenTelemetry PHP SDK.
+To add OpenTelemetry to Symfony, install the PHP extension with
+`pecl install opentelemetry`, then `composer require` the SDK, the OTLP
+exporter and `open-telemetry/opentelemetry-auto-symfony`, plus the PDO, PSR-18
+and PSR-3 packages. HTTP requests, Doctrine queries, HTTP client calls and log
+records are then traced without code changes. Works on Symfony 5.4 to 8 and
+PHP 8.1 or later.
 
 Symfony is a full-featured PHP framework. [Laravel](./laravel.md) builds on
 Symfony components, and [Slim](./slim.md) is a lighter micro-framework

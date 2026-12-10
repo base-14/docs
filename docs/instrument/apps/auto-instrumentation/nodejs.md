@@ -1,5 +1,5 @@
 ---
-title: Node.js OpenTelemetry Instrumentation - HTTP, DB & Queue Tracing
+title: Node.js OpenTelemetry auto-instrumentation setup
 sidebar_label: Node.js
 sidebar_position: 13
 description:
@@ -43,11 +43,13 @@ keywords:
 
 ## Introduction
 
-Implement OpenTelemetry instrumentation for Node.js applications to enable
-comprehensive application performance monitoring (APM), distributed tracing, and
-observability. This guide covers auto-instrumentation setup for popular Node.js
-frameworks including Express, NestJS, Fastify, and Koa, with production-ready
-configurations for collecting traces and metrics.
+To add OpenTelemetry to a Node.js app, install `@opentelemetry/sdk-node` and
+`@opentelemetry/auto-instrumentations-node`, start the SDK in an
+`instrumentation.js` file, and run your app with
+`node --require ./instrumentation.js server.js`. Express, NestJS, Koa,
+MongoDB, PostgreSQL, Redis and outbound HTTP calls are then traced without code
+changes. Fastify needs one extra package, covered in the
+[Fastify guide](./fastify.md).
 
 Node.js applications benefit from automatic instrumentation of the event loop,
 async operations, popular frameworks (Express, NestJS, Fastify), database

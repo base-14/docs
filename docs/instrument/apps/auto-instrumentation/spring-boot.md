@@ -1,5 +1,5 @@
 ---
-title: Spring Boot OpenTelemetry Instrumentation - Java Agent, SDK & Starter
+title: "Spring Boot OpenTelemetry: Java agent or starter"
 sidebar_label: Spring Boot
 sidebar_position: 20
 description:
@@ -35,15 +35,11 @@ keywords:
 
 # Spring Boot OpenTelemetry instrumentation
 
-Spring Boot is one of the most widely adopted Java frameworks for building
-enterprise microservices and web applications. However, understanding
-application performance, identifying bottlenecks, and troubleshooting issues in
-distributed Spring Boot environments can be challenging without proper
-observability. OpenTelemetry provides automatic instrumentation for Spring Boot
-applications, capturing distributed traces across HTTP requests, database calls,
-message queues, and external API interactions. With base14 Scout's OpenTelemetry
-integration, you gain complete visibility into your Spring Boot application's
-performance with minimal code changes and production-ready configuration.
+There are two ways to add OpenTelemetry to Spring Boot: attach the
+OpenTelemetry Java agent with `-javaagent`, or add the OpenTelemetry Spring Boot
+starter as a dependency. Both trace HTTP requests, JDBC queries, RestTemplate,
+WebClient and Kafka with no code changes. This guide covers both, with an
+example on Spring Boot 4.1.2, Java 25 and starter 2.33.0.
 
 Spring Boot is the dominant JVM framework. [Quarkus](./quarkus.md) and
 [Micronaut](./micronaut.md) are compile-time-optimized alternatives, and

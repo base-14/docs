@@ -1,6 +1,5 @@
 ---
-title:
-  Spring AI OpenTelemetry Instrumentation - Java LLM Tracing & Metrics Guide
+title: "Spring AI OpenTelemetry: LLM tracing and metrics"
 sidebar_label: Java AI Observability
 sidebar_position: 10
 description:
@@ -31,18 +30,13 @@ keywords:
 
 import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem';
 
-# Java AI Observability
+# Spring AI OpenTelemetry instrumentation
 
-Implement unified observability for Java AI applications using OpenTelemetry and
-Spring AI. This guide shows you how to instrument a conversational AI customer
-support agent with three-layer instrumentation unique to the Java ecosystem —
-the OpenTelemetry Java Agent for zero-code auto-capture of HTTP and database
-spans, Spring AI's built-in Micrometer observations bridged to OpenTelemetry for
-ChatModel and VectorStore spans, and manual OpenTelemetry API calls for GenAI
-semantic convention spans with token, cost, and pipeline context. The result is
-a single correlated trace that connects every layer of your AI application, from
-HTTP entry through intent classification, RAG retrieval, tool calling, and LLM
-completion.
+To trace a Spring AI application with OpenTelemetry, combine three layers: the
+OpenTelemetry Java agent for HTTP and database spans, Spring AI's built-in
+Micrometer observations bridged to OpenTelemetry for ChatModel and VectorStore
+spans, and a few manual spans that follow the GenAI semantic conventions for
+tokens and cost. All three land in one trace per request.
 
 Java AI applications have a distinct observability advantage over other
 languages. An LLM call is not just an HTTP request - it carries semantic

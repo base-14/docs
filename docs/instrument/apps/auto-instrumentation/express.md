@@ -1,5 +1,5 @@
 ---
-title: Express.js OpenTelemetry Instrumentation - Traces & Metrics Setup
+title: Express.js OpenTelemetry instrumentation setup
 sidebar_label: Express.js
 sidebar_position: 8
 description:
@@ -30,12 +30,11 @@ keywords:
   ]
 ---
 
-Implement OpenTelemetry instrumentation for Express.js applications to enable
-comprehensive application performance monitoring (APM), distributed tracing, and
-observability. This guide shows you how to auto-instrument your Express.js
-application to collect traces and metrics from HTTP requests, database queries,
-Redis operations, background jobs, and WebSocket connections using the
-OpenTelemetry Node.js SDK with minimal code changes.
+To add OpenTelemetry to Express, install `@opentelemetry/sdk-node` and
+`@opentelemetry/auto-instrumentations-node`, start the SDK in a file that loads
+before Express, and set `OTEL_EXPORTER_OTLP_ENDPOINT`. Routes, middleware,
+MongoDB, Redis and outbound HTTP calls are then traced with no code changes.
+Tested with Express 5 and Node.js 24.
 
 Express is the most widely used Node.js web framework.
 [Fastify](./fastify.md) is a performance-focused alternative, and

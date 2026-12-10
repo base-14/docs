@@ -1,5 +1,5 @@
 ---
-title: Django OpenTelemetry Instrumentation - ORM, Celery & DRF Tracing
+title: "Django OpenTelemetry instrumentation: ORM, Celery"
 sidebar_label: Django
 sidebar_position: 3
 description:
@@ -44,11 +44,12 @@ keywords:
 
 ## Introduction
 
-Django is a high-level Python web framework that encourages rapid development
-and clean, pragmatic design. As one of the most popular web frameworks for
-building data-driven applications, Django applications often handle complex
-business logic, database interactions, and background tasks—making observability
-critical for maintaining performance and reliability at scale.
+To add OpenTelemetry tracing to a Django application, install
+`opentelemetry-instrumentation-django` with the SDK and an OTLP exporter, then
+call `DjangoInstrumentor().instrument()` in `manage.py` and in your WSGI or
+ASGI entry point. Each request becomes a span, and the psycopg, Redis and
+Celery instrumentors add database, cache and task spans. Tested with Django 5.2
+LTS.
 
 Django is a batteries-included Python framework. For lighter or async-first
 options see [Flask](./flask.md), [FastAPI](./fast-api.md), and
@@ -2073,6 +2074,15 @@ OTEL_SDK_DISABLED=true python manage.py test
 ```
 
 ## FAQ
+
+### How do I add OpenTelemetry tracing to a Django application?
+
+Install `opentelemetry-sdk`, `opentelemetry-exporter-otlp` and
+`opentelemetry-instrumentation-django`, then call
+`DjangoInstrumentor().instrument()` before Django handles its first request:
+in `manage.py` for the development server, and in `wsgi.py` or `asgi.py` in
+production. Set `OTEL_SERVICE_NAME` and `OTEL_EXPORTER_OTLP_ENDPOINT`, and
+every request shows up as a span named after its route.
 
 ### Do I need to manually instrument Django views with OpenTelemetry?
 

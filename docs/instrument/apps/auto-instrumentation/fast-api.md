@@ -1,5 +1,5 @@
 ---
-title: FastAPI OpenTelemetry - Native Telemetry Setup for Traces and Metrics
+title: "FastAPI OpenTelemetry: native tracing in 0.142+"
 sidebar_label: FastAPI
 sidebar_position: 4
 description:
@@ -33,11 +33,13 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-FastAPI 0.142 and later include OpenTelemetry support in the framework. Once
-your application registers a tracer provider and a meter provider, FastAPI
-creates a server span for every request, names it after the matched route,
-records the HTTP server metrics, and logs unhandled exceptions. There is no
-FastAPI instrumentation package to install and nothing to call on the app.
+FastAPI 0.142 and later trace themselves. Register an OpenTelemetry tracer
+provider and meter provider, and FastAPI creates a server span for every
+request, named after the matched route, records HTTP server metrics, and logs
+unhandled exceptions. You don't need `opentelemetry-instrumentation-fastapi`
+any more; on 0.141 and earlier, use it as shown in
+[FastAPI 0.141 and earlier](#fastapi-0141-and-earlier).
+
 This guide sets that up, adds SQLAlchemy and outbound HTTP spans, and exports
 everything over OTLP to an OpenTelemetry Collector.
 

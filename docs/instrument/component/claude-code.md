@@ -1,6 +1,5 @@
 ---
-title: >
-  Claude Code OpenTelemetry Monitoring - Cost, Tokens, Traces and Logs
+title: "Claude Code OpenTelemetry: cost, tokens and traces"
 sidebar_label: Claude Code
 id: collecting-claude-code-telemetry
 sidebar_position: 75
@@ -562,6 +561,16 @@ interactive.
 2. Confirm the Collector can reach the Scout endpoint.
 
 ## FAQ
+
+### Does Claude Code send the hostname in its telemetry?
+
+Not by default. Claude Code adds `host.name` and `host.id` to the resource
+only when you set `OTEL_RESOURCE_INCLUDE_HOST=1` (Claude Code 2.1.326 and
+later). `host.id` is the raw OS machine ID, not a hash. Without that variable,
+Scout can't tell which machine a session ran on unless you add your own key
+through `OTEL_RESOURCE_ATTRIBUTES`. User email, organization ID and session ID
+are sent when available; set `OTEL_METRICS_INCLUDE_SESSION_ID=false` or
+`OTEL_METRICS_INCLUDE_ACCOUNT_UUID=false` to drop those two.
 
 ### Does Claude Code support OpenTelemetry?
 

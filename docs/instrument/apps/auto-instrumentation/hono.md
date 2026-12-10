@@ -1,5 +1,5 @@
 ---
-title: Hono OpenTelemetry Instrumentation - HTTP, Database & Redis Tracing
+title: Hono OpenTelemetry instrumentation with @hono/otel
 sidebar_label: Hono
 sidebar_position: 10
 description:
@@ -32,12 +32,11 @@ keywords:
 
 # Hono OpenTelemetry instrumentation
 
-Implement OpenTelemetry instrumentation for Hono applications to enable
-comprehensive application performance monitoring (APM), distributed tracing,
-and observability. This guide shows you how to auto-instrument your Hono
-application to collect traces and metrics from HTTP requests, database queries,
-Redis operations, background jobs, and custom business logic using the
-OpenTelemetry Node.js SDK with minimal code changes.
+To add OpenTelemetry to Hono on Node.js, start the OpenTelemetry Node.js SDK
+with `getNodeAutoInstrumentations()` before your app loads, then add
+`app.use('*', httpInstrumentationMiddleware())` from `@hono/otel` for spans
+named after each route. Database, Redis and BullMQ calls come from the
+auto-instrumentations. Tested with Hono 4.11 and Node.js 24.
 
 Hono applications benefit from automatic instrumentation of HTTP and database
 layers, combined with the `@hono/otel` middleware for framework-specific span

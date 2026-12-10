@@ -1,5 +1,5 @@
 ---
-title: Go OpenTelemetry Custom Instrumentation - Spans & Metrics Guide
+title: Go OpenTelemetry custom instrumentation and spans
 sidebar_label: Go
 sidebar_position: 2
 description:
@@ -20,10 +20,11 @@ keywords:
 
 # Go custom instrumentation with OpenTelemetry
 
-Implement OpenTelemetry custom instrumentation for Go applications to collect
-traces, metrics, and logs using the Go OpenTelemetry SDK. This guide covers
-manual instrumentation for any Go application, including Gin, Echo, Chi, gRPC,
-and custom frameworks.
+To add custom OpenTelemetry instrumentation to a Go service, `go get` the
+`go.opentelemetry.io/otel` API, the SDK and the `otlptracehttp` exporter, build
+a tracer provider once in `main`, and start spans with `tracer.Start(ctx, name)`
+wherever you want timing. Pass `ctx` down so child spans nest. The same setup
+works for Gin, Echo, Chi, gRPC and plain `net/http`.
 
 > **Note:** This guide provides a practical overview based on the official
 > OpenTelemetry documentation. For complete information, please consult the
