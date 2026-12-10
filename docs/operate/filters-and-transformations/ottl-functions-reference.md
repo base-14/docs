@@ -1,5 +1,5 @@
 ---
-title: "OTTL Functions Reference — Editors, Converters & Examples"
+title: OTTL functions reference with examples
 sidebar_label: OTTL Functions Reference
 sidebar_position: 0
 description:
@@ -17,7 +17,7 @@ keywords:
   - ottl playground
 ---
 
-# OTTL Functions Reference
+# OTTL functions reference
 
 OTTL (OpenTelemetry Transformation Language) is the built-in language for
 modifying spans, metrics, and logs inside the OpenTelemetry Collector. OTTL
@@ -27,9 +27,11 @@ converters that return computed values.
 This reference covers every OTTL function with working Collector YAML
 configs — editors like `set`, `delete_key`, and `flatten`; converters like
 `ParseJSON`, `SHA256`, and `IsMatch`; plus ready-to-use recipes for PII
-redaction, span normalization, and noise filtering. It powers the
+redaction, span normalization, and noise filtering. OTTL powers the
 [transform processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor)
 and [filter processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/filterprocessor).
+To try a statement before you deploy it, paste it into the
+[OTTL Playground](#ottl-playground).
 
 ## How OTTL Functions Work
 

@@ -1,7 +1,5 @@
 ---
-title: >
-  Apache Airflow OpenTelemetry Monitoring - Scheduler Health, Task
-  Outcomes, Traces, and Collector Setup
+title: "Apache Airflow OpenTelemetry: metrics and traces"
 sidebar_label: Apache Airflow
 id: collecting-airflow-telemetry
 sidebar_position: 69
@@ -852,6 +850,14 @@ instead, and join to the caller's trace on your own correlation id.
   change on the push path)_
 
 ## FAQ
+
+### Do I need the apache-airflow[otel] extra?
+
+Not to push metrics and traces over OTLP. From Airflow 2.10, the base package
+already depends on `opentelemetry-api` and `opentelemetry-exporter-otlp`. The
+`otel` extra adds one more package, `opentelemetry-exporter-prometheus`. You
+only need it if you want Airflow to serve a Prometheus endpoint instead of
+pushing to a Collector.
 
 ### Do I need an exporter or a sidecar?
 

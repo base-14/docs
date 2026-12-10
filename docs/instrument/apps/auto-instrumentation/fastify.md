@@ -1,14 +1,16 @@
 ---
-title: Fastify OpenTelemetry Instrumentation - Complete APM Setup Guide
+title: Fastify OpenTelemetry setup with @fastify/otel
 sidebar_label: Fastify
 sidebar_position: 9
 description:
-  Trace HTTP requests, PostgreSQL queries, Redis calls, and background jobs in
-  Fastify apps with OpenTelemetry auto-instrumentation. Export traces and
-  metrics to base14 Scout.
+  Set up OpenTelemetry in Fastify 5 with @fastify/otel and the Node.js SDK.
+  Trace routes, hooks, PostgreSQL, Redis and BullMQ jobs, and send them to
+  base14 Scout.
 keywords:
   [
     fastify opentelemetry instrumentation,
+    fastify otel,
+    "@fastify/otel",
     fastify monitoring,
     fastify apm,
     fastify distributed tracing,
@@ -33,12 +35,11 @@ keywords:
 
 # Fastify OpenTelemetry instrumentation
 
-Implement OpenTelemetry instrumentation for Fastify applications to enable
-comprehensive application performance monitoring (APM), distributed tracing, and
-observability. This guide shows you how to auto-instrument your Fastify
-application to collect traces and metrics from HTTP requests, database queries,
-Redis operations, background jobs, and custom business logic using the
-OpenTelemetry Node.js SDK with minimal code changes.
+To add OpenTelemetry to a Fastify app, register `@fastify/otel` (the Fastify
+team's own instrumentation) with the OpenTelemetry Node.js SDK, and load the SDK
+before anything else. You get a span for every route, hook and handler, plus
+PostgreSQL, Redis and BullMQ spans from the Node auto-instrumentations. Tested
+with Fastify 5.7 and Node.js 24.
 
 Fastify is a performance-focused alternative to [Express](./express.md), with a
 minimal core similar to the edge-first [Hono](./hono.md).
@@ -53,19 +54,13 @@ architecture and high-performance design work seamlessly with OpenTelemetry's
 context propagation, ensuring accurate parent-child span relationships across
 async operations.
 
-Whether you're implementing observability for the first time, migrating from
-commercial APM solutions like DataDog or New Relic, or troubleshooting
-performance issues in production, this guide provides production-ready
-configurations and best practices for Fastify OpenTelemetry instrumentation.
-You'll learn how to set up auto-instrumentation, configure custom spans for
-business logic, optimize performance, and deploy with Docker.
-
 :::tip TL;DR
 
 Create a `telemetry.ts` file that initializes `NodeSDK` with
-`getNodeAutoInstrumentations()` and import it as the very first line of your
-entry point - this auto-instruments Fastify routes, PostgreSQL (`pg`), Redis
-(IORedis), and HTTP clients without touching route code. Set
+`getNodeAutoInstrumentations()` and `@fastify/otel`, and import it as the
+very first line of your entry point. This instruments Fastify routes,
+PostgreSQL (`pg`), Redis (IORedis), and HTTP clients without touching route
+code. Set
 `OTEL_SERVICE_NAME` and `OTEL_EXPORTER_OTLP_ENDPOINT`, and propagate trace
 context explicitly into BullMQ job data so worker spans link back to the
 originating request.
@@ -130,7 +125,8 @@ Before starting, ensure you have:
 | **Node.js**               | 24.0.0          | 24.x LTS            | Latest LTS with ESM support       |
 | **Fastify**               | 5.0.0           | 5.7.1+              | Latest v5 with improved hooks     |
 | **TypeScript** (optional) | 5.0.0           | 5.9.3+              | For type safety                   |
-| **OpenTelemetry SDK**     | 0.200.0         | 0.211+              | Core SDK for traces and metrics   |
+| **OpenTelemetry SDK**     | 0.300.0         | 0.302+              | Needed by `@fastify/otel` 1.x     |
+| **@fastify/otel**         | 1.0.0           | 1.0.3+              | Fastify route and hook spans      |
 | **PostgreSQL** (optional) | 15.0            | 18.x                | For database instrumentation      |
 | **Redis** (optional)      | 7.0             | 8.x                 | For IORedis instrumentation       |
 | **Drizzle ORM** (optional)| 0.40.0          | 0.45.1+             | Type-safe SQL builder             |
@@ -160,16 +156,23 @@ npm install @opentelemetry/exporter-trace-otlp-http
 npm install @opentelemetry/exporter-metrics-otlp-http
 npm install @opentelemetry/resources
 npm install @opentelemetry/semantic-conventions
+npm install @fastify/otel
 ```
+
+:::note Fastify spans come from `@fastify/otel`
+
+`@opentelemetry/instrumentation-fastify` is deprecated in favor of
+`@fastify/otel`, and `@opentelemetry/auto-instrumentations-node` stopped
+bundling it after version 0.71.0. Without `@fastify/otel` you still get HTTP
+spans, but no route, hook or handler spans.
+
+:::
 
 ### Optional Instrumentation Libraries
 
 Add these packages for specific component instrumentation:
 
 ```bash showLineNumbers
-# Fastify-specific instrumentation (included in auto-instrumentations)
-npm install @opentelemetry/instrumentation-fastify
-
 # Logs export (optional)
 npm install @opentelemetry/api-logs
 npm install @opentelemetry/sdk-logs
@@ -206,6 +209,7 @@ imports. This is the recommended approach for Fastify applications.
 
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
+import FastifyOtelInstrumentation from '@fastify/otel';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
@@ -249,6 +253,8 @@ const sdk = new NodeSDK({
         enabled: false, // Disable noisy filesystem instrumentation
       },
     }),
+    // Route, hook and handler spans; registers itself on every Fastify instance
+    new FastifyOtelInstrumentation({ registerOnInitialization: true }),
   ],
 });
 
@@ -308,9 +314,13 @@ Then use a minimal telemetry file:
 ```typescript showLineNumbers title="src/telemetry.ts"
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
+import FastifyOtelInstrumentation from '@fastify/otel';
 
 const sdk = new NodeSDK({
-  instrumentations: [getNodeAutoInstrumentations()],
+  instrumentations: [
+    getNodeAutoInstrumentations(),
+    new FastifyOtelInstrumentation({ registerOnInitialization: true }),
+  ],
 });
 
 sdk.start();
@@ -328,6 +338,7 @@ For complete observability including structured logs:
 ```typescript showLineNumbers title="src/telemetry.ts"
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
+import FastifyOtelInstrumentation from '@fastify/otel';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http';
@@ -363,7 +374,10 @@ const sdk = new NodeSDK({
       url: `${otlpEndpoint}/v1/logs`,
     })
   ),
-  instrumentations: [getNodeAutoInstrumentations()],
+  instrumentations: [
+    getNodeAutoInstrumentations(),
+    new FastifyOtelInstrumentation({ registerOnInitialization: true }),
+  ],
 });
 
 sdk.start();
@@ -1173,6 +1187,14 @@ instrumentations: [
 
 ## FAQ
 
+### Should I use @fastify/otel or @opentelemetry/instrumentation-fastify?
+
+Use `@fastify/otel`. The Fastify team maintains it, and the OpenTelemetry
+package is deprecated in its favor. Add
+`new FastifyOtelInstrumentation({ registerOnInitialization: true })` to the
+`instrumentations` array next to `getNodeAutoInstrumentations()`. To skip a
+route, such as a health check, set `config: { otel: false }` on that route.
+
 ### What is the performance impact of OpenTelemetry on Fastify?
 
 OpenTelemetry typically adds 1-3ms latency per request with 2-5% CPU overhead.
@@ -1383,6 +1405,6 @@ repository.
 
 - [Official OpenTelemetry Node.js Documentation](https://opentelemetry.io/docs/languages/js/)
 - [Fastify Documentation](https://fastify.dev/docs/latest/)
-- [OpenTelemetry Fastify Instrumentation](https://www.npmjs.com/package/@opentelemetry/instrumentation-fastify)
+- [@fastify/otel](https://www.npmjs.com/package/@fastify/otel)
 - [BullMQ Documentation](https://docs.bullmq.io/)
 - [Drizzle ORM Documentation](https://orm.drizzle.team/)

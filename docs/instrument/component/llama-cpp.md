@@ -1,7 +1,5 @@
 ---
-title: >
-  llama.cpp OpenTelemetry Monitoring - Slot Occupancy, Token Throughput,
-  and Collector Setup
+title: llama.cpp llama-server metrics with OpenTelemetry
 sidebar_label: llama.cpp
 id: collecting-llama-cpp-telemetry
 sidebar_position: 59

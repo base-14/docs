@@ -1,7 +1,5 @@
 ---
-title: >
-  Kubelet Stats OpenTelemetry Monitoring - Node, Pod, Container Usage,
-  Limit Utilization, and Collector Setup
+title: "kubeletstats receiver: node and pod resource usage"
 sidebar_label: Kubelet Stats
 id: collecting-kubelet-stats-telemetry
 sidebar_position: 46
@@ -22,7 +20,8 @@ keywords:
 
 # Kubelet stats monitoring with OpenTelemetry
 
-The Collector's `kubelet_stats` receiver reads each node's kubelet for
+The Collector's `kubelet_stats` receiver (named `kubeletstats` before
+contrib 0.152.0) reads each node's kubelet for
 what is running there now: CPU, memory, filesystem and network for the
 node, every pod and every container, and space on every volume. It is
 usage, not state: a container's working set and how close it is to its

@@ -1,7 +1,5 @@
 ---
-title: >
-  Caddy OpenTelemetry Monitoring - Request Rate, Latency, and
-  Collector Setup
+title: "Caddy OpenTelemetry monitoring: request latency"
 sidebar_label: Caddy
 id: collecting-caddy-telemetry
 description: >

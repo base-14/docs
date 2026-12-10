@@ -1,5 +1,5 @@
 ---
-title: Install OpenTelemetry Collector on Linux - DEB & RPM Packages
+title: Install otelcol-contrib on Linux (DEB, RPM, binary)
 sidebar_label: Linux & VM Setup
 description:
   Install and configure the OpenTelemetry Collector on Linux and VMs.
@@ -21,12 +21,13 @@ tags: [linux, opentelemetry, base14 scout]
 sidebar_position: 3
 ---
 
-# Linux
+# Install the OpenTelemetry Collector on Linux
 
-Install and configure the Scout Collector on Linux systems.
-
-Whether you're using Debian, Red Hat, or other Linux distributions, you'll learn
-how to set up telemetry collection for your observability needs.
+To install the OpenTelemetry Collector on Linux, download the `otelcol-contrib`
+package for your distribution from the official GitHub releases: a `.deb` for
+Debian and Ubuntu, an `.rpm` for RHEL, CentOS and Fedora, or a plain binary for
+anything else. The package installs a systemd service and reads
+`/etc/otelcol-contrib/config.yaml`. This guide uses version 0.130.1.
 
 ## Overview
 

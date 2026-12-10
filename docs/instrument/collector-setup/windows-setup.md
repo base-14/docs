@@ -1,5 +1,5 @@
 ---
-title: Windows OpenTelemetry Collector Installation
+title: "Windows OTel Collector: install otelcol-contrib.exe"
 sidebar_label: Windows Installation
 description:
   Install OpenTelemetry Collector on Windows. Complete guide for collecting
@@ -9,6 +9,8 @@ keywords:
   [
     windows opentelemetry,
     otel collector windows,
+    otelcol-contrib.exe,
+    windows otel collector,
     windows installation,
     windows event log,
     windows performance counters,
@@ -17,10 +19,13 @@ tags: [windows, opentelemetry, base14 scout]
 sidebar_position: 4
 ---
 
-# Windows
+# Install the OpenTelemetry Collector on Windows
 
-Install and configure the OpenTelemetry Collector on Windows systems to collect
-Windows Event Logs, Performance Counters, and host metrics.
+To run the OpenTelemetry Collector on Windows, download the `otelcol-contrib`
+Windows archive from the official GitHub releases, extract `otelcol-contrib.exe`
+to `C:\Program Files\otelcol-contrib`, and register it as a Windows Service with
+`New-Service`. The contrib build is the one that collects Windows Event Logs and
+Performance Counters. This guide uses version 0.130.1.
 
 ## Overview
 

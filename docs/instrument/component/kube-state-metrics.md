@@ -1,7 +1,5 @@
 ---
-title: >
-  kube-state-metrics OpenTelemetry Monitoring - Pod Phases, Restarts,
-  Replica Health, and Collector Setup
+title: "kube-state-metrics with OpenTelemetry: pod restarts"
 sidebar_label: kube-state-metrics
 id: collecting-kube-state-metrics-telemetry
 sidebar_position: 49

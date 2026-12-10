@@ -1,7 +1,7 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-cloud-sql-telemetry
-title: Google Cloud SQL Monitoring with OpenTelemetry - Metrics, Logs & Alerts
+title: Google Cloud SQL monitoring with OpenTelemetry
 sidebar_label: Cloud SQL
 sidebar_position: 4
 description: >
@@ -20,8 +20,10 @@ keywords:
   - cloud sql logs opentelemetry
 ---
 
-Cloud SQL publishes host-level and engine-level metrics to Cloud
-Monitoring automatically. This guide collects them into Scout with the
+For Google Cloud SQL monitoring with OpenTelemetry, read the metrics Cloud SQL
+already publishes to Cloud Monitoring and send them to a Collector. Cloud SQL
+publishes host-level and engine-level metrics for PostgreSQL, MySQL and SQL
+Server automatically. This guide collects them into Scout with the
 `googlecloudmonitoring` receiver, adds database logs through the Cloud
 Logging path, and shows where an in-database scrape fills the gaps that
 Cloud Monitoring cannot reach.
