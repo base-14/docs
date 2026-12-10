@@ -377,19 +377,15 @@ const config: Config = {
             },
             {
               label: "Logs / Metrics / Traces / APM",
-              href: "https://base14.io/observability",
+              href: "https://base14.io/scout/apm",
             },
             {
               label: "LLM Observability",
-              href: "https://base14.io/llm-observability",
+              href: "https://base14.io/scout/llm-observability",
             },
             {
               label: "Scope",
               href: "https://base14.io/scope",
-            },
-            {
-              label: "Monk",
-              href: "https://base14.io/monk",
             },
           ],
         },

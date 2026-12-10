@@ -545,7 +545,9 @@ resolver.
 
 ## Frequently Asked Questions
 
-**Should I use Front Door Standard, Premium, or Classic?** Standard for
+### Should I use Front Door Standard, Premium, or Classic?
+
+Standard for
 new deployments. Premium adds WAF metrics and Private Link origin
 support; Classic is deprecated and not on Microsoft's roadmap. The
 metric coverage in this guide applies to both Standard and Premium;
