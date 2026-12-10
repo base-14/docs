@@ -32,13 +32,6 @@ sets up a read-only monitoring user, and ships metrics to base14 Scout.
 > replication details, see
 > [PostgreSQL Advanced Monitoring](./postgres-advanced.md).
 
-:::note Running this in production
-
-pgX adds query, lock, and connection analysis on top of these metrics.
-[Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
-
 ## Prerequisites
 
 | Requirement            | Minimum | Recommended |
@@ -56,6 +49,13 @@ Before starting:
 - A Scout account and OTLP endpoint.
 - OTel Collector installed - see
   [Docker Compose Setup](../collector-setup/docker-compose-example.md).
+
+:::note Running this in production
+
+pgX adds query, lock, and connection analysis on top of these metrics.
+[Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## What You'll Monitor
 

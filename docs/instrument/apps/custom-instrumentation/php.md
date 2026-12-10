@@ -24,13 +24,6 @@ traces, metrics, and logs using the PHP OpenTelemetry SDK. This guide covers
 manual instrumentation for any PHP application, including custom frameworks,
 legacy codebases, and popular frameworks like Symfony, WordPress, and others.
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Overview
 
 This guide demonstrates how to:
@@ -41,6 +34,13 @@ This guide demonstrates how to:
 - Implement metrics collection
 - Propagate context across service boundaries
 - Instrument common PHP patterns and frameworks
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Prerequisites
 

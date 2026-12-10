@@ -36,13 +36,6 @@ import TabItem from '@theme/TabItem';
 
 # WordPress
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
 Instrument a self-hosted WordPress site with OpenTelemetry without installing a
@@ -80,6 +73,13 @@ anything routed through the front controller, `GET /wp-login.php` for a direct
 script hit), `WP.*` spans for the request lifecycle, and a `mysqli_query` span
 carrying `db.query.text` under every `wpdb.query`. Configure the SDK with the
 standard `OTEL_*` environment variables and export OTLP to a collector.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

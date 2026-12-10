@@ -43,19 +43,19 @@ are traced automatically and exported to base14 Scout via OTLP.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Overview
 
 This guide walks through setting up automatic OpenTelemetry instrumentation for
 Phoenix applications, including HTTP request tracing, database query monitoring
 with Ecto, and log correlation. The instrumentation automatically exports
 telemetry data to Scout Collector for visualization.
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Prerequisites
 

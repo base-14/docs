@@ -29,13 +29,6 @@ The same pattern works for any Cloud Logging log
 source: change the inclusion filter. Throughout this guide
 we use **Load Balancer access logs** as the worked example.
 
-:::note Running this in production
-
-Storing and querying these logs at production volume is what base14 Scout
-does. [Check out Scout Logs](https://base14.io/scout/logs).
-
-:::
-
 ## How it works
 
 Cloud Logging does not push to OpenTelemetry directly.
@@ -62,6 +55,13 @@ Log source (e.g. Load Balancer)
 Pub/Sub retains undelivered messages (7 days by default),
 so the collector picks up a backlog on startup as well as
 new logs.
+
+:::note Running this in production
+
+Storing and querying these logs at production volume is what base14 Scout
+does. [Check out Scout Logs](https://base14.io/scout/logs).
+
+:::
 
 ## Prerequisites
 

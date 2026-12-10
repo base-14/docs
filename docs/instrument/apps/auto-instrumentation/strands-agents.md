@@ -54,14 +54,6 @@ your IDs on every span, and to replace the `gen_ai.provider.name` of
 > For other Python agent frameworks, see [Pydantic AI](./pydantic-ai.md) and
 > [LangChain](./langchain.md).
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - Python developers running Strands agents who want traces, metrics and logs
@@ -70,6 +62,14 @@ does.
   same spans whichever provider they use.
 - Teams nesting one agent inside another as a tool, who want one trace per
   request across both.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 

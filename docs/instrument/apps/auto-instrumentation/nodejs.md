@@ -41,13 +41,6 @@ keywords:
   ]
 ---
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
 Implement OpenTelemetry instrumentation for Node.js applications to enable
@@ -75,6 +68,13 @@ create an `instrumentation.js` file that initializes `NodeSDK`, then start your
 app with `node --require ./instrumentation.js server.js`. Express, NestJS,
 databases, Redis, and message queues are all traced automatically with no
 per-route code changes.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

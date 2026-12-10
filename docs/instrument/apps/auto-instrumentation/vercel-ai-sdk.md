@@ -59,6 +59,12 @@ cost, and the collector to derive the token histograms.
 > [OpenAI Agents SDK](./openai-agents-sdk.md), [LangGraph](./langgraph.md) and
 > [LlamaIndex](./llamaindex.md).
 
+## Who This Guide Is For
+
+- Node.js developers running agents on the Vercel AI SDK.
+- Teams with a lead agent and subagents who want the fan-out in one trace.
+- Teams who instrument model calls with their own middleware.
+
 :::note Running this in production
 
 Storing and querying these traces at production volume is what base14 Scout
@@ -66,12 +72,6 @@ does.
 [Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
 
 :::
-
-## Who This Guide Is For
-
-- Node.js developers running agents on the Vercel AI SDK.
-- Teams with a lead agent and subagents who want the fan-out in one trace.
-- Teams who instrument model calls with their own middleware.
 
 ## Overview
 

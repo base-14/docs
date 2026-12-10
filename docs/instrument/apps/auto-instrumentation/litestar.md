@@ -78,13 +78,6 @@ base14 Scout via OTLP with no changes to your route handlers.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Who This Guide Is For
 
 This documentation is designed for:
@@ -99,6 +92,13 @@ This documentation is designed for:
   favour of open-source OpenTelemetry exported to base14 Scout.
 - **Platform engineers**: standardising tracing, metrics, and structured
   logging across multiple Python microservices that share a collector.
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Overview
 

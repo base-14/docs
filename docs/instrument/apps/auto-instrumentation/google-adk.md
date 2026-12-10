@@ -55,14 +55,6 @@ with a span processor.
 > [Microsoft Agent Framework](./microsoft-agent-framework.md) and
 > [OpenAI Agents SDK](./openai-agents-sdk.md).
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - Python developers running ADK agents who want traces, metrics and logs in
@@ -71,6 +63,14 @@ does.
   local Ollama model.
 - Teams nesting one agent inside another with `AgentTool`, who want one trace
   per request across both.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 

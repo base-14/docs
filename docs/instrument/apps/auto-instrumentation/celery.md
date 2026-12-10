@@ -68,13 +68,6 @@ your task code.
 > information, please consult the
 > [official OpenTelemetry Python documentation](https://opentelemetry.io/docs/languages/python/).
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Who This Guide Is For
 
 This documentation is designed for:
@@ -89,6 +82,13 @@ This documentation is designed for:
   HTTP requests and async task execution
 - **Platform teams**: standardizing observability across multiple Python
   services using Celery for background processing
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Overview
 

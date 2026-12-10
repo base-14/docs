@@ -14,13 +14,6 @@ keywords:
   ]
 ---
 
-:::note Running this in production
-
-pgX is the PostgreSQL monitoring app in base14 Scout.
-[Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
-
 ## Problem Statement
 
 pgX collects 60+ PostgreSQL metrics covering tables, indexes, replication,
@@ -35,6 +28,13 @@ Common filtering needs include:
 2. **Filtering by attributes** - Drop metrics for specific databases, schemas,
    or tables
 3. **Filtering by regex** - Drop groups of related metrics matching a pattern
+
+:::note Running this in production
+
+pgX is the PostgreSQL monitoring app in base14 Scout.
+[Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## Solution
 

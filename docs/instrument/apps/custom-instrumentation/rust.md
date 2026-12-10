@@ -31,13 +31,6 @@ Axum, Actix-web, Rocket, and custom frameworks.
 > OpenTelemetry documentation. For complete information, please consult the
 > [official OpenTelemetry Rust documentation](https://opentelemetry.io/docs/languages/rust/).
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Overview
 
 This guide demonstrates how to:
@@ -52,6 +45,13 @@ This guide demonstrates how to:
 > **Complete Working Examples**: This guide includes code snippets for learning.
 > For full implementations, see the
 > [Complete Examples](#complete-examples) section.
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Prerequisites
 

@@ -53,14 +53,6 @@ content. Setting it to `true` records no content. Pass
 > [Strands Agents](./strands-agents.md), [Google ADK](./google-adk.md) and
 > [Microsoft Agent Framework](./microsoft-agent-framework.md).
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - Python developers running the OpenAI Agents SDK who want traces and metrics
@@ -70,6 +62,14 @@ does.
   `/v1` endpoint, who need to keep traces off OpenAI.
 - Teams nesting one agent inside another with `as_tool`, who want one trace
   per request across both.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 

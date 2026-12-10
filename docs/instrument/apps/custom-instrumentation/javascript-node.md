@@ -21,13 +21,6 @@ keywords:
 Implement OpenTelemetry custom instrumentation for Node.js applications to
 collect logs, metrics, and traces using the Node.js OTel SDK.
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Overview
 
 This guide demonstrates how to:
@@ -37,6 +30,13 @@ This guide demonstrates how to:
 - Create and manage custom metrics
 - Add semantic attributes and events
 - Export telemetry data to Scout Collector
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Prerequisites
 

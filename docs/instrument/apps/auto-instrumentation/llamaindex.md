@@ -55,14 +55,6 @@ span processor and exporter, and keep content capture at `no_content`.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - **AI/ML engineers** building on LlamaIndex who need model, tokens, cost and
@@ -71,6 +63,14 @@ does.
   across HTTP and model calls.
 - **Teams on local models** who want Ollama calls traced like hosted ones.
 - **Teams comparing OpenLLMetry or OpenInference** with the official packages.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 

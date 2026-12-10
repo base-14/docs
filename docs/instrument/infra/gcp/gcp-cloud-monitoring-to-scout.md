@@ -29,13 +29,6 @@ see [GCP Cloud Logging](./gcp-cloud-logging-to-scout.md). For the
 architecture behind both, and the resource attributes every GCP pipeline
 should set, start at the [GCP Monitoring overview](./overview.md).
 
-:::note Running this in production
-
-Storing and querying these metrics at production volume is what base14 Scout
-does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
-
 ## How it works
 
 Anything visible in Cloud Monitoring's Metrics Explorer can be
@@ -63,6 +56,13 @@ role and a list of metrics.
 Metrics are pulled on a schedule, not streamed. If the collector is down
 for a period, that window is not backfilled — unlike the logs path,
 where Pub/Sub retains a backlog.
+:::
+
+:::note Running this in production
+
+Storing and querying these metrics at production volume is what base14 Scout
+does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
 :::
 
 ## Prerequisites

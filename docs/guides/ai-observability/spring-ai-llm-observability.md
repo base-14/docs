@@ -93,14 +93,6 @@ or Anthropic when you set a key.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 This documentation is designed for:
@@ -116,6 +108,14 @@ This documentation is designed for:
   APM solutions to open-standard OpenTelemetry
 - **DevOps engineers**: deploying Java AI applications with production
   monitoring, cost alerting, and pipeline health tracking
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 

@@ -43,14 +43,6 @@ span. Pass the handler per request in `config={"callbacks": [...]}`.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## When to Write Your Own
 
 - Your chains or runnables are ones the official package does not trace.
@@ -62,6 +54,14 @@ does.
 
 Run one LangChain instrumentation per process. A handler of your own next to
 the official package traces every operation twice.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Who This Guide Is For
 

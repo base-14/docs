@@ -25,13 +25,6 @@ optimize connection utilization.
 
 ---
 
-:::note Running this in production
-
-pgX is the PostgreSQL monitoring app in base14 Scout.
-[Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
-
 ## Sections
 
 The Connections tab is organized into four sections:
@@ -42,6 +35,13 @@ The Connections tab is organized into four sections:
 4. **Historical Analysis** - Long-term connection patterns
 
 ---
+
+:::note Running this in production
+
+pgX is the PostgreSQL monitoring app in base14 Scout.
+[Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## Overview Section
 

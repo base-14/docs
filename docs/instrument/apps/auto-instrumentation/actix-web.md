@@ -69,13 +69,6 @@ OpenTelemetry Collector.
 > information, please consult the
 > [official OpenTelemetry Rust documentation](https://opentelemetry.io/docs/languages/rust/).
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Who This Guide Is For
 
 This documentation is designed for:
@@ -88,6 +81,13 @@ This documentation is designed for:
 - **Developers:** debugging performance issues, slow database queries, or async
   runtime problems
 - **Platform teams:** standardizing observability across multiple Rust services
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Overview
 

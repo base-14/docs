@@ -36,13 +36,6 @@ keywords:
 > (`Microsoft.DBforPostgreSQL/flexibleServers`) is the only supported
 > shape.
 
-:::note Running this in production
-
-pgX adds query, lock, and connection analysis on top of these metrics.
-[Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
-
 ## Overview
 
 Azure Database for PostgreSQL Flexible Server is a managed PaaS
@@ -65,6 +58,13 @@ This guide configures the platform-metrics and resource-logs receivers
 in full and the in-database-scrape deltas. The in-database receiver
 block itself, the full 33-metric list, and the collector pipeline
 structure live in the self-hosted Postgres guide.
+
+:::note Running this in production
+
+pgX adds query, lock, and connection analysis on top of these metrics.
+[Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## Instrumentation paths for Flexible Server
 

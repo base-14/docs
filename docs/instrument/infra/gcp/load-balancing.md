@@ -29,13 +29,6 @@ conventions.
 Read [GCP Monitoring overview](./overview.md) first — it covers the
 collector image, IAM, and resource attributes this guide assumes.
 
-:::note Running this in production
-
-Storing and querying this telemetry at production volume is what base14
-Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
-
 ## Overview
 
 Cloud Load Balancing metrics are organized by load balancer family, and
@@ -54,6 +47,13 @@ one matching what you actually run:
 The Application LB families carry HTTP semantics — status codes, routes,
 cache results. The Network LB families are connection and byte counters
 only, with no HTTP dimension at all.
+
+:::note Running this in production
+
+Storing and querying this telemetry at production volume is what base14
+Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
+:::
 
 ## What each signal tells you
 

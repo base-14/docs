@@ -54,14 +54,6 @@ attempt is one span.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - **AI/ML engineers** building LangGraph pipelines whose nodes call model SDKs
@@ -70,6 +62,14 @@ does.
   trace across HTTP, graph, model and database.
 - **Platform teams** standardizing agent observability on the OpenTelemetry
   GenAI conventions.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 

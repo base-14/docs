@@ -29,13 +29,6 @@ Cloud Monitoring cannot reach.
 Read [GCP Monitoring overview](./overview.md) first — it covers the
 collector image, IAM, and resource attributes this guide assumes.
 
-:::note Running this in production
-
-Storing and querying these metrics at production volume is what base14
-Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
-
 ## Overview
 
 Cloud SQL splits into two metric families that behave differently:
@@ -51,6 +44,13 @@ Cloud SQL splits into two metric families that behave differently:
 Neither family sees individual queries, tables, locks or index usage.
 For that you need the in-database path described under
 [Alternative: scraping the engine directly](#alternative-scraping-the-engine-directly).
+
+:::note Running this in production
+
+Storing and querying these metrics at production volume is what base14
+Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
+:::
 
 ## Cloud SQL at a glance
 

@@ -37,13 +37,6 @@ import TabItem from '@theme/TabItem';
 
 # Next.js (Full-Stack)
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 :::info Server side only?
 
 This guide covers browser and server together, exporting to a collector. If you
@@ -90,6 +83,13 @@ the collector - this makes browser telemetry same-origin and removes collector
 CORS entirely. Set `propagateTraceHeaderCorsUrls` so `traceparent` links browser
 spans to API route spans, and wrap `console.*` after `sdk.start()` so Next.js
 internal SSR errors reach your logs pipeline.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

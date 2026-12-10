@@ -68,13 +68,6 @@ instrumentation code.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Overview
 
 This guide demonstrates how to:
@@ -89,6 +82,13 @@ This guide demonstrates how to:
 - Validate request input with Zod via `@hono/zod-validator`
 - Export telemetry data to base14 Scout via OTLP HTTP
 - Deploy instrumented applications with Docker and Docker Compose
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Who This Guide Is For
 

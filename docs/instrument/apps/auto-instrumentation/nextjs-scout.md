@@ -35,13 +35,6 @@ import TabItem from '@theme/TabItem';
 
 # Next.js
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
 This is the default path for instrumenting a **server-side Next.js app** with
@@ -70,6 +63,13 @@ OAuth2 client credentials against your tenant's realm and pass
 `flush()` from `after()` in every route that produces telemetry, because a
 frozen function's batch timers never fire. Use **delta** temporality for
 metrics. List the OTel packages in `serverExternalPackages`.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

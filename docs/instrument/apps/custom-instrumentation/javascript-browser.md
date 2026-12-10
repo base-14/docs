@@ -38,13 +38,6 @@ which spans are produced.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
-
 ## Overview
 
 This guide demonstrates how to:
@@ -55,6 +48,13 @@ This guide demonstrates how to:
 
 > **Note:** Auto instrumentation does not support metrics. To collect meaningful
 > metrics, you need to implement them manually.
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
 
 ## Prerequisites
 

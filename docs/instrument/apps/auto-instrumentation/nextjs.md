@@ -52,13 +52,6 @@ redaction, routing, or host and container metrics alongside app telemetry.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
 Implement OpenTelemetry instrumentation for Next.js applications to enable
@@ -96,6 +89,13 @@ Create an `instrumentation.ts` file in your Next.js project root and initialize
 the OpenTelemetry Node.js SDK there - Next.js calls it automatically before your
 app starts. Add `@opentelemetry/auto-instrumentations-node` to capture HTTP,
 MongoDB, Redis, and database spans with no manual wrapping required.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

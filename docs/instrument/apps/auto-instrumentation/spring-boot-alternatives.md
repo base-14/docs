@@ -45,13 +45,6 @@ remains the OpenTelemetry SDK Integration.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Overview
 
 While the [OpenTelemetry SDK Integration](./spring-boot.md) is our recommended
@@ -87,6 +80,13 @@ alternative approaches may be more suitable:
 - Full OpenTelemetry API access for custom instrumentation
 - Advanced use cases (custom exporters and processors)
 - Multi-framework observability (using OpenTelemetry across Java, Node.js, etc.)
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Prerequisites
 

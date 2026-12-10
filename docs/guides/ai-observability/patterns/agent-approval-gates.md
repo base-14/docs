@@ -53,14 +53,6 @@ record which it was in `base14.approval.outcome`.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Overview
 
 This guide shows you how to:
@@ -70,6 +62,14 @@ This guide shows you how to:
 - Keep the work after the answer in the original run's trace.
 - Decide which span carries the error status for each kind of failure.
 - Query approvals and failures in base14 Scout.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Who This Guide Is For
 

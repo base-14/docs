@@ -49,13 +49,6 @@ to `SimpleSpanProcessor` to avoid threading issues.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Supported Legacy Versions
 
 This guide covers:
@@ -67,6 +60,13 @@ This guide covers:
 
 **Not covered**: Ruby 2.6 or earlier, Rails 5.1 or earlier (no OpenTelemetry
 support)
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Ruby 3.0 / Rails 6.1
 

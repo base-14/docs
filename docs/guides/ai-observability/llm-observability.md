@@ -60,14 +60,6 @@ retry, fallback and cost counters in your client. Keep content capture at
 
 :::
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Overview
 
 - Trace OpenAI, Anthropic and Gemini calls with the official GenAI packages.
@@ -77,6 +69,14 @@ does.
 - Record retry, fallback, error and cost metrics, with one span per attempt.
 - Trace the agent pipeline and record evaluation results.
 - Deploy with Docker Compose and a collector that exports to base14 Scout.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Who This Guide Is For
 

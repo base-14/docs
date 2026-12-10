@@ -28,13 +28,6 @@ your application cannot see about itself.
 Read [GCP Monitoring overview](./overview.md) first — it covers the
 collector image, IAM, and resource attributes this guide assumes.
 
-:::note Running this in production
-
-Storing and querying this telemetry at production volume is what base14
-Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
-
 ## Overview
 
 The two pipelines answer different questions:
@@ -63,6 +56,13 @@ Monitoring cannot see a span.
 ```
 
 ---
+
+:::note Running this in production
+
+Storing and querying this telemetry at production volume is what base14
+Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
+:::
 
 ## The collector sidecar
 

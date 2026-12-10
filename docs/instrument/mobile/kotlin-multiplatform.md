@@ -43,13 +43,6 @@ to thread through. HTTP on Android is the one exception: it needs an
 OkHttp interceptor registered in `androidMain` (see
 [HTTP tracking](#http-tracking-on-android)).
 
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
-
 ## What You Get
 
 `scout-kmp` delegates to the platform SDKs, so you get the **same
@@ -85,6 +78,13 @@ you can tell KMP-originated telemetry apart.
 See the [Android](/instrument/mobile/android) and
 [iOS](/instrument/mobile/ios) docs for the exact span attributes and
 per-platform mechanisms.
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
 
 ## Prerequisites
 

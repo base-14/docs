@@ -42,13 +42,6 @@ keywords:
 
 # Go
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
 Implement OpenTelemetry instrumentation for Go applications to enable
@@ -81,6 +74,13 @@ then add the framework middleware (e.g., `otelecho`, `otelfiber`, `otelhttp`)
 to automatically trace every incoming request. Pass `context.Context` explicitly
 through your call stack so database, Redis, and background-job spans attach to
 the same trace.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

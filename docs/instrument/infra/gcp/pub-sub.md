@@ -37,13 +37,6 @@ unrelated setups, and you can run either without the other.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these metrics at production volume is what base14
-Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
-
 ## Overview
 
 Pub/Sub metrics split across two monitored resources, and the split
@@ -57,6 +50,13 @@ matters because they answer different questions:
 Almost all operational value is on the subscription side. A topic is
 healthy or it is not; a subscription can be failing in half a dozen
 distinguishable ways.
+
+:::note Running this in production
+
+Storing and querying these metrics at production volume is what base14
+Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
+:::
 
 ## Pub/Sub at a glance
 

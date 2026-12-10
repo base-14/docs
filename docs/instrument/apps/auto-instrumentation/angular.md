@@ -37,13 +37,6 @@ import TabItem from '@theme/TabItem';
 
 # Angular
 
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
-
 ## Introduction
 
 Implement OpenTelemetry instrumentation for Angular applications to bring real
@@ -80,6 +73,13 @@ document-load, fetch, XHR, and interaction spans, set
 `propagateTraceHeaderCorsUrls` to your API origin so the `traceparent` header
 links the browser trace to your backend, record Core Web Vitals as metric
 histograms, and emit uncaught errors as ERROR logs.
+
+:::
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
 
 :::
 

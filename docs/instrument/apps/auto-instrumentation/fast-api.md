@@ -69,13 +69,6 @@ internal spans. On FastAPI 0.141 and earlier, install
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Overview
 
 This guide shows how to:
@@ -88,6 +81,13 @@ This guide shows how to:
 - Run FastAPI 0.141 and earlier with `FastAPIInstrumentor`, and move off it.
 - Export to base14 Scout through an OpenTelemetry Collector.
 - Troubleshoot missing spans, misplaced attributes and duplicate setups.
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Who This Guide Is For
 

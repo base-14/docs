@@ -28,13 +28,6 @@ than the product naming suggests.
 Read [GCP Monitoring overview](./overview.md) first — it covers the
 collector image, IAM, and resource attributes this guide assumes.
 
-:::note Running this in production
-
-Storing and querying these metrics at production volume is what base14
-Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
-
 ## Overview
 
 Memorystore is three products under one name, and each publishes to a
@@ -50,6 +43,13 @@ Memorystore config returns no data at all.
 Check which you have before writing a config: **Monitoring → Metrics
 Explorer**, type the prefix, and turn on the **Active** toggle so it
 hides metrics with no data.
+
+:::note Running this in production
+
+Storing and querying these metrics at production volume is what base14
+Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
+:::
 
 ## Memorystore at a glance
 

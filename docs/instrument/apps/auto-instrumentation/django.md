@@ -42,13 +42,6 @@ keywords:
   ]
 ---
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
 Django is a high-level Python web framework that encourages rapid development
@@ -84,6 +77,13 @@ Install `opentelemetry-instrumentation-django` and
 `DjangoInstrumentor().instrument()`. Django's ORM queries, views, middleware,
 and Celery tasks are traced automatically with no per-view code changes
 required.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

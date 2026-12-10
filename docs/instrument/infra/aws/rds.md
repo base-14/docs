@@ -20,13 +20,6 @@ keywords:
   - rds postgres dashboard
 ---
 
-:::note Running this in production
-
-pgX adds query, lock, and connection analysis on top of these metrics.
-[Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
-
 ## Overview
 
 This guide covers monitoring AWS RDS PostgreSQL instances using
@@ -34,6 +27,13 @@ OpenTelemetry and CloudWatch Metrics Stream. You'll collect
 infrastructure metrics from CloudWatch, database-specific metrics from
 the PostgreSQL receiver, and logs from CloudWatch Logs - all flowing
 into base14 Scout for unified visibility.
+
+:::note Running this in production
+
+pgX adds query, lock, and connection analysis on top of these metrics.
+[Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## What You'll Monitor
 

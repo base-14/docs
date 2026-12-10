@@ -41,13 +41,6 @@ wakes the app at night, `initialize` runs with `enabled: false`, so that wake
 sends nothing and counts no session. The app turns RUM on again, for example
 an hour before a shift starts.
 
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
-
 ## Requirements
 
 | SDK | Minimum version |
@@ -57,6 +50,13 @@ does. [Check out Scout RUM](https://base14.io/scout/rum).
 | Kotlin Multiplatform | `io.base14:scout-kmp:0.1.15` |
 | Flutter | `scout_flutter` `0.5.0` |
 | React Native and React web | `@base-14/scout-react` `0.1.23` |
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
 
 ## Kill switch or per-user sampling?
 

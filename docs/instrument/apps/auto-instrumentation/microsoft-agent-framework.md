@@ -54,14 +54,6 @@ session has no conversation ID, so add those in a span processor.
 > [Strands Agents](./strands-agents.md), [Google ADK](./google-adk.md) and
 > [OpenAI Agents SDK](./openai-agents-sdk.md).
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - Python developers running Microsoft Agent Framework who want traces,
@@ -71,6 +63,14 @@ does.
 - Teams running it on a local model through `agent-framework-ollama`.
 - Teams nesting one agent inside another with `as_tool`, who want one trace
   per request across both.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 

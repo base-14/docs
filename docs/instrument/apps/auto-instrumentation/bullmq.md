@@ -37,13 +37,6 @@ import TabItem from '@theme/TabItem';
 
 # BullMQ
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Overview
 
 Implement OpenTelemetry instrumentation for [BullMQ](https://bullmq.io) to get
@@ -76,6 +69,13 @@ spans, then on the producer inject the active context into the job data with
 and wrap the work in `tracer.startActiveSpan` inside `context.with`. Export
 queue depth with OpenTelemetry observable gauges reading BullMQ's
 `getWaitingCount()` / `getActiveCount()` family.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

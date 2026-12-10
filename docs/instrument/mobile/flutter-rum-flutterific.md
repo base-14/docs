@@ -47,13 +47,6 @@ If you prefer lower-level control with the `opentelemetry` Dart SDK, see the
 [Flutter OpenTelemetry guide](./flutter.md).
 :::
 
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
-
 ## Architecture
 
 ![Flutter RUM Architecture](/img/docs/flutter-rum-architecture.png)
@@ -61,6 +54,13 @@ does. [Check out Scout RUM](https://base14.io/scout/rum).
 Mobile devices send OTLP telemetry through a load balancer / API gateway (with
 authentication and rate limiting) to an OTel collector (with server-side
 sampling), which forwards to Scout.
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
 
 ## What You Get
 

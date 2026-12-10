@@ -38,13 +38,6 @@ import TabItem from '@theme/TabItem';
 
 # tRPC
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
 Implement OpenTelemetry instrumentation for tRPC applications to get full
@@ -81,6 +74,13 @@ via `node --require ./dist/tracing.js`. This single step auto-instruments HTTP
 endpoints, Prisma queries, outbound `fetch()` calls, and Pino logs. Set
 `OTEL_SERVICE_NAME` and `OTEL_EXPORTER_OTLP_ENDPOINT` to point at your Scout
 collector.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

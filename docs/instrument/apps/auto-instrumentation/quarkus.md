@@ -43,13 +43,6 @@ keywords:
   ]
 ---
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
 Quarkus is a Kubernetes-native Java framework optimized for GraalVM and
@@ -86,6 +79,13 @@ then set `quarkus.otel.exporter.otlp.endpoint` in `application.properties`.
 REST endpoints, Hibernate Panache queries, and reactive Mutiny pipelines are
 traced automatically - no Java agent needed, and native GraalVM images are
 fully supported.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

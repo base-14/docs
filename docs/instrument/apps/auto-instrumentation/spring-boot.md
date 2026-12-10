@@ -82,13 +82,6 @@ automatic instrumentation.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Overview
 
 This guide demonstrates how to:
@@ -102,6 +95,13 @@ This guide demonstrates how to:
 - Optimize performance overhead in production
 - Troubleshoot common instrumentation issues
 - Export telemetry data to base14 Scout Collector
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Who This Guide Is For
 

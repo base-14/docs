@@ -27,13 +27,6 @@ them matters more than how you collect them.
 Read [GCP Cloud Logging](./gcp-cloud-logging-to-scout.md) first — this
 guide builds directly on the sink and subscription it sets up.
 
-:::note Running this in production
-
-Storing and querying these logs at production volume is what base14
-Scout does. [Check out Scout Logs](https://base14.io/scout/logs).
-
-:::
-
 ## Overview
 
 "VPC monitoring" covers three separate sources:
@@ -58,6 +51,13 @@ per network, sample below 1.0, and filter in the collector. The
 :::
 
 ---
+
+:::note Running this in production
+
+Storing and querying these logs at production volume is what base14
+Scout does. [Check out Scout Logs](https://base14.io/scout/logs).
+
+:::
 
 ## Enabling flow logs
 

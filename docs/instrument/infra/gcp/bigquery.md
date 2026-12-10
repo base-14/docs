@@ -35,13 +35,6 @@ This page covers only what is specific to BigQuery. The generic GCP
 setup lives in two other guides, and the steps below assume you have
 completed them.
 
-:::note Running this in production
-
-Storing and querying these logs at production volume is what base14 Scout
-does. [Check out Scout Logs](https://base14.io/scout/logs).
-
-:::
-
 ## Prerequisites
 
 Complete these before configuring anything on this page:
@@ -61,6 +54,13 @@ Complete these before configuring anything on this page:
    can be skipped.
 
 If you only want BigQuery metrics, the first guide is enough.
+
+:::note Running this in production
+
+Storing and querying these logs at production volume is what base14 Scout
+does. [Check out Scout Logs](https://base14.io/scout/logs).
+
+:::
 
 ## Overview
 

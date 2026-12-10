@@ -52,14 +52,6 @@ to `agent.run` to tie spans to your own IDs and prompt versions.
 > For other Python agent frameworks, see [LangChain](./langchain.md) and
 > [LangGraph](./langgraph.md).
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - Python developers running Pydantic AI agents who want traces in an
@@ -67,6 +59,14 @@ does.
 - Teams running local models through Ollama who want the same spans and
   token metrics as with a hosted provider.
 - Teams that version their prompts and want the version on every agent span.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 
