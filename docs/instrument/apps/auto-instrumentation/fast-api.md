@@ -71,6 +71,18 @@ internal spans. On FastAPI 0.141 and earlier, install
 
 :::
 
+## Which FastAPI OpenTelemetry option to use
+
+| Option | Pick it when | Notes |
+| --- | --- | --- |
+| Native telemetry (FastAPI 0.142+) | You're on a current FastAPI and want route-named spans and HTTP metrics with no extra package | Turns on when providers are configured. Since 0.143 FastAPI only sets up export itself with `FASTAPI_OTEL_AUTO_CONFIGURE=true` or `telemetry={"auto_configure": True}`. Covers FastAPI only, not database or HTTP-client calls |
+| `FastAPIInstrumentor` (`opentelemetry-instrumentation-fastapi` 0.67b1) | FastAPI 0.141 or earlier, or you need request hooks or header capture | Beta. Supports FastAPI 0.92 up to, not including, 1.0. Call `instrument_app(app)`, or `instrument()` before the app is created |
+| Zero-code `opentelemetry-instrument` | You want FastAPI plus libraries (SQLAlchemy, httpx, requests) traced without code changes | With several workers, metrics only work under Gunicorn with `UvicornWorker`; plain Uvicorn or Gunicorn workers lose them after the fork |
+
+If the contrib middleware is in the app, FastAPI's native telemetry switches
+itself off, so the two don't produce duplicate spans. Checked against FastAPI
+0.166.0 and opentelemetry-python-contrib 0.67b1 on December 10, 2026.
+
 ## Overview
 
 This guide shows how to:

@@ -80,7 +80,10 @@ Stability as declared in each component's metadata at contrib v0.166.0.
 | OTTL language (`pkg/ottl`) and standard functions | Stable | Stable | Stable | Development |
 | Transform processor | Beta | Beta | Beta | Development |
 | Filter processor | Alpha | Alpha | Alpha | Development |
-| [Lambda converters](#experimental-lambda-converters) (`All`, `Any`, `Filter`, `Find`, `MapEach`, `MapKeys`, `Reduce`, `When`) | Alpha, behind the `ottl.functions.enableLambda` feature gate | | | |
+| [Lambda converters](#experimental-lambda-converters) (`All`, `Any`, `Filter`, `Find`, `MapEach`, `MapKeys`, `Reduce`, `When`) | Alpha | Alpha | Alpha | Not covered |
+
+The lambda converters only parse when the `ottl.functions.enableLambda`
+feature gate is on.
 
 The language being stable doesn't make every processor that uses it stable.
 The transform processor's config format can still change between releases,
