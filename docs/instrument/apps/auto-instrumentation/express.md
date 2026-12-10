@@ -34,7 +34,8 @@ To add OpenTelemetry to Express, install `@opentelemetry/sdk-node` and
 `@opentelemetry/auto-instrumentations-node`, start the SDK in a file that loads
 before Express, and set `OTEL_EXPORTER_OTLP_ENDPOINT`. Routes, middleware,
 MongoDB, Redis and outbound HTTP calls are then traced with no code changes.
-Tested with Express 5 and Node.js 24.
+Tested with Express 5.3.0 on Node.js 22.24 and 24.22, using OpenTelemetry JS
+SDK 3 (`@opentelemetry/sdk-node` 0.302).
 
 Express is the most widely used Node.js web framework.
 [Fastify](./fastify.md) is a performance-focused alternative, and
@@ -109,8 +110,9 @@ This documentation is designed for:
 
 Before starting, ensure you have:
 
-- **Node.js 24.0.0 or later** installed (Krypton LTS recommended, active until
-  April 2028)
+- **Node.js 22.15 or later** installed. OpenTelemetry JS SDK 3 will not install
+  on older versions. Node.js 24 (Krypton LTS, active until April 2028) is
+  recommended.
 - **Express 5.0.0 or later** installed in your project (5.0.1+ recommended for
   latest security)
 - **Scout Collector** configured and accessible from your application
@@ -125,10 +127,10 @@ Before starting, ensure you have:
 
 | Component                 | Minimum Version | Recommended Version | Notes                                  |
 | ------------------------- | --------------- | ------------------- | -------------------------------------- |
-| **Node.js**               | 24.0.0          | 24.x LTS            | Krypton - Active until April 2028      |
-| **Express**               | 5.0.0           | 5.0.1+              | Latest v5 with improved security       |
+| **Node.js**               | 22.15.0         | 24.x LTS            | SDK 3 needs 22.15+; Krypton until 2028 |
+| **Express**               | 5.0.0           | 5.3.0+              | Latest v5 with improved security       |
 | **TypeScript** (optional) | 5.0.0           | 5.7.2+              | For type safety                        |
-| **OpenTelemetry SDK**     | 0.200.0         | 0.208+              | Core SDK for traces and metrics        |
+| **OpenTelemetry SDK**     | 0.300.0         | 0.302+ (SDK 3)      | Core SDK for traces and metrics        |
 | **Mongoose** (optional)   | 8.0.0           | 8.20.1+             | For MongoDB (**v9 not yet supported**) |
 | **IORedis** (optional)    | 5.0.0           | 5.4.2+              | For Redis instrumentation              |
 
@@ -150,14 +152,21 @@ OpenTelemetry automatically instruments these commonly used libraries:
 Install the required OpenTelemetry packages for Express.js instrumentation:
 
 ```bash
-npm install @opentelemetry/api
-npm install @opentelemetry/sdk-node
-npm install @opentelemetry/auto-instrumentations-node
-npm install @opentelemetry/exporter-trace-otlp-http
-npm install @opentelemetry/exporter-metrics-otlp-http
-npm install @opentelemetry/resources
+npm install @opentelemetry/api@^1.10.0
+npm install @opentelemetry/sdk-node@^0.302.0
+npm install @opentelemetry/sdk-trace@^3.1.2
+npm install @opentelemetry/sdk-metrics@^3.1.2
+npm install @opentelemetry/auto-instrumentations-node@^0.84.1
+npm install @opentelemetry/exporter-trace-otlp-http@^0.302.0
+npm install @opentelemetry/exporter-metrics-otlp-http@^0.302.0
+npm install @opentelemetry/resources@^3.1.2
 npm install @opentelemetry/semantic-conventions
 ```
+
+These versions are the OpenTelemetry JS SDK 3 line. SDK 3 needs Node.js 22.15
+or later and `@opentelemetry/api` 1.10. SDK 2 packages need api below 1.10, so
+don't mix the two lines. `@opentelemetry/sdk-trace` replaces `sdk-trace-base`
+and `sdk-trace-node`.
 
 ### Optional Instrumentation Libraries
 
@@ -181,25 +190,26 @@ For production applications, add all dependencies to `package.json`:
 ```json title="package.json" showLineNumbers
 {
   "dependencies": {
-    "express": "^5.0.1",
+    "express": "^5.3.0",
     "mongoose": "^8.20.1",
     "ioredis": "^5.4.2",
 
-    "@opentelemetry/api": "^1.9.0",
-    "@opentelemetry/api-logs": "^0.208.0",
-    "@opentelemetry/sdk-node": "^0.208.0",
-    "@opentelemetry/sdk-logs": "^0.208.0",
-    "@opentelemetry/auto-instrumentations-node": "^0.67.2",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.208.0",
-    "@opentelemetry/exporter-metrics-otlp-http": "^0.208.0",
-    "@opentelemetry/exporter-logs-otlp-http": "^0.208.0",
-    "@opentelemetry/instrumentation-express": "^0.57.0",
-    "@opentelemetry/instrumentation-http": "^0.208.0",
-    "@opentelemetry/instrumentation-mongodb": "^0.61.0",
-    "@opentelemetry/instrumentation-mongoose": "^0.55.0",
-    "@opentelemetry/instrumentation-ioredis": "^0.56.0",
-    "@opentelemetry/instrumentation-winston": "^0.53.0",
-    "@opentelemetry/resources": "^2.2.0",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/sdk-node": "^0.302.0",
+    "@opentelemetry/sdk-trace": "^3.1.2",
+    "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@opentelemetry/sdk-logs": "^3.1.2",
+    "@opentelemetry/auto-instrumentations-node": "^0.84.1",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.302.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.302.0",
+    "@opentelemetry/instrumentation-express": "^0.74.1",
+    "@opentelemetry/instrumentation-http": "^0.302.0",
+    "@opentelemetry/instrumentation-mongodb": "^0.79.1",
+    "@opentelemetry/instrumentation-mongoose": "^0.72.1",
+    "@opentelemetry/instrumentation-ioredis": "^0.74.1",
+    "@opentelemetry/instrumentation-winston": "^0.71.1",
+    "@opentelemetry/resources": "^3.1.2",
     "@opentelemetry/semantic-conventions": "^1.29.0"
   }
 }
@@ -267,12 +277,14 @@ export function setupTelemetry(): NodeSDK {
     traceExporter: new OTLPTraceExporter({
       url: `${endpoint}/v1/traces`,
     }),
-    metricReader: new PeriodicExportingMetricReader({
-      exporter: new OTLPMetricExporter({
-        url: `${endpoint}/v1/metrics`,
+    metricReaders: [
+      new PeriodicExportingMetricReader({
+        exporter: new OTLPMetricExporter({
+          url: `${endpoint}/v1/metrics`,
+        }),
+        exportIntervalMillis: 60000,
       }),
-      exportIntervalMillis: 60000,
-    }),
+    ],
     instrumentations: [
       getNodeAutoInstrumentations({
         "@opentelemetry/instrumentation-fs": {
@@ -485,15 +497,17 @@ const sdk = new NodeSDK({
       Authorization: `Bearer ${process.env.SCOUT_TOKEN}`,
     },
   }),
-  metricReader: new PeriodicExportingMetricReader({
-    exporter: new OTLPMetricExporter({
-      url: `${process.env.SCOUT_ENDPOINT}/v1/metrics`,
-      headers: {
-        Authorization: `Bearer ${process.env.SCOUT_TOKEN}`,
-      },
+  metricReaders: [
+    new PeriodicExportingMetricReader({
+      exporter: new OTLPMetricExporter({
+        url: `${process.env.SCOUT_ENDPOINT}/v1/metrics`,
+        headers: {
+          Authorization: `Bearer ${process.env.SCOUT_TOKEN}`,
+        },
+      }),
+      exportIntervalMillis: 60000,
     }),
-    exportIntervalMillis: 60000,
-  }),
+  ],
   // ... rest of configuration
 });
 ```
@@ -687,21 +701,23 @@ covers production-ready patterns.
 Configure BatchSpanProcessor parameters for optimal performance:
 
 ```typescript title="src/telemetry.ts" showLineNumbers
-import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-node";
+import { BatchSpanProcessor } from "@opentelemetry/sdk-trace";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 
-const batchProcessor = new BatchSpanProcessor(
-  new OTLPTraceExporter({
+const batchProcessor = new BatchSpanProcessor({
+  exporter: new OTLPTraceExporter({
     url: "http://otel-collector:4318/v1/traces",
   }),
-  {
-    maxQueueSize: 2048, // Maximum spans in queue
-    scheduledDelayMillis: 5000, // Export every 5 seconds
-    maxExportBatchSize: 512, // Maximum spans per export
-    exportTimeoutMillis: 30000, // Timeout for export operation
-  },
-);
+  maxQueueSize: 2048, // Maximum spans in queue
+  scheduledDelayMillis: 5000, // Export every 5 seconds
+  maxExportBatchSize: 512, // Maximum spans per export
+  exportTimeoutMillis: 30000, // Timeout for export operation
+});
 ```
+
+In SDK 3, `BatchSpanProcessor` takes one options object with an `exporter`
+field. The SDK 2 form, `new BatchSpanProcessor(exporter, config)`, fails at
+export time.
 
 ### Resource Attributes for Production
 
@@ -1505,11 +1521,15 @@ router.get("/health", (req, res) => {
 3. **Enable console exporter to verify spans are being created**:
 
    ```typescript
-   import { ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base";
-   import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-node";
+   import {
+     BatchSpanProcessor,
+     ConsoleSpanExporter,
+   } from "@opentelemetry/sdk-trace";
 
    const sdk = new NodeSDK({
-     spanProcessors: [new BatchSpanProcessor(new ConsoleSpanExporter())],
+     spanProcessors: [
+       new BatchSpanProcessor({ exporter: new ConsoleSpanExporter() }),
+     ],
    });
    ```
 
@@ -1738,17 +1758,18 @@ OpenTelemetry instrumentation adds minimal overhead when properly configured:
 Always use `BatchSpanProcessor` (never `SimpleSpanProcessor`) for production:
 
 ```typescript title="src/telemetry.ts" showLineNumbers
-import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-node";
+import { BatchSpanProcessor } from "@opentelemetry/sdk-trace";
 
 // ✅ GOOD - Batches spans for efficient export
-const batchProcessor = new BatchSpanProcessor(exporter, {
+const batchProcessor = new BatchSpanProcessor({
+  exporter,
   maxQueueSize: 2048,
   scheduledDelayMillis: 5000,
   maxExportBatchSize: 512,
 });
 
 // ❌ BAD - Exports each span immediately (only for debugging)
-// const simpleProcessor = new SimpleSpanProcessor(exporter);
+// const simpleProcessor = new SimpleSpanProcessor({ exporter });
 ```
 
 #### 2. Skip Non-Critical Endpoints
@@ -1801,13 +1822,15 @@ Adjust metric export frequency for production:
 
 ```typescript title="src/telemetry.ts" showLineNumbers
 const sdk = new NodeSDK({
-  metricReader: new PeriodicExportingMetricReader({
-    exporter: new OTLPMetricExporter({
-      url: "http://otel-collector:4318/v1/metrics",
+  metricReaders: [
+    new PeriodicExportingMetricReader({
+      exporter: new OTLPMetricExporter({
+        url: "http://otel-collector:4318/v1/metrics",
+      }),
+      // ✅ Production: Export every 60 seconds (reduces network overhead)
+      exportIntervalMillis: 60000,
     }),
-    // ✅ Production: Export every 60 seconds (reduces network overhead)
-    exportIntervalMillis: 60000,
-  }),
+  ],
 });
 ```
 
@@ -1983,23 +2006,24 @@ Another example, on Express 5 with PostgreSQL:
     "node": ">=24.0.0"
   },
   "dependencies": {
-    "@opentelemetry/api": "^1.9.0",
-    "@opentelemetry/api-logs": "^0.208.0",
-    "@opentelemetry/sdk-node": "^0.208.0",
-    "@opentelemetry/sdk-logs": "^0.208.0",
-    "@opentelemetry/auto-instrumentations-node": "^0.67.2",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.208.0",
-    "@opentelemetry/exporter-metrics-otlp-http": "^0.208.0",
-    "@opentelemetry/exporter-logs-otlp-http": "^0.208.0",
-    "@opentelemetry/instrumentation-express": "^0.57.0",
-    "@opentelemetry/instrumentation-http": "^0.208.0",
-    "@opentelemetry/instrumentation-mongodb": "^0.61.0",
-    "@opentelemetry/instrumentation-mongoose": "^0.55.0",
-    "@opentelemetry/instrumentation-ioredis": "^0.56.0",
-    "@opentelemetry/instrumentation-winston": "^0.53.0",
-    "@opentelemetry/resources": "^2.2.0",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/sdk-node": "^0.302.0",
+    "@opentelemetry/sdk-trace": "^3.1.2",
+    "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@opentelemetry/sdk-logs": "^3.1.2",
+    "@opentelemetry/auto-instrumentations-node": "^0.84.1",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.302.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.302.0",
+    "@opentelemetry/instrumentation-express": "^0.74.1",
+    "@opentelemetry/instrumentation-http": "^0.302.0",
+    "@opentelemetry/instrumentation-mongodb": "^0.79.1",
+    "@opentelemetry/instrumentation-mongoose": "^0.72.1",
+    "@opentelemetry/instrumentation-ioredis": "^0.74.1",
+    "@opentelemetry/instrumentation-winston": "^0.71.1",
+    "@opentelemetry/resources": "^3.1.2",
     "@opentelemetry/semantic-conventions": "^1.29.0",
-    "express": "^5.0.1",
+    "express": "^5.3.0",
     "mongoose": "^8.20.1",
     "ioredis": "^5.4.2"
   },
@@ -2035,7 +2059,7 @@ For complete production-ready configuration files, see the example repository:
 
 With instrumentation configured, you can
 [track Express.js endpoints in Scout APM](https://base14.io/scout/apm)
-— monitor route latency, middleware performance, and downstream service
+and monitor route latency, middleware performance, and downstream service
 calls in real time.
 
 ## References

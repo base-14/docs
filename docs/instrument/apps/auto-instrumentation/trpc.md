@@ -117,7 +117,8 @@ This guide demonstrates how to:
 
 Before starting, ensure you have:
 
-- **Node.js 24.0.0 or later** installed (Krypton LTS recommended)
+- **Node.js 22.15 or later** installed. OpenTelemetry JS SDK 3 needs at least
+  22.15. Node.js 24 (Krypton LTS) is recommended.
 - **tRPC 11.x** installed (`@trpc/server`)
 - **Prisma 7.x** with the PostgreSQL adapter (`@prisma/adapter-pg`)
 - **Scout Collector** configured and accessible from your application
@@ -132,11 +133,12 @@ Before starting, ensure you have:
 
 | Component               | Minimum Version | Recommended Version | Notes                              |
 | ----------------------- | --------------- | ------------------- | ---------------------------------- |
-| **Node.js**             | 22.0.0          | 24.x LTS            | Krypton - Active until April 2028  |
+| **Node.js**             | 22.15.0         | 24.x LTS            | SDK 3 needs Node.js 22.15+         |
 | **tRPC**                | 11.0.0          | 11.16.0+            | v11 with createCallerFactory       |
-| **Prisma**              | 6.0.0           | 7.6.0+              | @prisma/instrumentation required   |
+| **Prisma**              | 6.0.0           | 7.10.1+             | @prisma/instrumentation required   |
 | **TypeScript**          | 5.5.0           | 6.0.2+              | Full type safety                   |
-| **OpenTelemetry SDK**   | 0.200.0         | 0.214+              | Core SDK for traces and metrics    |
+| **OpenTelemetry SDK**   | 0.300.0         | 0.302+              | SDK 3, core SDK for traces and metrics |
+| **@opentelemetry/api**  | 1.10.0          | 1.10.x              | SDK 3 peers `>=1.10.0 <1.11.0`     |
 | **Zod**                 | 3.22.0          | 4.3.6+              | Input validation for procedures    |
 | **Pino**                | 9.0.0           | 10.3.1+             | Structured logging with OTel mixin |
 | **PostgreSQL**          | 15.0            | 18.x                | Primary database                   |
@@ -146,9 +148,10 @@ Before starting, ensure you have:
 
 | Component          | Instrumentation Method          | Spans Generated                     |
 | ------------------ | ------------------------------- | ----------------------------------- |
-| HTTP Server        | `@opentelemetry/instrumentation-http` (auto) | `HTTP GET /api/articles`, `HTTP POST /api/articles` |
-| Prisma Queries     | `@prisma/instrumentation` (auto) | `prisma:client:operation`, `prisma:engine:query` |
-| HTTP Client (fetch) | `@opentelemetry/instrumentation-http` (auto) | `HTTP POST http://notify:8081/notify` |
+| HTTP Server        | `@opentelemetry/instrumentation-http` (auto) | `GET`, `POST` (method only, no route) |
+| Prisma Queries     | `@prisma/instrumentation` (auto) | `prisma:client:operation`, `prisma:client:db_query` |
+| PostgreSQL Driver  | `@opentelemetry/instrumentation-pg` (auto) | `pg.query:INSERT trpc_articles` |
+| HTTP Client (fetch) | `@opentelemetry/instrumentation-undici` (auto) | `POST` |
 | Pino Logs          | `@opentelemetry/instrumentation-pino` (auto) | Log records with trace_id, span_id  |
 | Custom Metrics     | `@opentelemetry/api` (manual)   | `articles.created` counter           |
 
@@ -181,6 +184,8 @@ npm install @opentelemetry/api \
   @opentelemetry/exporter-trace-otlp-grpc \
   @opentelemetry/exporter-metrics-otlp-grpc \
   @opentelemetry/exporter-logs-otlp-grpc \
+  @opentelemetry/sdk-metrics \
+  @opentelemetry/sdk-logs \
   @opentelemetry/resources \
   @opentelemetry/semantic-conventions \
   @prisma/instrumentation
@@ -198,6 +203,8 @@ yarn add @opentelemetry/api \
   @opentelemetry/exporter-trace-otlp-grpc \
   @opentelemetry/exporter-metrics-otlp-grpc \
   @opentelemetry/exporter-logs-otlp-grpc \
+  @opentelemetry/sdk-metrics \
+  @opentelemetry/sdk-logs \
   @opentelemetry/resources \
   @opentelemetry/semantic-conventions \
   @prisma/instrumentation
@@ -215,6 +222,8 @@ pnpm add @opentelemetry/api \
   @opentelemetry/exporter-trace-otlp-grpc \
   @opentelemetry/exporter-metrics-otlp-grpc \
   @opentelemetry/exporter-logs-otlp-grpc \
+  @opentelemetry/sdk-metrics \
+  @opentelemetry/sdk-logs \
   @opentelemetry/resources \
   @opentelemetry/semantic-conventions \
   @prisma/instrumentation
@@ -224,6 +233,10 @@ pnpm add @opentelemetry/api \
 </TabItem>
 </Tabs>
 ```
+
+These commands install OpenTelemetry JS SDK 3, which needs Node.js 22.15+
+and `@opentelemetry/api` 1.10.x. In SDK 3, `@opentelemetry/sdk-trace`
+replaces `@opentelemetry/sdk-trace-base` and `@opentelemetry/sdk-trace-node`.
 
 ### Application Dependencies
 
@@ -300,28 +313,35 @@ pnpm add -D typescript prisma tsx @types/node
   "name": "trpc-postgres-app",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.15.0"
+  },
   "scripts": {
     "build": "tsc",
     "start": "node --require ./dist/tracing.js ./dist/server.js",
-    "dev": "tsx watch src/server.ts"
+    "dev": "tsx watch --require ./src/tracing.ts src/server.ts"
   },
   "dependencies": {
     "@trpc/server": "^11.16.0",
-    "@prisma/client": "^7.6.0",
-    "@prisma/adapter-pg": "^7.6.0",
-    "@prisma/instrumentation": "^7.6.0",
+    "@prisma/client": "^7.10.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/instrumentation": "^7.10.1",
     "zod": "^4.3.6",
-    "@opentelemetry/sdk-node": "^0.214.0",
-    "@opentelemetry/api": "^1.9.1",
-    "@opentelemetry/auto-instrumentations-node": "^0.72.0",
-    "@opentelemetry/exporter-trace-otlp-grpc": "^0.214.0",
-    "@opentelemetry/exporter-metrics-otlp-grpc": "^0.214.0",
-    "@opentelemetry/exporter-logs-otlp-grpc": "^0.214.0",
+    "@opentelemetry/sdk-node": "^0.302.0",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.84.1",
+    "@opentelemetry/exporter-trace-otlp-grpc": "^0.302.0",
+    "@opentelemetry/exporter-metrics-otlp-grpc": "^0.302.0",
+    "@opentelemetry/exporter-logs-otlp-grpc": "^0.302.0",
+    "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@opentelemetry/sdk-logs": "^3.1.2",
+    "@opentelemetry/resources": "^3.1.2",
+    "@opentelemetry/semantic-conventions": "^1.45.0",
     "pino": "^10.3.1"
   },
   "devDependencies": {
     "typescript": "^6.0.2",
-    "prisma": "^7.6.0",
+    "prisma": "^7.10.1",
     "tsx": "^4.19.0",
     "@types/node": "^24.0.0"
   }
@@ -362,13 +382,15 @@ const logExporter = new OTLPLogExporter({ url: endpoint });
 const sdk = new NodeSDK({
   resource,
   traceExporter: new OTLPTraceExporter({ url: endpoint }),
-  metricReader: new PeriodicExportingMetricReader({
-    exporter: new OTLPMetricExporter({ url: endpoint }),
-    exportIntervalMillis: parseInt(
-      process.env.OTEL_METRIC_EXPORT_INTERVAL || "10000"
-    ),
-  }),
-  logRecordProcessors: [new BatchLogRecordProcessor(logExporter)],
+  metricReaders: [
+    new PeriodicExportingMetricReader({
+      exporter: new OTLPMetricExporter({ url: endpoint }),
+      exportIntervalMillis: parseInt(
+        process.env.OTEL_METRIC_EXPORT_INTERVAL || "10000"
+      ),
+    }),
+  ],
+  logRecordProcessors: [new BatchLogRecordProcessor({ exporter: logExporter })],
   instrumentations: [
     getNodeAutoInstrumentations({
       "@opentelemetry/instrumentation-fs": { enabled: false },
@@ -747,7 +769,7 @@ Key details:
 
 The notification service demonstrates distributed tracing across services.
 When the app service creates an article, it calls the notify service via
-`fetch()`. OpenTelemetry's HTTP instrumentation automatically propagates
+`fetch()`. OpenTelemetry's undici instrumentation automatically propagates
 the W3C `traceparent` header, linking spans across both services into a
 single trace.
 
@@ -783,7 +805,7 @@ export async function notifyArticleCreated(article: {
 ```
 
 No manual context propagation is needed. The `fetch()` call is intercepted
-by `@opentelemetry/instrumentation-http`, which injects the `traceparent`
+by `@opentelemetry/instrumentation-undici`, which injects the `traceparent`
 header automatically. The notify service's HTTP instrumentation extracts
 it and creates a child span, completing the distributed trace.
 
@@ -908,7 +930,7 @@ spans for every Prisma operation. Each span includes:
 
 - **Operation type**: `findMany`, `create`, `update`, `delete`, `$queryRaw`
 - **Model name**: `Article`, or raw for `$queryRaw`
-- **Duration**: time spent in the Prisma engine and database
+- **Duration**: time spent in Prisma and the database
 
 These spans appear as children of the HTTP request span, giving you a clear
 breakdown of how much time each request spends in the database versus
@@ -1140,13 +1162,12 @@ export OTEL_SERVICE_NAME=trpc-articles
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/trpc_articles
 
-npx tsx watch src/server.ts
+npx tsx watch --require ./src/tracing.ts src/server.ts
 ```
 
-In development, `tsx` handles the TypeScript compilation. Note that the
-`--require` flag is only needed for the compiled `node` command in production.
-With `tsx`, the `tracing.ts` module is imported at the top of the module graph
-automatically.
+In development, `tsx` handles the TypeScript compilation. You still need
+`--require ./src/tracing.ts`. `server.ts` does not import `tracing.ts`, so
+without the flag the SDK never starts and no telemetry leaves the process.
 
 ### Docker Compose
 
@@ -1220,11 +1241,15 @@ curl -s http://localhost:8080/api/health | jq .
 After creating an article, you should see this span tree in Scout:
 
 ```text
-HTTP POST /api/articles (trpc-articles)
-├── prisma:client:operation create Article
-│   └── prisma:engine:query INSERT INTO "articles" ...
-└── HTTP POST http://notify:8081/notify (trpc-articles, outbound)
-    └── HTTP POST /notify (trpc-notify, inbound)
+POST (trpc-articles, server)
+├── prisma:client:operation (model=Article, method=create)
+│   ├── prisma:client:connect
+│   ├── prisma:client:compile
+│   ├── prisma:client:serialize
+│   └── prisma:client:db_query
+│       └── pg.query:INSERT trpc_articles
+└── POST (trpc-articles, client, from fetch)
+    └── POST (trpc-notify, server)
 ```
 
 The distributed trace links the app service's outbound `fetch()` call to the
@@ -1253,11 +1278,15 @@ in a single trace view.
 3. **Enable the debug exporter** temporarily to verify spans are created:
 
    ```typescript
-   import { ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base";
-   import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace-base";
+   import {
+     ConsoleSpanExporter,
+     SimpleSpanProcessor,
+   } from "@opentelemetry/sdk-trace";
 
    const sdk = new NodeSDK({
-     spanProcessors: [new SimpleSpanProcessor(new ConsoleSpanExporter())],
+     spanProcessors: [
+       new SimpleSpanProcessor({ exporter: new ConsoleSpanExporter() }),
+     ],
    });
    ```
 

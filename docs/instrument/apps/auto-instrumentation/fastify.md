@@ -39,7 +39,7 @@ To add OpenTelemetry to a Fastify app, register `@fastify/otel` (the Fastify
 team's own instrumentation) with the OpenTelemetry Node.js SDK, and load the SDK
 before anything else. You get a span for every route, hook and handler, plus
 PostgreSQL, Redis and BullMQ spans from the Node auto-instrumentations. Tested
-with Fastify 5.7 and Node.js 24.
+with Fastify 5.12, OpenTelemetry JS SDK 3 (`sdk-node` 0.302) and Node.js 24.
 
 Fastify is a performance-focused alternative to [Express](./express.md), with a
 minimal core similar to the edge-first [Hono](./hono.md).
@@ -108,7 +108,8 @@ This documentation is designed for:
 
 Before starting, ensure you have:
 
-- **Node.js 24.0.0 or later** installed (latest LTS recommended)
+- **Node.js 22.15 or later** installed. OpenTelemetry JS SDK 3 needs at least
+  22.15. Node.js 24 LTS is recommended.
 - **Fastify 5.0.0 or later** installed in your project
 - **Scout Collector** configured and accessible from your application
   - See [Docker Compose Setup](../../collector-setup/docker-compose-example.md)
@@ -122,10 +123,11 @@ Before starting, ensure you have:
 
 | Component                 | Minimum Version | Recommended Version | Notes                             |
 | ------------------------- | --------------- | ------------------- | --------------------------------- |
-| **Node.js**               | 24.0.0          | 24.x LTS            | Latest LTS with ESM support       |
-| **Fastify**               | 5.0.0           | 5.7.1+              | Latest v5 with improved hooks     |
+| **Node.js**               | 22.15.0         | 24.x LTS            | SDK 3 needs Node.js 22.15+        |
+| **Fastify**               | 5.0.0           | 5.12+               | Latest v5 with improved hooks     |
 | **TypeScript** (optional) | 5.0.0           | 5.9.3+              | For type safety                   |
-| **OpenTelemetry SDK**     | 0.300.0         | 0.302+              | Needed by `@fastify/otel` 1.x     |
+| **OpenTelemetry SDK**     | 0.300.0         | 0.302+              | SDK 3, needed by `@fastify/otel` 1.x |
+| **@opentelemetry/api**    | 1.10.0          | 1.10.x              | SDK 3 peers `>=1.10.0 <1.11.0`    |
 | **@fastify/otel**         | 1.0.0           | 1.0.3+              | Fastify route and hook spans      |
 | **PostgreSQL** (optional) | 15.0            | 18.x                | For database instrumentation      |
 | **Redis** (optional)      | 7.0             | 8.x                 | For IORedis instrumentation       |
@@ -146,18 +148,25 @@ OpenTelemetry automatically instruments these commonly used libraries:
 
 ### Core Packages
 
-Install the required OpenTelemetry packages for Fastify instrumentation:
+Install the OpenTelemetry JS SDK 3 packages for Fastify instrumentation:
 
 ```bash showLineNumbers
-npm install @opentelemetry/api
-npm install @opentelemetry/sdk-node
-npm install @opentelemetry/auto-instrumentations-node
-npm install @opentelemetry/exporter-trace-otlp-http
-npm install @opentelemetry/exporter-metrics-otlp-http
-npm install @opentelemetry/resources
-npm install @opentelemetry/semantic-conventions
-npm install @fastify/otel
+npm install @opentelemetry/api@^1.10.0
+npm install @opentelemetry/sdk-node@^0.302.0
+npm install @opentelemetry/auto-instrumentations-node@^0.84.1
+npm install @opentelemetry/exporter-trace-otlp-http@^0.302.0
+npm install @opentelemetry/exporter-metrics-otlp-http@^0.302.0
+npm install @opentelemetry/sdk-metrics@^3.1.2
+npm install @opentelemetry/sdk-trace@^3.1.2
+npm install @opentelemetry/resources@^3.1.2
+npm install @opentelemetry/semantic-conventions@^1.45.0
+npm install @fastify/otel@^1.0.3
 ```
+
+SDK 3 accepts only `@opentelemetry/api` 1.10.x. `@opentelemetry/sdk-trace`
+replaces `@opentelemetry/sdk-trace-base` and `@opentelemetry/sdk-trace-node`.
+`npm ls` lists two copies of `@opentelemetry/instrumentation` (0.301 for
+`@fastify/otel` and 0.302 for the rest). That is expected and harmless.
 
 :::note Fastify spans come from `@fastify/otel`
 
@@ -209,7 +218,7 @@ imports. This is the recommended approach for Fastify applications.
 
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
-import FastifyOtelInstrumentation from '@fastify/otel';
+import { FastifyOtelInstrumentation } from '@fastify/otel';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
@@ -234,12 +243,15 @@ const sdk = new NodeSDK({
   traceExporter: new OTLPTraceExporter({
     url: `${otlpEndpoint}/v1/traces`,
   }),
-  metricReader: new PeriodicExportingMetricReader({
-    exporter: new OTLPMetricExporter({
-      url: `${otlpEndpoint}/v1/metrics`,
+  // SDK 3 takes an array; the old singular metricReader is ignored
+  metricReaders: [
+    new PeriodicExportingMetricReader({
+      exporter: new OTLPMetricExporter({
+        url: `${otlpEndpoint}/v1/metrics`,
+      }),
+      exportIntervalMillis: 60000,
     }),
-    exportIntervalMillis: 60000,
-  }),
+  ],
   instrumentations: [
     getNodeAutoInstrumentations({
       '@opentelemetry/instrumentation-http': {
@@ -314,7 +326,7 @@ Then use a minimal telemetry file:
 ```typescript showLineNumbers title="src/telemetry.ts"
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
-import FastifyOtelInstrumentation from '@fastify/otel';
+import { FastifyOtelInstrumentation } from '@fastify/otel';
 
 const sdk = new NodeSDK({
   instrumentations: [
@@ -338,7 +350,7 @@ For complete observability including structured logs:
 ```typescript showLineNumbers title="src/telemetry.ts"
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
-import FastifyOtelInstrumentation from '@fastify/otel';
+import { FastifyOtelInstrumentation } from '@fastify/otel';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http';
@@ -363,17 +375,21 @@ const sdk = new NodeSDK({
   traceExporter: new OTLPTraceExporter({
     url: `${otlpEndpoint}/v1/traces`,
   }),
-  metricReader: new PeriodicExportingMetricReader({
-    exporter: new OTLPMetricExporter({
-      url: `${otlpEndpoint}/v1/metrics`,
+  metricReaders: [
+    new PeriodicExportingMetricReader({
+      exporter: new OTLPMetricExporter({
+        url: `${otlpEndpoint}/v1/metrics`,
+      }),
+      exportIntervalMillis: 60000,
     }),
-    exportIntervalMillis: 60000,
-  }),
-  logRecordProcessor: new BatchLogRecordProcessor(
-    new OTLPLogExporter({
-      url: `${otlpEndpoint}/v1/logs`,
-    })
-  ),
+  ],
+  logRecordProcessors: [
+    new BatchLogRecordProcessor({
+      exporter: new OTLPLogExporter({
+        url: `${otlpEndpoint}/v1/logs`,
+      }),
+    }),
+  ],
   instrumentations: [
     getNodeAutoInstrumentations(),
     new FastifyOtelInstrumentation({ registerOnInitialization: true }),
@@ -462,8 +478,9 @@ import {
   ATTR_SERVICE_VERSION,
   ATTR_SERVICE_NAMESPACE,
   ATTR_DEPLOYMENT_ENVIRONMENT_NAME,
-  ATTR_HOST_NAME,
 } from '@opentelemetry/semantic-conventions';
+// host.name is still incubating, so it is not in the main entry point
+import { ATTR_HOST_NAME } from '@opentelemetry/semantic-conventions/incubating';
 import os from 'os';
 
 const resource = resourceFromAttributes({
@@ -1135,13 +1152,18 @@ For GDPR, HIPAA, or PCI-DSS compliance:
 #### 1. Use Sampling in Production
 
 ```typescript showLineNumbers title="src/telemetry.ts"
-import { TraceIdRatioBasedSampler } from '@opentelemetry/sdk-trace-base';
+import { TraceIdRatioBasedSampler } from '@opentelemetry/sdk-trace';
 
 const sdk = new NodeSDK({
   sampler: new TraceIdRatioBasedSampler(0.1), // Sample 10% of traces
   // ...
 });
 ```
+
+A sampler set in code wins over `OTEL_TRACES_SAMPLER`. This one decides by
+trace ID alone. To honor the caller's decision, as `parentbased_traceidratio`
+does, wrap it:
+`new ParentBasedSampler({ root: new TraceIdRatioBasedSampler(0.1) })`.
 
 #### 2. Skip Non-Critical Endpoints
 
@@ -1163,13 +1185,20 @@ span.setAttribute('request.body', JSON.stringify(body).slice(0, 1000));
 #### 4. Configure Batch Export
 
 ```typescript showLineNumbers
-import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { BatchSpanProcessor } from '@opentelemetry/sdk-trace';
 
-const batchProcessor = new BatchSpanProcessor(traceExporter, {
+// SDK 3 takes one options object, with the exporter inside it
+const batchProcessor = new BatchSpanProcessor({
+  exporter: traceExporter,
   maxQueueSize: 2048,
   maxExportBatchSize: 512,
   scheduledDelayMillis: 5000,
   exportTimeoutMillis: 30000,
+});
+
+const sdk = new NodeSDK({
+  spanProcessors: [batchProcessor], // use instead of traceExporter
+  // ...
 });
 ```
 
@@ -1218,7 +1247,8 @@ auto-instrumentation setup.
 
 ### How do I reduce trace volume in production?
 
-Use sampling to capture a percentage of traces:
+Use sampling to capture a percentage of traces. In SDK 3,
+`TraceIdRatioBasedSampler` comes from `@opentelemetry/sdk-trace`:
 
 ```typescript
 sampler: new TraceIdRatioBasedSampler(0.1) // 10% sampling
@@ -1365,24 +1395,26 @@ fastify-postgres/
   "version": "1.0.0",
   "type": "module",
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=22.15.0"
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",
     "@fastify/helmet": "^13.0.2",
     "@fastify/jwt": "^10.0.0",
+    "@fastify/otel": "^1.0.3",
     "@fastify/rate-limit": "^10.3.0",
-    "@opentelemetry/api": "^1.9.0",
-    "@opentelemetry/auto-instrumentations-node": "^0.69.0",
-    "@opentelemetry/exporter-metrics-otlp-http": "^0.211.0",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.211.0",
-    "@opentelemetry/resources": "^2.4.0",
-    "@opentelemetry/sdk-metrics": "^2.4.0",
-    "@opentelemetry/sdk-node": "^0.211.0",
-    "@opentelemetry/semantic-conventions": "^1.39.0",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.84.1",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.302.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+    "@opentelemetry/resources": "^3.1.2",
+    "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@opentelemetry/sdk-node": "^0.302.0",
+    "@opentelemetry/sdk-trace": "^3.1.2",
+    "@opentelemetry/semantic-conventions": "^1.45.0",
     "bullmq": "^5.66.7",
     "drizzle-orm": "^0.45.1",
-    "fastify": "^5.7.1",
+    "fastify": "^5.12.8",
     "ioredis": "^5.9.2",
     "pg": "^8.17.2",
     "pino": "^10.3.0"
