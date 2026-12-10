@@ -32,10 +32,11 @@ const config: Config = {
       innerHTML: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Organization",
+        // Same block as base14.io (src/lib/organization.ts in the site repo).
         "@id": "https://base14.io/#organization",
         name: "base14",
         url: "https://base14.io",
-        logo: "https://docs.base14.io/img/logo.svg",
+        logo: "https://base14.io/favicon/web-app-manifest-512x512.png",
         description:
           "base14 builds Scout, an OpenTelemetry-native observability platform for traces, metrics, and logs.",
         sameAs: [
@@ -139,6 +140,7 @@ const config: Config = {
         },
         pages: {
           rehypePlugins: [rehypeFaqDetails],
+          showLastUpdateTime: true,
         },
         blog: {
           routeBasePath: "blog",
@@ -193,6 +195,7 @@ const config: Config = {
   plugins: [
     require.resolve("./src/plugins/noindex-thin-pages.ts"),
     require.resolve("./src/plugins/faq-schema.ts"),
+    require.resolve("./src/plugins/comparison-schema.ts"),
     [
       "docusaurus-plugin-llms",
       {
@@ -207,6 +210,18 @@ const config: Config = {
         ],
         includeBlog: true,
         generateMarkdownFiles: true,
+        // The OpenAPI schema pages have no description and add nothing an agent can use.
+        ignoreFiles: ["docs/api/reference/schemas/**"],
+        customLLMFiles: [
+          {
+            filename: "llms-comparisons.txt",
+            includePatterns: ["src/pages/**/*.mdx"],
+            fullContent: true,
+            title: "base14 comparisons and cost guides",
+            description:
+              "Published price and feature comparisons of base14 Scout with Datadog, New Relic, CloudWatch and Google Cloud Monitoring, plus observability cost guides.",
+          },
+        ],
         preserveDirectoryStructure: false,
       },
     ],
@@ -299,7 +314,7 @@ const config: Config = {
 
   themeConfig: {
     // Replace with your project's social card
-    image: "img/base14-social-card.jpg",
+    image: "img/base14-social-card.png",
     // Scout API reference: show curl only. The theme otherwise renders a tab
     // per language postman-code-generators supports, which is ~20 tabs of
     // generated code nobody asked for. curl is the one readers copy.
