@@ -279,7 +279,7 @@ def lambda_handler(event, context):
    function via the console or AWS CLI.
 1. **Configure Environment Variables:**
    - BASE14_OTLP_ENDPOINT: Your OTLP endpoint URL (e.g.
-     [https://otel.play.b14.dev/01jm94npk4h8ys63x1kzw2bjes/otlp](https://otel.play.b14.dev/01jm94npk4h8ys63x1kzw2bjes/otlp)).
+     `https://otel.play.b14.dev/__YOUR_TENANT__/otlp`).
    - AWS_REGION: Set this to the region your function is running in (e.g.,
      us-east-1).
 1. **Adjust Timeout and Memory:** VPC flow log files can be large. Increase the

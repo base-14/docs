@@ -66,16 +66,16 @@ An example config can be seen to collect logs from a file to export to Scout
 ```yaml showLineNumbers
 extensions:
   oauth2client:
-    client_id: demo
-    client_secret: 01JM94R5DPSZXBGK5QA4D329N5
+    client_id: __YOUR_CLIENT_ID__
+    client_secret: __YOUR_CLIENT_SECRET__
     endpoint_params:
       audience: b14collector
-    token_url: https://id.b14.dev/realms/playground/protocol/openid-connect/token
+    token_url: https://id.b14.dev/realms/__YOUR_TENANT__/protocol/openid-connect/token
 
 exporters:
   debug:
   otlphttp/auth:
-    endpoint: https://otel.play.b14.dev/01jm94npk4h8ys63x1kzw2bjes/otlp
+    endpoint: https://otel.play.b14.dev/__YOUR_TENANT__/otlp
     auth:
       authenticator: oauth2client
 
