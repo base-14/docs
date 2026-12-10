@@ -20,12 +20,16 @@ keywords:
   - elasticache cloudwatch metrics
 ---
 
-## Overview
+# AWS ElastiCache monitoring with OpenTelemetry
 
-This guide covers monitoring AWS ElastiCache (Redis and Memcached)
-using OpenTelemetry and CloudWatch Metrics Stream. You'll collect
-infrastructure metrics from CloudWatch, cache-specific metrics from
-the Redis receiver, and slow logs - all flowing into base14 Scout.
+To monitor ElastiCache for Valkey, Redis OSS or Memcached with
+OpenTelemetry, combine two sources. A CloudWatch Metrics Stream delivers
+the metrics AWS publishes for every node (CPU, memory, hit rate,
+evictions, connections, replication lag), and the OpenTelemetry
+Collector's `redis` receiver reads cache internals straight from Valkey or
+Redis OSS. Both end up in base14 Scout. The Collector configs on this page
+were validated with Collector 0.166.0, and the `redis` receiver was run
+against Valkey 9.2.
 
 ## What You'll Monitor
 
@@ -47,6 +51,15 @@ Redis receiver metrics for complete visibility:
 | `ReplicationLag` | Replica delay (seconds, Redis only) |
 | `SaveInProgress` | Whether a background save is running (Redis) |
 | `CurrItems` | Number of items in the cache |
+| `CacheHitRate` | Hit rate as a percentage, calculated by AWS (Valkey and Redis OSS) |
+| `DatabaseMemoryUsagePercentage` | `used_memory` / `maxmemory`, as a percentage (Valkey and Redis OSS) |
+| `SuccessfulReadRequestLatency` / `SuccessfulWriteRequestLatency` | Server-side request latency (microseconds) |
+
+The full list is in AWS's
+[metrics for Valkey and Redis OSS](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/CacheMetrics.Redis.html)
+reference. ElastiCache
+for Valkey publishes the same metric names as Redis OSS, in the same
+`AWS/ElastiCache` namespace.
 
 **OTel Redis receiver (cache internals, Redis only):**
 
@@ -54,7 +67,7 @@ Redis receiver metrics for complete visibility:
 | ------ | ----------------- |
 | `redis.memory.used` | Actual memory consumed by Redis |
 | `redis.maxmemory` | Configured memory limit |
-| `redis.connected_clients` | Currently connected client count |
+| `redis.clients.connected` | Currently connected client count |
 | `redis.keyspace.hits` / `redis.keyspace.misses` | Per-keyspace hit/miss rates |
 | `redis.keys.expired` | Keys expired by TTL |
 | `redis.keys.evicted` | Keys evicted under memory pressure |
@@ -63,12 +76,41 @@ Redis receiver metrics for complete visibility:
 | `redis.commands.processed` | Total commands processed |
 | `redis.connections.received` | Total connections received since start |
 
+## Key ElastiCache metrics and alert thresholds
+
+AWS gives numbers for only a few of these, in
+[Which metrics should I monitor?](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/CacheMetrics.WhichShouldIMonitor.html).
+Rows marked
+"starting point" are ours: tune them to your workload.
+
+| Metric | Alert when | Source | Why |
+| ------ | ---------- | ------ | --- |
+| `CacheHitRate` | Below 80% | [AWS](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/CacheMetrics.Redis.html) | Below about 80%, a large share of keys are evicted, expired or missing, so requests fall through to the database |
+| `CPUUtilization` (nodes with fewer than 4 vCPUs) | 90% divided by the vCPU count, for example 45% on 2 vCPUs | [AWS](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/CacheMetrics.WhichShouldIMonitor.html) | Valkey and Redis OSS run commands on one core, so host CPU understates saturation |
+| `EngineCPUUtilization` (4 vCPUs or more) | Above 80% sustained | Starting point | The engine core is busy and commands start to queue |
+| `DatabaseMemoryUsagePercentage` | Above 80%, critical above 90% | Starting point | Near `maxmemory`, the eviction policy starts dropping keys |
+| `FreeableMemory` / `SwapUsage` | Freeable memory below 100 MB, or swap above freeable memory | [AWS](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/CacheMetrics.WhichShouldIMonitor.html) | The node is under memory pressure |
+| `Evictions` | Above zero and rising | Starting point (AWS: set your own) | Memory pressure is forcing useful keys out |
+| `CurrConnections` | A steady climb above your normal level | Starting point | Often a client that opens connections without reusing them |
+| `ReplicationLag` | Above 5 s, critical above 30 s | Starting point | Replicas are serving stale data |
+| `TrafficManagementActive` | Stays at 1 for long periods | [AWS](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/CacheMetrics.WhichShouldIMonitor.html) | ElastiCache is throttling traffic; consider scaling |
+| `redis.memory.fragmentation_ratio` | Above 1.5 | Starting point | Fragmentation wastes memory |
+
+**Cache hit rate formula:**
+`CacheHits / (CacheHits + CacheMisses) * 100`
+
+> **Why EngineCPUUtilization, not CPUUtilization?** ElastiCache Redis
+> is single-threaded. `CPUUtilization` shows total host CPU across
+> all cores, which can look low even when the Redis engine core is
+> saturated. `EngineCPUUtilization` shows the single-core usage that
+> actually matters.
+
 ## Prerequisites
 
 | Requirement | Minimum | Recommended |
 | ----------- | ------- | ----------- |
-| ElastiCache | Redis 6.x or Memcached 1.6 | Redis 7.x |
-| OTel Collector Contrib | 0.90.0 | latest |
+| ElastiCache | Redis OSS 6.x or Memcached 1.6 | Valkey or Redis OSS 7.x |
+| OTel Collector Contrib | - | 0.166.0 (tested) |
 | base14 Scout | Any | - |
 | AWS permissions | CloudWatch, Amazon Data Firehose, S3, CloudWatch Logs | - |
 
@@ -111,7 +153,7 @@ receivers:
     metrics:
       redis.maxmemory:
         enabled: true
-      redis.connected_clients:
+      redis.clients.connected:
         enabled: true
       redis.uptime:
         enabled: true
@@ -150,17 +192,15 @@ processors:
     send_batch_size: 1024
 
 exporters:
-  otlphttp/b14:
+  otlp_http/b14:
     endpoint: ${env:OTEL_EXPORTER_OTLP_ENDPOINT}
-    tls:
-      insecure_skip_verify: true
 
 service:
   pipelines:
     metrics:
       receivers: [redis]
       processors: [resource, batch]
-      exporters: [otlphttp/b14]
+      exporters: [otlp_http/b14]
 ```
 
 ### Environment variables
@@ -179,6 +219,20 @@ OTEL_EXPORTER_OTLP_ENDPOINT=https://<your-tenant>.base14.io
 > memory fragmentation, and connection details. For Memcached
 > clusters, use the
 > [Memcached receiver](../../component/memcached.md) instead.
+
+### ElastiCache for Valkey
+
+Valkey answers the same `INFO` command as Redis OSS, so the `redis`
+receiver works with it unchanged and the metrics keep their `redis.*`
+names. We ran the config above against a local `valkey/valkey` 9.2.2
+container with Collector 0.166.0 (without TLS or AUTH), and the receiver
+reported 27 metrics, including `redis.clients.connected`,
+`redis.memory.used`, `redis.keyspace.hits` and `redis.keys.evicted`.
+
+That run proves the receiver reads Valkey. It did not cover ElastiCache's
+in-transit encryption, AUTH tokens, cluster mode or ElastiCache Serverless,
+so test those against your own cluster. The CloudWatch side needs no
+change: Valkey clusters publish the same `AWS/ElastiCache` metrics.
 
 ## Step 3: Collect ElastiCache logs
 
@@ -218,17 +272,15 @@ processors:
     timeout: 10s
 
 exporters:
-  otlphttp/b14:
+  otlp_http/b14:
     endpoint: ${env:OTEL_EXPORTER_OTLP_ENDPOINT}
-    tls:
-      insecure_skip_verify: true
 
 service:
   pipelines:
     logs/elasticache:
       receivers: [awscloudwatch/elasticache]
       processors: [attributes/add_source, batch]
-      exporters: [otlphttp/b14]
+      exporters: [otlp_http/b14]
 ```
 
 ### Enable slow log in ElastiCache
@@ -257,28 +309,6 @@ redis-cli -h ${REDIS_ENDPOINT%:*} -p 6379 \
 Check Scout for both the CloudWatch metrics (named
 `amazonaws.com/AWS/ElastiCache/<MetricName>`) and the Redis receiver metrics
 (prefixed `redis.*`).
-
-## Key alerts to configure
-
-| Metric | Warning | Critical | Why |
-| ------ | ------- | -------- | --- |
-| Cache hit rate | < 90% | < 80% | Low hit rate means cache isn't effective - requests hit the database instead |
-| `Evictions` | > 0 (sustained) | > 100/min | Evictions mean memory pressure is forcing useful data out |
-| `EngineCPUUtilization` | > 65% | > 80% | Redis is single-threaded - high CPU means commands are queuing |
-| `BytesUsedForCache` | > 80% of max | > 90% of max | Approaching memory limit triggers aggressive eviction |
-| `CurrConnections` | > 80% of max | > 90% of max | Connection exhaustion causes application errors |
-| `ReplicationLag` | > 5s | > 30s | High lag means replicas serve stale data |
-| `redis.memory.fragmentation_ratio` | > 1.5 | > 2.0 | High fragmentation wastes memory - consider a restart |
-| Slow log entries | > 10/min | > 50/min | Frequent slow commands indicate saturation - check slow log |
-
-**Cache hit rate formula:**
-`CacheHits / (CacheHits + CacheMisses) * 100`
-
-> **Why EngineCPUUtilization, not CPUUtilization?** ElastiCache Redis
-> is single-threaded. `CPUUtilization` shows total host CPU across
-> all cores, which can look low even when the Redis engine core is
-> saturated. `EngineCPUUtilization` shows the single-core usage that
-> actually matters.
 
 ## Troubleshooting
 
@@ -386,10 +416,12 @@ Then include both in the pipeline:
 
 ### How do I set up alerts for ElastiCache?
 
-Route metrics through CloudWatch Metrics Stream to Scout, then alert on cache
-hit rate below 90%, sustained evictions above zero, memory usage above 80%,
-`EngineCPUUtilization` above 65%, replication lag above 5 seconds, and
-connections approaching the max.
+Route metrics through CloudWatch Metrics Stream to Scout, then alert on
+`CacheHitRate` below 80% (AWS's guidance), `DatabaseMemoryUsagePercentage`
+above 80%, evictions that keep rising, CPU over the limits in
+[Key ElastiCache metrics and alert thresholds](#key-elasticache-metrics-and-alert-thresholds),
+and replication lag above 5 seconds. Tune the starting points to your
+workload.
 
 ## Related Guides
 
