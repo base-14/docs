@@ -617,6 +617,8 @@ Put the variables in the `env` block of the managed settings file. Use
 
 ## Related Guides
 
+- [GenAI metrics reference](/guides/ai-observability/opentelemetry-genai-metrics-reference)
+  \- Every GenAI and MCP metric, with units, attributes and buckets.
 - [OTel Collector Configuration](../collector-setup/otel-collector-config.md) -
   Advanced collector configuration.
 - [Docker Compose Setup](../collector-setup/docker-compose-example.md) -

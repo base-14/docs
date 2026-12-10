@@ -3682,6 +3682,8 @@ and `memory_limiter`.
 
 ## Related Guides
 
+- [GenAI metrics reference](/guides/ai-observability/opentelemetry-genai-metrics-reference)
+  \- Every GenAI and MCP metric, with units, attributes and buckets.
 - [LLM Observability](../llm-observability) - Python patterns for AI application
   tracing
 - [Rust LLM Observability](../rust-llm-observability) - Rust patterns with manual

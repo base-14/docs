@@ -812,6 +812,8 @@ pages under [Agent Pipeline Spans](#agent-pipeline-spans).
 
 ### Advanced Topics
 
+- [GenAI metrics reference](/guides/ai-observability/opentelemetry-genai-metrics-reference)
+  \- Every GenAI and MCP metric, with units, attributes and buckets.
 - [LangGraph Instrumentation](../../instrument/apps/auto-instrumentation/langgraph.md)
   \- Node spans for a graph of plain functions.
 - [AI Agent Observability](./agent-observability.md) - Agent timelines,

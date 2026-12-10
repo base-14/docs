@@ -612,6 +612,8 @@ that span. The example's graph is linear and has no conditional edge.
 
 ### Related Guides
 
+- [GenAI metrics reference](/guides/ai-observability/opentelemetry-genai-metrics-reference)
+  \- Every GenAI and MCP metric, with units, attributes and buckets.
 - [LangChain Instrumentation](./langchain.md) - The official LangChain
   package, for graphs built from LangChain components.
 - [LLM Observability](../../../guides/ai-observability/llm-observability.md) -
