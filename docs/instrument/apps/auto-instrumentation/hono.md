@@ -36,7 +36,7 @@ To add OpenTelemetry to Hono on Node.js, start the OpenTelemetry Node.js SDK
 with `getNodeAutoInstrumentations()` before your app loads, then add
 `app.use('*', httpInstrumentationMiddleware())` from `@hono/otel` for spans
 named after each route. Database, Redis and BullMQ calls come from the
-auto-instrumentations. Tested with Hono 4.11 and Node.js 24.
+auto-instrumentations. Tested with Hono 4.13 and Node.js 24, on the OpenTelemetry JS SDK 2.x line.
 
 Hono applications benefit from automatic instrumentation of HTTP and database
 layers, combined with the `@hono/otel` middleware for framework-specific span
@@ -123,9 +123,9 @@ Before starting, ensure you have:
 | Component                 | Minimum Version | Recommended Version | Notes                         |
 | ------------------------- | --------------- | ------------------- | ----------------------------- |
 | **Node.js**               | 24.0.0          | 24.x LTS            | Latest LTS with ESM support   |
-| **Hono**                  | 4.0.0           | 4.11.9+             | Latest v4 with middleware     |
+| **Hono**                  | 4.0.0           | 4.13.24+            | Latest v4 with middleware     |
 | **TypeScript** (optional) | 5.0.0           | 5.9.3+              | For type safety               |
-| **OpenTelemetry SDK**     | 0.200.0         | 0.212+              | Core SDK for traces/metrics   |
+| **OpenTelemetry SDK**     | 0.200.0         | 0.223.x (SDK 2)     | Core SDK for traces/metrics   |
 | **PostgreSQL** (optional) | 15.0            | 18.x                | For database instrumentation  |
 | **Redis** (optional)      | 7.0             | 8.x                 | For IORedis instrumentation   |
 | **Drizzle ORM** (optional)| 0.40.0          | 0.45.1+             | Type-safe SQL builder         |
@@ -1307,23 +1307,23 @@ hono-postgres/
   "type": "module",
   "engines": { "node": ">=24.0.0" },
   "dependencies": {
-    "@hono/node-server": "^1.19.9",
-    "@hono/otel": "^1.1.0",
+    "@hono/node-server": "^1.19.19",
+    "@hono/otel": "^1.4.1",
     "@hono/zod-validator": "^0.7.6",
     "@opentelemetry/api": "^1.9.0",
-    "@opentelemetry/api-logs": "^0.212.0",
-    "@opentelemetry/auto-instrumentations-node": "^0.69.0",
-    "@opentelemetry/exporter-logs-otlp-http": "^0.212.0",
-    "@opentelemetry/exporter-metrics-otlp-http": "^0.212.0",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.212.0",
-    "@opentelemetry/resources": "^2.5.1",
-    "@opentelemetry/sdk-logs": "^0.212.0",
-    "@opentelemetry/sdk-metrics": "^2.5.1",
-    "@opentelemetry/sdk-node": "^0.212.0",
-    "@opentelemetry/semantic-conventions": "^1.39.0",
+    "@opentelemetry/api-logs": "^0.223.2",
+    "@opentelemetry/auto-instrumentations-node": "^0.81.2",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.223.2",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.223.2",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.223.2",
+    "@opentelemetry/resources": "^2.12.1",
+    "@opentelemetry/sdk-logs": "^0.223.2",
+    "@opentelemetry/sdk-metrics": "^2.12.1",
+    "@opentelemetry/sdk-node": "^0.223.2",
+    "@opentelemetry/semantic-conventions": "^1.45.0",
     "bullmq": "^5.69.1",
     "drizzle-orm": "^0.45.1",
-    "hono": "^4.11.9",
+    "hono": "^4.13.24",
     "ioredis": "^5.9.3",
     "pg": "^8.18.0",
     "pino": "^10.3.1",
