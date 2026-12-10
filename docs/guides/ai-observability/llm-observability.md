@@ -65,6 +65,24 @@ retry, fallback and cost counters in your client. Keep content capture at
 
 :::
 
+## What is LLM observability?
+
+LLM observability is the practice of recording enough about every model call
+to explain what happened on any single request: which model answered, the
+prompt and parameters it got, the tokens it used and what they cost, how long
+it took, whether it retried or failed, and which request, agent step or tool
+call triggered it. With OpenTelemetry, each call is a span with `gen_ai.*`
+attributes in the same trace as your HTTP handlers and database queries, and
+token usage and latency are also recorded as
+[GenAI metrics](./opentelemetry-genai-metrics-reference.md).
+
+**LLM monitoring vs LLM observability.** Monitoring watches numbers you
+already know to track, such as error rate, p95 latency, tokens per minute and
+daily spend, and alerts when they cross a line. Observability is what you use
+after the alert: it lets you open one slow or expensive request and see the
+agent step, retries and model calls behind it, without having planned that
+question in advance. You need both, and both come from the same telemetry.
+
 ## Overview
 
 - Trace OpenAI, Anthropic and Gemini calls with the official GenAI packages.
@@ -633,9 +651,8 @@ processors:
     spike_limit_mib: 128
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*/health.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*/health.*")'
   batch:
     timeout: 10s
     send_batch_size: 1024
@@ -770,6 +787,12 @@ The call failed, or the provider returned no usage. Check the span's status
 first; only a call that returned a response carries token counts.
 
 ## FAQ
+
+### What is LLM observability?
+
+Recording each model call's model, tokens, cost, latency and errors, linked
+to the request and agent step that made it, so you can explain any single
+request. See [What is LLM observability?](#what-is-llm-observability).
 
 ### Is there an official OpenTelemetry instrumentation for the OpenAI Python SDK?
 
