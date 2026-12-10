@@ -1077,9 +1077,8 @@ Reduces network bandwidth by 70-80%.
 processors:
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*health.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*health.*")'
 ```
 
 #### 4. Disable Unused Instrumentation

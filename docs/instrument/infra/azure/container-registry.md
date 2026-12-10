@@ -310,9 +310,8 @@ receivers:
 processors:
   filter/acronly:
     error_mode: ignore
-    logs:
-      log_record:
-        - 'resource.attributes["cloud.resource_id"] == nil'
+    log_conditions:
+      - 'resource.attributes["cloud.resource_id"] == nil'
 
   resource/acrlogs:
     attributes:

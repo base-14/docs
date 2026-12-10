@@ -567,14 +567,13 @@ processors:
     send_batch_size: 1024
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        # Drop liveness probes from both services so they do not pollute traces.
-        # litestar-postgres-app uses /api/health, litestar-postgres-notify uses /health.
-        - 'IsMatch(name, ".*(/api)?/health.*")'
-        # Drop asyncpg transaction-lifecycle spans — BEGIN/COMMIT/ROLLBACK add
-        # noise without telling you anything the INSERT/SELECT spans don't.
-        - 'IsMatch(name, "^(BEGIN|COMMIT|ROLLBACK)( TRANSACTION)?;?$")'
+    trace_conditions:
+      # Drop liveness probes from both services so they do not pollute traces.
+      # litestar-postgres-app uses /api/health, litestar-postgres-notify uses /health.
+      - 'IsMatch(span.name, ".*(/api)?/health.*")'
+      # Drop asyncpg transaction-lifecycle spans — BEGIN/COMMIT/ROLLBACK add
+      # noise without telling you anything the INSERT/SELECT spans don't.
+      - 'IsMatch(span.name, "^(BEGIN|COMMIT|ROLLBACK)( TRANSACTION)?;?$")'
   resource:
     attributes:
       - key: environment
@@ -1070,9 +1069,8 @@ config does this:
 processors:
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*(/api)?/health.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*(/api)?/health.*")'
 ```
 
 Filtering at the collector is preferable to filtering at the SDK because it
@@ -1094,9 +1092,8 @@ anything the INSERT/SELECT spans don't already.
 ```yaml
 processors:
   filter/noisy:
-    traces:
-      span:
-        - 'IsMatch(name, "^(BEGIN|COMMIT|ROLLBACK)( TRANSACTION)?;?$")'
+    trace_conditions:
+      - 'IsMatch(span.name, "^(BEGIN|COMMIT|ROLLBACK)( TRANSACTION)?;?$")'
 ```
 
 If you need them for diagnosing a transaction-isolation bug, comment the

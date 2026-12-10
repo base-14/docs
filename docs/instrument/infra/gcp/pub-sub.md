@@ -220,9 +220,8 @@ do that, filter to the subscriptions you actually operate:
 processors:
   filter/pubsub:
     error_mode: ignore
-    metrics:
-      datapoint:
-        - 'not IsMatch(resource.attributes["subscription_id"], "^(orders|payments|notifications)-")'
+    metric_conditions:
+      - 'not IsMatch(resource.attributes["subscription_id"], "^(orders|payments|notifications)-")'
 ```
 
 ---

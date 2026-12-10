@@ -328,12 +328,11 @@ processors:
   # Keep only node spans and the invocation span for the derived metrics
   filter/dbt_nodes:
     error_mode: ignore
-    traces:
-      span:
-        - >-
-          attributes["node_outcome"] == nil
-          and not IsMatch(name, "^(dbt invocation|dbt\\.invocation)")
-        - IsMatch(name, "^Node evaluated")
+    trace_conditions:
+      - >-
+        span.attributes["node_outcome"] == nil
+        and not IsMatch(span.name, "^(dbt invocation|dbt\\.invocation)")
+      - IsMatch(span.name, "^Node evaluated")
 
   transform/dbt_nodes:
     error_mode: ignore

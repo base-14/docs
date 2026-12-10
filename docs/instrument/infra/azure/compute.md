@@ -552,10 +552,9 @@ receivers:
 processors:
   filter/computeonly:
     error_mode: ignore
-    logs:
-      log_record:
-        - 'resource.attributes["cloud.resource_id"] == nil'
-        - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Cc][Oo][Mm][Pp][Uu][Tt][Ee]/.*")'
+    log_conditions:
+      - 'resource.attributes["cloud.resource_id"] == nil'
+      - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Cc][Oo][Mm][Pp][Uu][Tt][Ee]/.*")'
 
   resource/computelogs:
     attributes:
@@ -699,12 +698,11 @@ rule on `attributes["azure.operation.name"]`:
 ```yaml
 filter/computeonly:
   error_mode: ignore
-  logs:
-    log_record:
-      - 'resource.attributes["cloud.resource_id"] == nil'
-      - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Cc][Oo][Mm][Pp][Uu][Tt][Ee]/.*")'
-      # Drop everything except VM lifecycle ops
-      - 'not IsMatch(attributes["azure.operation.name"], ".*(?i:write|delete|restart|deallocate|start|powerOff)$")'
+  log_conditions:
+    - 'resource.attributes["cloud.resource_id"] == nil'
+    - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Cc][Oo][Mm][Pp][Uu][Tt][Ee]/.*")'
+    # Drop everything except VM lifecycle ops
+    - 'not IsMatch(log.attributes["azure.operation.name"], ".*(?i:write|delete|restart|deallocate|start|powerOff)$")'
 ```
 
 A multi-resource subscription typically sees 70-95% of subscription

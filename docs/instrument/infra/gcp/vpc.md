@@ -123,10 +123,9 @@ processors:
 
   filter/vpc:
     error_mode: ignore
-    logs:
-      log_record:
-        # Drop health check chatter from the GCP probe ranges
-        - 'attributes["source.address"] != nil and (IsMatch(attributes["source.address"], "^35\\.191\\.") or IsMatch(attributes["source.address"], "^130\\.211\\."))'
+    log_conditions:
+      # Drop health check chatter from the GCP probe ranges
+      - 'log.attributes["source.address"] != nil and (IsMatch(log.attributes["source.address"], "^35\\.191\\.") or IsMatch(log.attributes["source.address"], "^130\\.211\\."))'
 
   memory_limiter:
     limit_mib: 1024

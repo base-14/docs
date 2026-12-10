@@ -1784,9 +1784,8 @@ spans this way:
 processors:
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*/actuator/.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*/actuator/.*")'
 ```
 
 Add `filter/noisy` to the traces pipeline's `processors` list.

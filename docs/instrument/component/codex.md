@@ -173,9 +173,8 @@ receivers:
 processors:
   filter/codex_stream_events:
     error_mode: ignore
-    logs:
-      log_record:
-        - attributes["event.name"] == "codex.sse_event" and attributes["event.kind"] != "response.completed"
+    log_conditions:
+      - log.attributes["event.name"] == "codex.sse_event" and log.attributes["event.kind"] != "response.completed"
 
   resource:
     attributes:

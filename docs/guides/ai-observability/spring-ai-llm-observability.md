@@ -2998,16 +2998,15 @@ processors:
 
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*/health.*")'
-        - 'IsMatch(name, ".*/actuator.*")'
-        # HikariCP connection pool runs keepalive queries every ~30s on a
-        # housekeeper thread. The JDBC auto-instrumentation creates orphan
-        # single-span traces for these (no parent HTTP/pipeline context).
-        # Drop them to avoid polluting the trace store.
-        - 'attributes["thread.name"] != nil and
-          IsMatch(attributes["thread.name"], "HikariPool.*housekeeper")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*/health.*")'
+      - 'IsMatch(span.name, ".*/actuator.*")'
+      # HikariCP connection pool runs keepalive queries every ~30s on a
+      # housekeeper thread. The JDBC auto-instrumentation creates orphan
+      # single-span traces for these (no parent HTTP/pipeline context).
+      # Drop them to avoid polluting the trace store.
+      - 'span.attributes["thread.name"] != nil and
+        IsMatch(span.attributes["thread.name"], "HikariPool.*housekeeper")'
 
   batch:
     timeout: 10s

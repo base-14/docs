@@ -635,10 +635,9 @@ processors:
 
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*/healthz.*")'
-        - 'IsMatch(name, ".*/readyz.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*/healthz.*")'
+      - 'IsMatch(span.name, ".*/readyz.*")'
 
   batch:
     timeout: 10s

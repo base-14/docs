@@ -1075,11 +1075,10 @@ traces pipeline so they never reach Scout:
 processors:
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*health.*")'
-        - 'name == "pool.acquire" and instrumentation_scope.name == "github.com/exaring/otelpgx"'
-        - 'name == "connect" and instrumentation_scope.name == "github.com/exaring/otelpgx"'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*health.*")'
+      - 'span.name == "pool.acquire" and scope.name == "github.com/exaring/otelpgx"'
+      - 'span.name == "connect" and scope.name == "github.com/exaring/otelpgx"'
 ```
 
 That cuts the trace volume by 60-80% on a typical microservice.

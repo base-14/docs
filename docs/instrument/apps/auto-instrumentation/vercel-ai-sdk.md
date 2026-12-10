@@ -795,10 +795,9 @@ has no route:
 ```yaml showLineNumbers title="config/otel-collector.yaml"
 filter/noisy:
   error_mode: ignore
-  traces:
-    span:
-      - 'attributes["url.path"] == "/health"'
-      - 'attributes["url.path"] == "/alive"'
+  trace_conditions:
+    - 'span.attributes["url.path"] == "/health"'
+    - 'span.attributes["url.path"] == "/alive"'
 ```
 
 ### Docker Compose

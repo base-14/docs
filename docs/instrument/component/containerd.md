@@ -335,11 +335,10 @@ service except the two CRI services, and leaves every other metric alone:
 processors:
   filter/grpc_cri_only:
     error_mode: ignore
-    metrics:
-      datapoint:
-        - >-
-          IsMatch(metric.name, "^grpc_server_")
-          and not IsMatch(attributes["grpc_service"], "^runtime\\.v1\\.")
+    metric_conditions:
+      - >-
+        IsMatch(metric.name, "^grpc_server_")
+        and not IsMatch(datapoint.attributes["grpc_service"], "^runtime\\.v1\\.")
 
 service:
   pipelines:

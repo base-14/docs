@@ -521,10 +521,9 @@ receivers:
 processors:
   filter/networkonly:
     error_mode: ignore
-    logs:
-      log_record:
-        - 'resource.attributes["cloud.resource_id"] == nil'
-        - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Nn][Ee][Tt][Ww][Oo][Rr][Kk]/.*")'
+    log_conditions:
+      - 'resource.attributes["cloud.resource_id"] == nil'
+      - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Nn][Ee][Tt][Ww][Oo][Rr][Kk]/.*")'
 
   resource/networklogs:
     attributes:
@@ -673,12 +672,11 @@ the operation name:
 ```yaml
 filter/networkonly:
   error_mode: ignore
-  logs:
-    log_record:
-      - 'resource.attributes["cloud.resource_id"] == nil'
-      - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Nn][Ee][Tt][Ww][Oo][Rr][Kk]/.*")'
-      # Drop everything except associate/disassociate/write/delete ops
-      - 'not IsMatch(attributes["azure.operation.name"], ".*(?i:write|delete|join|action)$")'
+  log_conditions:
+    - 'resource.attributes["cloud.resource_id"] == nil'
+    - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Nn][Ee][Tt][Ww][Oo][Rr][Kk]/.*")'
+    # Drop everything except associate/disassociate/write/delete ops
+    - 'not IsMatch(log.attributes["azure.operation.name"], ".*(?i:write|delete|join|action)$")'
 ```
 
 ### Why not other categories

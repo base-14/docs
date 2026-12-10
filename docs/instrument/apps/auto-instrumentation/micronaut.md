@@ -1151,9 +1151,8 @@ Configure the OTel Collector to drop noisy health check spans:
 processors:
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*health.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*health.*")'
 ```
 
 #### 5. Disable Unused Instrumentation

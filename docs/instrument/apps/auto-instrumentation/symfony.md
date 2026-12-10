@@ -1333,9 +1333,8 @@ Configure the OTel Collector to drop noisy health check spans:
 processors:
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'attributes["http.target"] == "/api/health"'
+    trace_conditions:
+      - 'span.attributes["http.target"] == "/api/health"'
 ```
 
 This keeps your trace data focused on meaningful application traffic.

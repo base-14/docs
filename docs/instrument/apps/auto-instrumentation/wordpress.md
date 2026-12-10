@@ -709,11 +709,10 @@ processors:
   # url.path and user_agent.original before relying on this.
   filter/noise:
     error_mode: ignore
-    traces:
-      span:
-        - 'attributes["url.path"] == "/health"'
-        - 'IsMatch(attributes["user_agent.original"], "^(kube-probe|ELB-HealthChecker|Blackbox).*")'
-        - 'IsMatch(attributes["url.path"], ".*\\.(css|js|png|jpe?g|gif|svg|woff2?|ico)$")'
+    trace_conditions:
+      - 'span.attributes["url.path"] == "/health"'
+      - 'IsMatch(span.attributes["user_agent.original"], "^(kube-probe|ELB-HealthChecker|Blackbox).*")'
+      - 'IsMatch(span.attributes["url.path"], ".*\\.(css|js|png|jpe?g|gif|svg|woff2?|ico)$")'
   batch:
     send_batch_size: 1024
     timeout: 5s

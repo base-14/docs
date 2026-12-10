@@ -1354,9 +1354,8 @@ in the Collector as the example does:
 ```yaml title="config/otel-config.yaml" showLineNumbers
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*/health.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*/health.*")'
 ```
 
 The Collector filter removes the spans but not the metric points, which are

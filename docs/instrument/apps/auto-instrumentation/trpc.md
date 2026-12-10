@@ -532,14 +532,12 @@ processors:
         action: upsert
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*health.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*health.*")'
   filter/logs:
     error_mode: ignore
-    logs:
-      log_record:
-        - 'severity_number < SEVERITY_NUMBER_INFO'
+    log_conditions:
+      - 'log.severity_number < SEVERITY_NUMBER_INFO'
   transform/log_severity:
     error_mode: ignore
     log_statements:
