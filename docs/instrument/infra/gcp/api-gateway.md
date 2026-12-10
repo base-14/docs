@@ -1,7 +1,7 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-api-gateway-telemetry
-title: GCP API Gateway and Self-Managed nginx Monitoring with OpenTelemetry
+title: GCP API Gateway monitoring with OpenTelemetry
 sidebar_label: API Gateway and nginx
 sidebar_position: 7
 description: >

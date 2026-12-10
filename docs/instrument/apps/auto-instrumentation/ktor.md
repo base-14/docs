@@ -1,7 +1,5 @@
 ---
-title:
-  Ktor OpenTelemetry Instrumentation - Java Agent, Exposed ORM & Netty
-  Tracing
+title: Ktor OpenTelemetry Instrumentation
 sidebar_label: Ktor
 sidebar_position: 22
 description:

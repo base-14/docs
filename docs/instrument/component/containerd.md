@@ -1,7 +1,5 @@
 ---
-title: >
-  containerd OpenTelemetry Monitoring - CRI Errors, Image Pulls,
-  Container Resources, and Collector Setup
+title: containerd OpenTelemetry Monitoring
 sidebar_label: containerd
 id: collecting-containerd-telemetry
 sidebar_position: 72

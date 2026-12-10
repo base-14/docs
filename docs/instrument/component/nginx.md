@@ -1,7 +1,5 @@
 ---
-title: >
-  NGINX OpenTelemetry Monitoring - Request Rate, Connection Saturation,
-  and Collector Setup
+title: NGINX OpenTelemetry Monitoring
 sidebar_label: NGINX
 id: collecting-nginx-telemetry
 sidebar_position: 7

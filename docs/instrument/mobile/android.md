@@ -1,5 +1,5 @@
 ---
-title: Android Instrumentation - Native Kotlin RUM with scout-android
+title: Android RUM with scout-android (Kotlin)
 sidebar_label: Android
 sidebar_position: 21
 description:

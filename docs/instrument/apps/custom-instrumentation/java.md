@@ -1,5 +1,5 @@
 ---
-title: Java OpenTelemetry Custom Instrumentation - Spans & Metrics Guide
+title: Java OpenTelemetry Custom Instrumentation
 sidebar_label: Java
 sidebar_position: 3
 description:

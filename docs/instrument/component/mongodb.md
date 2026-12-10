@@ -1,7 +1,5 @@
 ---
-title: >
-  MongoDB OpenTelemetry Monitoring - Operation Latency, Cache Pressure,
-  and Collector Setup
+title: MongoDB OpenTelemetry Monitoring
 sidebar_label: MongoDB
 id: collecting-mongodb-telemetry
 sidebar_position: 4

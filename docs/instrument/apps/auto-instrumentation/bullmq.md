@@ -1,5 +1,5 @@
 ---
-title: BullMQ OpenTelemetry Instrumentation - Job & Queue Tracing
+title: BullMQ OpenTelemetry Instrumentation
 sidebar_label: BullMQ
 sidebar_position: 33
 description:

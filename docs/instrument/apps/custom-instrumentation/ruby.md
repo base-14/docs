@@ -1,5 +1,5 @@
 ---
-title: Ruby OpenTelemetry Custom Instrumentation - Spans & Metrics Guide
+title: Ruby OpenTelemetry Custom Instrumentation
 sidebar_label: Ruby
 sidebar_position: 7
 description:

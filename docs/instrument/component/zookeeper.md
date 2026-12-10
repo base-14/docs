@@ -1,7 +1,5 @@
 ---
-title: >
-  ZooKeeper OpenTelemetry Monitoring - Health, Request Latency,
-  and Collector Setup
+title: ZooKeeper OpenTelemetry Monitoring
 sidebar_label: ZooKeeper
 id: collecting-zookeeper-telemetry
 sidebar_position: 13

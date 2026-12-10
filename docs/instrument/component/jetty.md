@@ -1,7 +1,5 @@
 ---
-title: >
-  Jetty OpenTelemetry Monitoring - Thread Pools, JVM Health,
-  and Collector Setup
+title: Jetty OpenTelemetry Monitoring
 sidebar_label: Jetty
 id: collecting-jetty-telemetry
 sidebar_position: 36

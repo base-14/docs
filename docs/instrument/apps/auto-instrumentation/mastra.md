@@ -1,6 +1,5 @@
 ---
-title:
-  Mastra OpenTelemetry Instrumentation - Agent, Model and Tool Spans
+title: Mastra OpenTelemetry Instrumentation
 sidebar_label: Mastra
 sidebar_position: 7.97
 description:

@@ -1,7 +1,5 @@
 ---
-title: >
-  MariaDB OpenTelemetry Monitoring - Query Throughput, Connections,
-  and Collector Setup
+title: MariaDB OpenTelemetry Monitoring
 sidebar_label: MariaDB
 id: collecting-mariadb-telemetry
 sidebar_position: 38

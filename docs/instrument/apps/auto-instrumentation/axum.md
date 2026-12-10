@@ -1,6 +1,5 @@
 ---
-title:
-  Axum OpenTelemetry Instrumentation - Complete APM Setup Guide
+title: Axum OpenTelemetry Instrumentation
 sidebar_label: Axum
 sidebar_position: 27
 description:

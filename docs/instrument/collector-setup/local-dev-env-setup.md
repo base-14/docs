@@ -1,5 +1,5 @@
 ---
-title: Local Development Environment Setup with OpenTelemetry
+title: Local OpenTelemetry development environment setup
 sidebar_label: Local Dev Setup
 description:
   Set up Scout collector locally for development and testing. Run OpenTelemetry

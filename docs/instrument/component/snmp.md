@@ -1,7 +1,5 @@
 ---
-title: >
-  SNMP OpenTelemetry Monitoring - Routers, UPSes, Linux Hosts, and
-  Collector Setup
+title: "SNMP OpenTelemetry Monitoring: Routers and UPSes"
 sidebar_label: SNMP
 id: collecting-snmp-telemetry
 sidebar_position: 43

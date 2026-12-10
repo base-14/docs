@@ -1,7 +1,7 @@
 ---
 date: 2026-05-06
 id: collecting-azure-service-bus-telemetry
-title: Azure Service Bus Monitoring with OpenTelemetry - Production Wiring for SREs
+title: Azure Service Bus Monitoring with OpenTelemetry
 sidebar_label: Azure Service Bus
 sidebar_position: 5
 description:

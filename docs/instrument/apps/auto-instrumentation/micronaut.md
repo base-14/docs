@@ -1,7 +1,5 @@
 ---
-title:
-  Micronaut OpenTelemetry Instrumentation - Java Agent, Hibernate & Netty
-  Tracing
+title: Micronaut OpenTelemetry Instrumentation
 sidebar_label: Micronaut
 sidebar_position: 19
 description:

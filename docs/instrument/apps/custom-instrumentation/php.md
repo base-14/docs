@@ -1,5 +1,5 @@
 ---
-title: PHP OpenTelemetry Instrumentation - Custom Spans & Metrics Guide
+title: PHP OpenTelemetry Instrumentation
 sidebar_label: PHP
 sidebar_position: 5
 description:

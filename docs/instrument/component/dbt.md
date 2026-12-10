@@ -1,7 +1,5 @@
 ---
-title: >
-  dbt OpenTelemetry Monitoring - Run Outcomes, Model Build Time, Traces,
-  and Collector Setup
+title: "dbt OpenTelemetry monitoring: runs and model builds"
 sidebar_label: dbt
 id: collecting-dbt-telemetry
 sidebar_position: 71

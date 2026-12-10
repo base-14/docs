@@ -1,5 +1,5 @@
 ---
-title: Litestar OpenTelemetry Instrumentation - Async API Tracing
+title: Litestar OpenTelemetry Instrumentation
 sidebar_label: Litestar
 sidebar_position: 5.5
 description:

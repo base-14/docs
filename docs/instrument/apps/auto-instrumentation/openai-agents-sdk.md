@@ -1,6 +1,5 @@
 ---
-title:
-  OpenAI Agents SDK OpenTelemetry - Agent, Model and Tool Spans
+title: OpenAI Agents SDK OpenTelemetry
 sidebar_label: OpenAI Agents SDK
 sidebar_position: 7.9
 description:

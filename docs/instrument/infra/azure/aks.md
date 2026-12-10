@@ -1,7 +1,7 @@
 ---
 date: 2026-05-06
 id: collecting-azure-aks-telemetry
-title: Azure Kubernetes Service Monitoring with OpenTelemetry Operator
+title: AKS monitoring with the OpenTelemetry Operator
 sidebar_label: Azure Kubernetes Service
 sidebar_position: 1
 description:

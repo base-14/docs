@@ -1,5 +1,5 @@
 ---
-title: React Native OpenTelemetry Instrumentation - Mobile RUM and Crash Reporting
+title: React Native OpenTelemetry Instrumentation
 sidebar_label: React Native
 sidebar_position: 26
 description:

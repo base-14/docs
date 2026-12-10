@@ -1,7 +1,5 @@
 ---
-title: >
-  Solr OpenTelemetry Monitoring - Request Latency, Cache Hit Ratio,
-  and Collector Setup
+title: "Solr OpenTelemetry Monitoring: Request Latency"
 sidebar_label: Solr
 id: collecting-solr-telemetry
 sidebar_position: 17

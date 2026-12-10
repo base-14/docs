@@ -1,7 +1,5 @@
 ---
-title: >
-  OpenClaw OpenTelemetry Monitoring - Agent Traces, Token Metrics, and
-  Gateway Logs
+title: OpenClaw OpenTelemetry Monitoring
 sidebar_label: OpenClaw
 id: collecting-openclaw-telemetry
 sidebar_position: 74

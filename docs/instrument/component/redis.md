@@ -1,7 +1,5 @@
 ---
-title: >
-  Redis OpenTelemetry Monitoring - Memory, Keyspace,
-  and Latency Metrics
+title: Redis OpenTelemetry Monitoring
 sidebar_label: Redis
 id: collecting-redis-telemetry
 sidebar_position: 5

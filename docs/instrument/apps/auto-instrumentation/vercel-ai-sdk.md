@@ -1,6 +1,5 @@
 ---
-title:
-  Vercel AI SDK OpenTelemetry Instrumentation - AI SDK 7 Agents and Middleware
+title: Vercel AI SDK OpenTelemetry Instrumentation
 sidebar_label: Vercel AI SDK
 sidebar_position: 8
 description:

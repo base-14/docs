@@ -1,7 +1,5 @@
 ---
-title: >
-  PostgreSQL OpenTelemetry Monitoring - Connections, Transactions,
-  and Collector Setup
+title: PostgreSQL OpenTelemetry Monitoring
 sidebar_label: PostgreSQL Basic
 id: collecting-postgres-telemetry
 sidebar_position: 1

@@ -1,7 +1,7 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-cloud-run-telemetry
-title: Google Cloud Run Monitoring with OpenTelemetry - Traces, Metrics & Logs
+title: Google Cloud Run Monitoring with OpenTelemetry
 sidebar_label: Cloud Run
 sidebar_position: 9
 description: >

@@ -1,7 +1,7 @@
 ---
 date: 2026-05-06
 id: collecting-azure-application-gateway-telemetry
-title: Azure Application Gateway Monitoring with OpenTelemetry - Production Wiring for SREs
+title: Azure Application Gateway OpenTelemetry monitoring
 sidebar_label: Azure Application Gateway
 sidebar_position: 7
 description: >-

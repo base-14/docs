@@ -1,7 +1,7 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-pubsub-telemetry
-title: Google Cloud Pub/Sub Monitoring with OpenTelemetry - Backlog and Delivery
+title: Google Cloud Pub/Sub Monitoring with OpenTelemetry
 sidebar_label: Pub/Sub
 sidebar_position: 8
 description: >

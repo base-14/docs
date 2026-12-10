@@ -1,5 +1,5 @@
 ---
-title: Python OpenTelemetry Custom Instrumentation - Spans & Metrics
+title: Python OpenTelemetry Custom Instrumentation
 sidebar_label: Python
 sidebar_position: 6
 description:

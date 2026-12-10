@@ -1,7 +1,5 @@
 ---
-title: >
-  Varnish OpenTelemetry Monitoring - Cache Hit Ratio, Backend Health,
-  and Collector Setup
+title: Varnish OpenTelemetry Monitoring
 sidebar_label: Varnish
 id: collecting-varnish-telemetry
 sidebar_position: 42

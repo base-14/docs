@@ -1,6 +1,5 @@
 ---
-title:
-  Agent Approval Gates with OpenTelemetry - Tracing Human-in-the-Loop Agents
+title: Agent Approval Gates with OpenTelemetry
 sidebar_label: Agent Approval Gates
 sidebar_position: 1
 slug: /guides/ai-observability/agent-approval-gates

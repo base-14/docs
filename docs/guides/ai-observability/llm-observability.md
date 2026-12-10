@@ -1,6 +1,5 @@
 ---
-title:
-  LLM Observability with OpenTelemetry - Unified AI Application Tracing Guide
+title: LLM Observability with OpenTelemetry
 sidebar_label: LLM Observability
 sidebar_position: 8
 description:

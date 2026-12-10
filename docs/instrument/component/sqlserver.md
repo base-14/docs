@@ -1,7 +1,5 @@
 ---
-title: >
-  SQL Server OpenTelemetry Monitoring - Batch Throughput, Locks,
-  and Buffer Cache Metrics
+title: SQL Server OpenTelemetry Monitoring
 sidebar_label: SQL Server
 id: collecting-sqlserver-telemetry
 description: >

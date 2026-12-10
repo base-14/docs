@@ -1,7 +1,5 @@
 ---
-title: >
-  PostgreSQL Advanced OpenTelemetry Monitoring with pgdashex - Query Stats,
-  Replication, and Table Metrics
+title: Advanced PostgreSQL monitoring with pgdashex
 sidebar_label: PostgreSQL Advanced
 id: collecting-postgres-advanced-telemetry
 sidebar_position: 2

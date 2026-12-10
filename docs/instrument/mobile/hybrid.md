@@ -1,5 +1,5 @@
 ---
-title: Hybrid Instrumentation - Native + Flutter RUM in one session
+title: "Hybrid RUM: native and Flutter in one session"
 sidebar_label: Hybrid (Native + Flutter)
 sidebar_position: 27
 description:

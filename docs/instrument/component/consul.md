@@ -1,7 +1,5 @@
 ---
-title: >
-  Consul OpenTelemetry Monitoring - Raft Consensus, Service Catalog,
-  and Collector Setup
+title: Consul OpenTelemetry Monitoring
 sidebar_label: Consul
 id: collecting-consul-telemetry
 sidebar_position: 18

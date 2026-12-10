@@ -1,7 +1,7 @@
 ---
 date: 2026-09-02
 id: gcp-monitoring-overview
-title: GCP Monitoring with OpenTelemetry - Architecture for base14 Scout
+title: GCP Monitoring with OpenTelemetry
 sidebar_label: Overview
 sidebar_position: 1
 description: >

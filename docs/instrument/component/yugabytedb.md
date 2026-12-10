@@ -1,7 +1,5 @@
 ---
-title: >
-  YugabyteDB OpenTelemetry Monitoring - Tablet-Server Liveness, Clock Skew,
-  and Collector Setup
+title: YugabyteDB OpenTelemetry Monitoring
 sidebar_label: YugabyteDB
 id: collecting-yugabytedb-telemetry
 sidebar_position: 53

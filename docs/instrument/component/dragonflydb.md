@@ -1,7 +1,5 @@
 ---
-title: >
-  DragonflyDB OpenTelemetry Monitoring - Command Throughput, Cache Hit
-  Ratio, and Collector Setup
+title: DragonflyDB OpenTelemetry Monitoring
 sidebar_label: DragonflyDB
 id: collecting-dragonflydb-telemetry
 sidebar_position: 56

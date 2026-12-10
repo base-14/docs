@@ -1,7 +1,7 @@
 ---
 date: 2026-05-14
 id: collecting-azure-database-for-postgresql-telemetry
-title: Azure Database for PostgreSQL Monitoring with OpenTelemetry - Platform Metrics, In-Database, and Resource Logs
+title: Azure Database for PostgreSQL OpenTelemetry metrics
 sidebar_label: Database for PostgreSQL
 description:
   Azure Database for PostgreSQL Flexible Server observability with

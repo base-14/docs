@@ -1,5 +1,5 @@
 ---
-title: Kotlin Multiplatform Instrumentation - RUM with scout-kmp
+title: Kotlin Multiplatform Instrumentation
 sidebar_label: Kotlin Multiplatform
 sidebar_position: 23
 description:

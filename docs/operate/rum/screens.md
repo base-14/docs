@@ -1,5 +1,5 @@
 ---
-title: RUM Screens - Load Time, Frame Rendering, Jank, and Memory
+title: "RUM Screens: Load Time, Frame Rendering and Jank"
 sidebar_label: Screens
 sidebar_position: 7
 description:

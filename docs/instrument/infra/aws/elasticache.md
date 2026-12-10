@@ -1,7 +1,7 @@
 ---
 date: 2025-04-28
 id: collecting-aws-elasticache-telemetry
-title: AWS ElastiCache Monitoring with OpenTelemetry - Redis & Memcached Metrics
+title: AWS ElastiCache Monitoring with OpenTelemetry
 sidebar_label: AWS ElastiCache
 sidebar_position: 4
 description:

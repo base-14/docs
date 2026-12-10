@@ -1,5 +1,5 @@
 ---
-title: k8X Namespaces - Resource Commitment, Requests, and Quotas
+title: "k8X Namespaces: Resource Commitment and Requests"
 sidebar_label: Namespaces
 sidebar_position: 5
 description:

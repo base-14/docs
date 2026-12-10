@@ -1,7 +1,5 @@
 ---
-title: >
-  Pulsar OpenTelemetry Monitoring - Broker Throughput, Message Backlog,
-  and Collector Setup
+title: Pulsar OpenTelemetry Monitoring
 sidebar_label: Pulsar
 id: collecting-pulsar-telemetry
 sidebar_position: 31

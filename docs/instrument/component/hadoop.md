@@ -1,7 +1,5 @@
 ---
-title: >
-  Hadoop OpenTelemetry Monitoring - HDFS Block Health, Capacity,
-  and Collector Setup
+title: Hadoop OpenTelemetry Monitoring
 sidebar_label: Hadoop
 id: collecting-hadoop-telemetry
 sidebar_position: 51

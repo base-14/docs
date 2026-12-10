@@ -1,7 +1,5 @@
 ---
-title: >
-  Redpanda OpenTelemetry Monitoring - Kafka Throughput, Partition
-  Health, and Collector Setup
+title: Redpanda OpenTelemetry Monitoring
 sidebar_label: Redpanda
 id: collecting-redpanda-telemetry
 sidebar_position: 67

@@ -1,7 +1,5 @@
 ---
-title: >
-  MinIO OpenTelemetry Monitoring - S3 Request Rate, Cluster Capacity,
-  and Drive Health
+title: MinIO OpenTelemetry Monitoring
 sidebar_label: MinIO
 id: collecting-minio-telemetry
 sidebar_position: 26

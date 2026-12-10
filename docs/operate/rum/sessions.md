@@ -1,5 +1,5 @@
 ---
-title: RUM Sessions - Event Timelines for Individual User Sessions
+title: "RUM Sessions: event timelines per user session"
 sidebar_label: Sessions
 sidebar_position: 6
 description:

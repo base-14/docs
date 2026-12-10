@@ -1,7 +1,5 @@
 ---
-title: >
-  Jenkins OpenTelemetry Monitoring - Build Results, Executor Usage,
-  and Queue Depth
+title: Jenkins OpenTelemetry Monitoring
 sidebar_label: Jenkins
 id: collecting-jenkins-telemetry
 sidebar_position: 39

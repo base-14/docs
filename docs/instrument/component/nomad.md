@@ -1,7 +1,5 @@
 ---
-title: >
-  Nomad OpenTelemetry Monitoring - Raft Consensus, Scheduler,
-  and Collector Setup
+title: Nomad OpenTelemetry Monitoring
 sidebar_label: Nomad
 id: collecting-nomad-telemetry
 sidebar_position: 29

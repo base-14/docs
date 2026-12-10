@@ -1,6 +1,5 @@
 ---
-title:
-  Strands Agents OpenTelemetry - Agent, Model and Tool Spans
+title: "Strands Agents OpenTelemetry: agent and tool spans"
 sidebar_label: Strands Agents
 sidebar_position: 7.7
 description:

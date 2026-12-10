@@ -1,7 +1,7 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-load-balancing-telemetry
-title: Google Cloud Load Balancing Monitoring with OpenTelemetry
+title: Google Cloud Load Balancing OpenTelemetry metrics
 sidebar_label: Cloud Load Balancing
 sidebar_position: 6
 description: >

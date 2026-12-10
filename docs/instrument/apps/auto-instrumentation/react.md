@@ -1,5 +1,5 @@
 ---
-title: React OpenTelemetry Instrumentation - Browser Tracing & Web Vitals
+title: React OpenTelemetry Instrumentation
 sidebar_label: React
 sidebar_position: 17
 description:

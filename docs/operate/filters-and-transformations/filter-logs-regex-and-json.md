@@ -1,7 +1,7 @@
 ---
 date: 2025-06-19
 id: filtering-logs-based-on-regex-and-attributes
-title: Filtering Logs Using Regex and Attribute-Based Conditions
+title: Filter logs with regex and attribute conditions
 description:
   Filter logs using regex patterns and JSON attribute conditions in
   OpenTelemetry pipelines. Drop or keep logs based on pattern matching and

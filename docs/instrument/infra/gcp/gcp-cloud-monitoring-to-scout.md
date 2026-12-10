@@ -1,7 +1,7 @@
 ---
 date: 2026-08-18
 id: gcp-cloud-monitoring-to-scout
-title: Sending GCP Managed Service Metrics to Scout with OpenTelemetry
+title: GCP Cloud Monitoring metrics to Scout
 sidebar_label: GCP Cloud Monitoring
 sidebar_position: 2
 description: >

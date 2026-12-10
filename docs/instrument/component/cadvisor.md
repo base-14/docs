@@ -1,7 +1,5 @@
 ---
-title: >
-  cAdvisor OpenTelemetry Monitoring - Per-Container CPU, Memory,
-  OOM Events, and Collector Setup
+title: cAdvisor OpenTelemetry Monitoring
 sidebar_label: cAdvisor
 id: collecting-cadvisor-telemetry
 sidebar_position: 48

@@ -1,7 +1,7 @@
 ---
 date: 2026-07-07
 id: aws-cloudwatch-overview
-title: AWS CloudWatch to base14 Scout - Push and Pull Approaches Compared
+title: AWS CloudWatch to base14 Scout
 sidebar_label: Overview
 sidebar_position: 1
 description:

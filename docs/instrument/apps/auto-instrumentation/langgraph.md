@@ -1,6 +1,5 @@
 ---
-title:
-  LangGraph OpenTelemetry Instrumentation - Node Spans and GenAI SDK Tracing
+title: LangGraph OpenTelemetry Instrumentation
 sidebar_label: LangGraph
 sidebar_position: 6
 description:

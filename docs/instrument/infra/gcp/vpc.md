@@ -1,7 +1,7 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-vpc-telemetry
-title: Google Cloud VPC Monitoring with OpenTelemetry - Flow Logs and Cloud NAT
+title: Google Cloud VPC Monitoring with OpenTelemetry
 sidebar_label: VPC
 sidebar_position: 10
 description: >

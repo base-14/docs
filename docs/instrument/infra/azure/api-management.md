@@ -1,7 +1,7 @@
 ---
 date: 2026-05-07
 id: collecting-azure-api-management-telemetry
-title: Azure API Management Monitoring with OpenTelemetry - Gateway Latency, Request Counts, and Backend Health
+title: Azure API Management Monitoring with OpenTelemetry
 sidebar_label: Azure API Management
 sidebar_position: 12
 description:

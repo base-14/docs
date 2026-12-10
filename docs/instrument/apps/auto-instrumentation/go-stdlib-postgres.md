@@ -1,5 +1,5 @@
 ---
-title: Go stdlib OpenTelemetry Instrumentation - net/http + pgx
+title: Go stdlib OpenTelemetry Instrumentation
 sidebar_label: Go stdlib + Postgres
 sidebar_position: 23.5
 description:

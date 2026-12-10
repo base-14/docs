@@ -1,7 +1,5 @@
 ---
-title: >
-  CRI-O OpenTelemetry Monitoring - CRI Errors, Image Pulls, OOM Kills,
-  Traces, and Collector Setup
+title: CRI-O OpenTelemetry Monitoring
 sidebar_label: CRI-O
 id: collecting-crio-telemetry
 sidebar_position: 78

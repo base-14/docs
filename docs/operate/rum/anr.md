@@ -1,5 +1,5 @@
 ---
-title: RUM ANR - Frozen UI Events Grouped by Screen and Thread
+title: "RUM ANR: Frozen UI Events Grouped by Screen"
 sidebar_label: ANR
 sidebar_position: 5
 description:

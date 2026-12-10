@@ -1,5 +1,5 @@
 ---
-title: APM Service Map - Service Dependencies and Connection Health
+title: "APM Service Map: Service Dependencies"
 sidebar_label: Service Map
 sidebar_position: 4
 description:

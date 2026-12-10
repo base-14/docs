@@ -1,7 +1,5 @@
 ---
-title: >
-  CI/CD Observability - Monitor Your Pipelines with
-  OpenTelemetry
+title: CI/CD observability with OpenTelemetry
 sidebar_label: CI/CD Observability
 description:
   Monitor CI/CD pipelines with OpenTelemetry. Trace GitHub

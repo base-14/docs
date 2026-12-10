@@ -1,7 +1,5 @@
 ---
-title: >
-  HAProxy OpenTelemetry Monitoring - Request Rates, Backend Health,
-  and Collector Setup
+title: HAProxy OpenTelemetry Monitoring
 sidebar_label: HAProxy
 id: collecting-haproxy-telemetry
 sidebar_position: 12

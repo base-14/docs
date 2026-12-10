@@ -1,7 +1,5 @@
 ---
-title: >
-  ScyllaDB OpenTelemetry Monitoring - CQL Throughput, Coordinator
-  Latency, and Collector Setup
+title: ScyllaDB OpenTelemetry Monitoring
 sidebar_label: ScyllaDB
 id: collecting-scylladb-telemetry
 sidebar_position: 55

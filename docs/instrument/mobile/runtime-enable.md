@@ -1,5 +1,5 @@
 ---
-title: Turning RUM Off at Runtime - a kill switch for Scout RUM
+title: "Turning RUM off at runtime: a kill switch"
 sidebar_label: Turning RUM Off at Runtime
 sidebar_position: 29
 description:

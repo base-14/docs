@@ -1,6 +1,6 @@
 ---
 id: aws-monitoring-overview
-title: AWS Monitoring with base14 Scout - Metrics, Logs, and Traces
+title: AWS Monitoring with base14 Scout
 sidebar_label: Overview
 description:
   Send AWS telemetry to base14 Scout with OpenTelemetry. CloudWatch metrics

@@ -1,5 +1,5 @@
 ---
-title: OpenTelemetry JavaScript Browser Instrumentation - Manual Tracing Guide
+title: OpenTelemetry JavaScript Browser Instrumentation
 sidebar_label: Browser JavaScript
 sidebar_position: 0
 description:

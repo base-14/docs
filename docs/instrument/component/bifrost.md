@@ -1,7 +1,5 @@
 ---
-title: >
-  Bifrost OpenTelemetry Monitoring - LLM Gateway Requests, Tokens,
-  and Collector Setup
+title: Bifrost OpenTelemetry Monitoring
 sidebar_label: Bifrost
 id: collecting-bifrost-telemetry
 sidebar_position: 66

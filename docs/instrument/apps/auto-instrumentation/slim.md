@@ -1,6 +1,5 @@
 ---
-title:
-  Slim Framework OpenTelemetry Instrumentation - Complete APM Setup Guide
+title: Slim Framework OpenTelemetry Instrumentation
 sidebar_label: Slim
 sidebar_position: 30
 description:

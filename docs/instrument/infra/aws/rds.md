@@ -1,7 +1,7 @@
 ---
 date: 2025-04-26
 id: collecting-aws-rds-postgres-telemetry
-title: AWS RDS PostgreSQL Monitoring with OpenTelemetry - Metrics, Logs & Alerts
+title: AWS RDS PostgreSQL Monitoring with OpenTelemetry
 sidebar_label: AWS RDS
 sidebar_position: 2
 description:

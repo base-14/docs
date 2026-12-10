@@ -1,6 +1,5 @@
 ---
-title:
-  Pydantic AI Temporal Tracing with OpenTelemetry - Replay-Safe Spans
+title: Pydantic AI Temporal Tracing with OpenTelemetry
 sidebar_label: Pydantic AI on Temporal
 sidebar_position: 7.6
 description:

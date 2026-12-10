@@ -1,5 +1,5 @@
 ---
-title: Sending RUM Data to base14 - OpenTelemetry Integration Guide
+title: Sending RUM data to base14 with OpenTelemetry
 sidebar_label: Sending RUM Data (OTel)
 sidebar_position: 30
 description:

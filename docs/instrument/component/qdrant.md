@@ -1,7 +1,5 @@
 ---
-title: >
-  Qdrant OpenTelemetry Monitoring - Search Latency, Collection Points,
-  and Collector Setup
+title: Qdrant OpenTelemetry Monitoring
 sidebar_label: Qdrant
 id: collecting-qdrant-telemetry
 sidebar_position: 61

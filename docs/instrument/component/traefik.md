@@ -1,7 +1,5 @@
 ---
-title: >
-  Traefik OpenTelemetry Monitoring - Request Rates, Edge Latency,
-  and Collector Setup
+title: Traefik OpenTelemetry Monitoring
 sidebar_label: Traefik
 id: collecting-traefik-telemetry
 sidebar_position: 24

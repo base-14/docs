@@ -1,6 +1,5 @@
 ---
-title:
-  AI Observability Overview - LLM and Agent Instrumentation with OpenTelemetry
+title: "AI observability: LLM and agent tracing"
 sidebar_label: AI Observability
 sidebar_position: 8
 description:

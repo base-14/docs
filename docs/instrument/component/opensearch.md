@@ -1,7 +1,5 @@
 ---
-title: >
-  OpenSearch OpenTelemetry Monitoring - Cluster Health, Search Latency,
-  and JVM Heap
+title: OpenSearch OpenTelemetry Monitoring
 sidebar_label: OpenSearch
 id: collecting-opensearch-telemetry
 sidebar_position: 27

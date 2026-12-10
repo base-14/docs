@@ -1,6 +1,5 @@
 ---
-title:
-  LlamaIndex OpenTelemetry Instrumentation - GenAI SDK Tracing for LLM Calls
+title: LlamaIndex OpenTelemetry Instrumentation
 sidebar_label: LlamaIndex
 sidebar_position: 7
 description:

@@ -1,5 +1,5 @@
 ---
-title: Elixir Phoenix OpenTelemetry Instrumentation - Complete APM Setup Guide
+title: Elixir Phoenix OpenTelemetry Instrumentation
 sidebar_label: Elixir Phoenix
 sidebar_position: 32
 description:

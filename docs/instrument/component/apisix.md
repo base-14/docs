@@ -1,7 +1,5 @@
 ---
-title: >
-  Apache APISIX OpenTelemetry Monitoring - Route Status, Upstream Health,
-  and AI Token Metrics
+title: Apache APISIX OpenTelemetry Monitoring
 sidebar_label: Apache APISIX
 id: collecting-apisix-telemetry
 sidebar_position: 79

@@ -1,5 +1,5 @@
 ---
-title: tRPC OpenTelemetry Instrumentation - Prisma & PostgreSQL Tracing
+title: tRPC OpenTelemetry Instrumentation
 sidebar_label: tRPC
 sidebar_position: 15
 description:

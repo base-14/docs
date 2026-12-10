@@ -1,7 +1,5 @@
 ---
-title: >
-  CockroachDB OpenTelemetry Monitoring - Node Liveness, Range Health,
-  and Collector Setup
+title: CockroachDB OpenTelemetry Monitoring
 sidebar_label: CockroachDB
 id: collecting-cockroachdb-telemetry
 sidebar_position: 50

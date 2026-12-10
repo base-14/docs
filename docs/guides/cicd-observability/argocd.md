@@ -1,7 +1,5 @@
 ---
-title: >
-  Argo CD OpenTelemetry Monitoring - Sync Status, Health, Reconciliation,
-  Git Operations, and Collector Setup
+title: Argo CD OpenTelemetry Monitoring
 sidebar_label: ArgoCD
 id: collecting-argocd-telemetry
 sidebar_position: 2

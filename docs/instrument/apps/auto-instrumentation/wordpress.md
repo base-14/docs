@@ -1,5 +1,5 @@
 ---
-title: WordPress OpenTelemetry Instrumentation - Self-Hosted
+title: WordPress OpenTelemetry Instrumentation
 sidebar_label: WordPress
 sidebar_position: 30.5
 description:

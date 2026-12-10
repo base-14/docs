@@ -1,7 +1,5 @@
 ---
-title: >
-  Temporal OpenTelemetry Monitoring - Persistence Latency, Task Queues,
-  and Collector Setup
+title: Temporal OpenTelemetry Monitoring
 sidebar_label: Temporal
 id: collecting-temporal-telemetry
 sidebar_position: 20

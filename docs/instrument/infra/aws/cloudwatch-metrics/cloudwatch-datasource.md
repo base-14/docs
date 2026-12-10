@@ -1,7 +1,7 @@
 ---
 date: 2026-07-07
 id: querying-aws-cloudwatch-metrics-datasource
-title: Query AWS CloudWatch in base14 Scout with the CloudWatch Datasource
+title: Query CloudWatch in Scout with the datasource
 sidebar_label: CloudWatch Datasource
 sidebar_position: 5
 description:

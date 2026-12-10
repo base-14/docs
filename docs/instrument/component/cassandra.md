@@ -1,7 +1,5 @@
 ---
-title: >
-  Cassandra OpenTelemetry Monitoring - Client Request Latency,
-  Compaction, and Collector Setup
+title: Cassandra OpenTelemetry Monitoring
 sidebar_label: Cassandra
 id: collecting-cassandra-telemetry
 description: >

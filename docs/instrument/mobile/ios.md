@@ -1,5 +1,5 @@
 ---
-title: iOS Instrumentation - Native Swift RUM with scout-ios
+title: iOS RUM with scout-ios (Swift)
 sidebar_label: iOS
 sidebar_position: 22
 description:

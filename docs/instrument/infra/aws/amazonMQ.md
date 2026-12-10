@@ -1,7 +1,7 @@
 ---
 date: 2025-04-27
 id: collecting-aws-amazon-mq-telemetry
-title: AWS Amazon MQ Monitoring - ActiveMQ & RabbitMQ Metrics via CloudWatch
+title: "Amazon MQ monitoring: ActiveMQ and RabbitMQ"
 sidebar_label: AWS Amazon MQ
 sidebar_position: 5
 description:

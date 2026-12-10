@@ -1,7 +1,7 @@
 ---
 date: 2026-05-06
 id: collecting-azure-front-door-telemetry
-title: Azure Front Door Monitoring with OpenTelemetry - Production Wiring for SREs
+title: Azure Front Door Monitoring with OpenTelemetry
 sidebar_label: Azure Front Door
 sidebar_position: 6
 description: >-

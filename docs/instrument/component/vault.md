@@ -1,7 +1,5 @@
 ---
-title: >
-  Vault OpenTelemetry Monitoring - Seal State, Token Lifecycle,
-  and Collector Setup
+title: Vault OpenTelemetry Monitoring
 sidebar_label: Vault
 id: collecting-vault-telemetry
 sidebar_position: 19

@@ -1,5 +1,5 @@
 ---
-title: Node.js OpenTelemetry Custom Instrumentation - Spans & Metrics
+title: Node.js OpenTelemetry Custom Instrumentation
 sidebar_label: Node.js
 sidebar_position: 4
 description:

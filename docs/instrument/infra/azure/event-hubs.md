@@ -1,7 +1,7 @@
 ---
 date: 2026-05-06
 id: collecting-azure-event-hubs-telemetry
-title: Azure Event Hubs Monitoring with OpenTelemetry - Throughput, Connections, and Capture
+title: Azure Event Hubs Monitoring with OpenTelemetry
 sidebar_label: Azure Event Hubs
 sidebar_position: 11
 description:

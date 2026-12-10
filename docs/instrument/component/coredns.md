@@ -1,7 +1,5 @@
 ---
-title: >
-  CoreDNS OpenTelemetry Monitoring - Query Rates, SERVFAIL, Upstream
-  Health, and Cache
+title: CoreDNS OpenTelemetry Monitoring
 sidebar_label: CoreDNS
 id: collecting-coredns-telemetry
 sidebar_position: 81

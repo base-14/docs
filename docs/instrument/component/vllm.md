@@ -1,7 +1,5 @@
 ---
-title: >
-  vLLM OpenTelemetry Monitoring - KV-Cache Usage, Request Queueing,
-  and Collector Setup
+title: "vLLM OpenTelemetry Monitoring: KV-Cache Usage"
 sidebar_label: vLLM
 id: collecting-vllm-telemetry
 sidebar_position: 57

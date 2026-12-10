@@ -1,7 +1,5 @@
 ---
-title: >
-  Memcached OpenTelemetry Monitoring - Hit Ratio, Evictions,
-  and Collector Setup
+title: Memcached OpenTelemetry Monitoring
 sidebar_label: Memcached
 id: collecting-memcached-telemetry
 sidebar_position: 9

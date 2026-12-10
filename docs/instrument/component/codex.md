@@ -1,6 +1,5 @@
 ---
-title: >
-  OpenAI Codex CLI OpenTelemetry Monitoring - Traces, Metrics and Logs
+title: OpenAI Codex CLI OpenTelemetry Monitoring
 sidebar_label: Codex CLI
 id: collecting-codex-telemetry
 sidebar_position: 76

@@ -1,5 +1,5 @@
 ---
-title: k8X Workloads - Pods, Rollouts, Restarts, and Ownership
+title: "k8X Workloads: Pods, Rollouts and Restarts"
 sidebar_label: Workloads
 sidebar_position: 6
 description:

@@ -1,7 +1,5 @@
 ---
-title: >
-  Hatchet OpenTelemetry Monitoring - Task Outcomes, Queue Backlog,
-  and Collector Setup
+title: Hatchet OpenTelemetry Monitoring
 sidebar_label: Hatchet
 id: collecting-hatchet-telemetry
 sidebar_position: 64

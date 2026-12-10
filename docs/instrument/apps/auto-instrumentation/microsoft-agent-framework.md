@@ -1,6 +1,5 @@
 ---
-title:
-  Microsoft Agent Framework OpenTelemetry - Agent, Chat and Tool Spans
+title: Microsoft Agent Framework OpenTelemetry
 sidebar_label: Microsoft Agent Framework
 sidebar_position: 7.85
 description:

@@ -1,6 +1,5 @@
 ---
-title:
-  Component Monitoring Overview - OpenTelemetry Collector Setup
+title: Component monitoring with OpenTelemetry
 sidebar_label: Overview
 sidebar_position: 0
 description:

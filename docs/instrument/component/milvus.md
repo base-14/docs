@@ -1,7 +1,5 @@
 ---
-title: >
-  Milvus OpenTelemetry Monitoring - Search Latency, Ingestion Lag,
-  and Collector Setup
+title: Milvus OpenTelemetry Monitoring
 sidebar_label: Milvus
 id: collecting-milvus-telemetry
 sidebar_position: 62

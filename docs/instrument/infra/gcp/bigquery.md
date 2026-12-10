@@ -1,7 +1,7 @@
 ---
 date: 2026-10-15
 id: collecting-gcp-bigquery-telemetry
-title: BigQuery Monitoring with OpenTelemetry - Audit Logs, Metrics & Alerts
+title: BigQuery Monitoring with OpenTelemetry
 sidebar_label: BigQuery
 sidebar_position: 11
 description: >

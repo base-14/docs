@@ -1,7 +1,5 @@
 ---
-title: >
-  IIS OpenTelemetry Monitoring - Request Rates, W3C Access Logs,
-  and HTTP Semantic Conventions
+title: "IIS OpenTelemetry monitoring: requests and logs"
 sidebar_label: IIS (Windows)
 id: collecting-iis-telemetry
 sidebar_position: 45

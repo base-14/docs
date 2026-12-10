@@ -1,5 +1,5 @@
 ---
-title: Next.js OpenTelemetry - Direct OTLP to Scout, No Collector
+title: "Next.js OpenTelemetry: Direct OTLP to Scout"
 sidebar_label: Next.js
 sidebar_position: 12
 description:

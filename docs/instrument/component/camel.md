@@ -1,7 +1,5 @@
 ---
-title: >
-  Apache Camel OpenTelemetry Monitoring - Exchange Throughput, Failure
-  Rate, and Collector Setup
+title: Apache Camel OpenTelemetry Monitoring
 sidebar_label: Apache Camel
 id: collecting-camel-telemetry
 sidebar_position: 52

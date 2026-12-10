@@ -1,7 +1,5 @@
 ---
-title: >
-  Tomcat OpenTelemetry Monitoring - Request Rates, Thread Pools,
-  and Collector Setup
+title: Tomcat OpenTelemetry Monitoring
 sidebar_label: Tomcat
 id: collecting-tomcat-telemetry
 sidebar_position: 33

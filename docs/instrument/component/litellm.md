@@ -1,7 +1,5 @@
 ---
-title: >
-  LiteLLM Gateway OpenTelemetry Monitoring - Deployment Health, Token Spend,
-  and Collector Setup
+title: LiteLLM Gateway OpenTelemetry Monitoring
 sidebar_label: LiteLLM Gateway
 id: collecting-litellm-telemetry
 sidebar_position: 58

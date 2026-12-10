@@ -1,7 +1,7 @@
 ---
 date: 2026-05-09
 id: collecting-azure-key-vault-telemetry
-title: Azure Key Vault Monitoring with OpenTelemetry - API Latency, Throttling Saturation, and Per-Secret Audit Forensics
+title: Azure Key Vault Monitoring with OpenTelemetry
 sidebar_label: Azure Key Vault
 sidebar_position: 14
 description:

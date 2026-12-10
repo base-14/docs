@@ -1,5 +1,5 @@
 ---
-title: Next.js Full-Stack OpenTelemetry - Browser and Server
+title: Next.js Full-Stack OpenTelemetry
 sidebar_label: Next.js (Full-Stack)
 sidebar_position: 12.5
 description:

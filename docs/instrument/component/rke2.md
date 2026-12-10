@@ -1,7 +1,5 @@
 ---
-title: >
-  RKE2 OpenTelemetry Monitoring - API Server, Kubelet, Supervisor,
-  Certificates, etcd, and Collector Setup
+title: "RKE2 OpenTelemetry monitoring: API server and etcd"
 sidebar_label: RKE2
 id: collecting-rke2-telemetry
 sidebar_position: 77

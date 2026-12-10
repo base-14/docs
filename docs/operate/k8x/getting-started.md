@@ -1,5 +1,5 @@
 ---
-title: Getting Started with k8X - Clusters, Filters, and Thresholds
+title: "Getting Started with k8X: Clusters and Filters"
 sidebar_label: Getting Started
 sidebar_position: 1
 description:

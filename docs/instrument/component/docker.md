@@ -1,7 +1,5 @@
 ---
-title: >
-  Docker OpenTelemetry Monitoring - Container CPU, Memory, Network,
-  and Collector Setup
+title: Docker OpenTelemetry Monitoring
 sidebar_label: Docker Engine
 id: collecting-docker-telemetry
 sidebar_position: 32

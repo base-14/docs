@@ -1,7 +1,5 @@
 ---
-title: >
-  Kafka OpenTelemetry Monitoring - Consumer Lag, Partition Offsets,
-  and Collector Setup
+title: Kafka OpenTelemetry Monitoring
 sidebar_label: Kafka
 id: collecting-kafka-telemetry
 sidebar_position: 14

@@ -1,6 +1,5 @@
 ---
-title:
-  ASP.NET Core OpenTelemetry Instrumentation - Complete APM Setup Guide
+title: ASP.NET Core OpenTelemetry Instrumentation
 sidebar_label: ASP.NET Core
 sidebar_position: 31
 description:

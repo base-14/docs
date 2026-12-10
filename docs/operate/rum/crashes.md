@@ -1,5 +1,5 @@
 ---
-title: RUM Crashes - Symbolicated Stack Traces and Affected Users
+title: "RUM Crashes: Symbolicated Stack Traces"
 sidebar_label: Crashes
 sidebar_position: 3
 description:

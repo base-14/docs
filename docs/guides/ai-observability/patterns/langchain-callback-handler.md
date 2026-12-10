@@ -1,6 +1,5 @@
 ---
-title:
-  LangChain Callback Handler for OpenTelemetry - Writing Your Own GenAI Spans
+title: LangChain Callback Handler for OpenTelemetry
 sidebar_label: LangChain Callback Handler
 sidebar_position: 2
 slug: /guides/ai-observability/langchain-callback-handler

@@ -1,7 +1,5 @@
 ---
-title: >
-  ActiveMQ OpenTelemetry Monitoring - Queue Depth, Message Rates,
-  and Collector Setup
+title: ActiveMQ OpenTelemetry Monitoring
 sidebar_label: ActiveMQ
 id: collecting-activemq-telemetry
 sidebar_position: 35

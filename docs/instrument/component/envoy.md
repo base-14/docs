@@ -1,7 +1,5 @@
 ---
-title: >
-  Envoy OpenTelemetry Monitoring - Downstream Requests, Upstream Health,
-  and Collector Setup
+title: Envoy OpenTelemetry Monitoring
 sidebar_label: Envoy
 id: collecting-envoy-telemetry
 sidebar_position: 25

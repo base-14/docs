@@ -1,6 +1,6 @@
 ---
 id: aws-radar
-title: Scout AWS Radar - resource inventory and cost metrics
+title: "Scout AWS Radar: resource inventory and cost"
 sidebar_label: AWS Radar
 sidebar_position: 8
 description:

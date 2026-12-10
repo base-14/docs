@@ -1,7 +1,7 @@
 ---
 date: 2026-05-10
 id: collecting-azure-compute-telemetry
-title: Azure Compute Monitoring with OpenTelemetry - VMs, VM Scale Sets, and Managed Disks
+title: Azure Compute Monitoring with OpenTelemetry
 sidebar_label: Azure Compute
 sidebar_position: 15
 description:

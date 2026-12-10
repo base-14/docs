@@ -1,5 +1,5 @@
 ---
-title: APM Services and Operations - RED Metrics and Occurrences
+title: "APM Services and Operations: RED Metrics"
 sidebar_label: Services
 sidebar_position: 3
 description:

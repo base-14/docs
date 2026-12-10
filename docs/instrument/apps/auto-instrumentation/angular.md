@@ -1,5 +1,5 @@
 ---
-title: Angular OpenTelemetry - Browser Traces, Metrics, Logs
+title: "Angular OpenTelemetry: Browser Traces and Metrics"
 sidebar_label: Angular
 sidebar_position: 14
 description:

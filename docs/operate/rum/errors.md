@@ -1,5 +1,5 @@
 ---
-title: RUM Errors - Non-Fatal Error Groups, Traces, and Breadcrumbs
+title: "RUM Errors: Non-Fatal Error Groups and Traces"
 sidebar_label: Errors
 sidebar_position: 4
 description:

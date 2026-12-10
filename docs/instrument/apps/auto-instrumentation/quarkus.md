@@ -1,5 +1,5 @@
 ---
-title: Quarkus OpenTelemetry Instrumentation - Native Image & REST Tracing
+title: Quarkus OpenTelemetry Instrumentation
 sidebar_label: Quarkus
 sidebar_position: 18
 description:

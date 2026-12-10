@@ -1,7 +1,5 @@
 ---
-title: >
-  Aerospike OpenTelemetry Monitoring - Connections, Transactions,
-  and Collector Setup
+title: Aerospike OpenTelemetry Monitoring
 sidebar_label: Aerospike
 id: collecting-aerospike-telemetry
 sidebar_position: 15

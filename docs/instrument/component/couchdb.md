@@ -1,7 +1,5 @@
 ---
-title: >
-  CouchDB OpenTelemetry Monitoring - Request Latency, Database Operations,
-  and Collector Setup
+title: CouchDB OpenTelemetry Monitoring
 sidebar_label: CouchDB
 id: collecting-couchdb-telemetry
 sidebar_position: 10

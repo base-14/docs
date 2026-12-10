@@ -1,7 +1,5 @@
 ---
-title: >
-  K3s OpenTelemetry Monitoring - API Server, Kubelet, Certificates,
-  Datastore, and Collector Setup
+title: "K3s OpenTelemetry monitoring: API server, kubelet"
 sidebar_label: K3s
 id: collecting-k3s-telemetry
 sidebar_position: 73

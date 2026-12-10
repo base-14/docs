@@ -1,5 +1,5 @@
 ---
-title: base14 Scout APM - Application Performance Monitoring Overview
+title: base14 Scout APM
 sidebar_label: Overview
 sidebar_position: 2
 description:

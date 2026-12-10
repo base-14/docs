@@ -1,7 +1,7 @@
 ---
 date: 2026-05-15
 id: collecting-azure-logic-apps-telemetry
-title: Azure Logic Apps Monitoring with OpenTelemetry - Run Health, Billable Executions & Workflow Logs
+title: Azure Logic Apps Monitoring with OpenTelemetry
 sidebar_label: Logic Apps
 description:
   Azure Logic Apps (Consumption) observability with OpenTelemetry -

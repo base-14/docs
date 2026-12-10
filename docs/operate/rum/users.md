@@ -1,5 +1,5 @@
 ---
-title: RUM Users - Per-User Sessions, Errors, and Device History
+title: "RUM Users: Per-User Sessions and Errors"
 sidebar_label: Users
 sidebar_position: 9
 description:

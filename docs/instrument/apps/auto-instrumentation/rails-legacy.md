@@ -1,6 +1,5 @@
 ---
-title:
-  Rails Legacy OpenTelemetry Instrumentation - Rails 5 & 6 Setup Guide
+title: Rails Legacy OpenTelemetry Instrumentation
 sidebar_label: Ruby on Rails (Legacy)
 sidebar_position: 25
 description:

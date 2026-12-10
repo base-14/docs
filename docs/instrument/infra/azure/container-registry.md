@@ -1,7 +1,7 @@
 ---
 date: 2026-05-18
 id: collecting-azure-container-registry-telemetry
-title: Azure Container Registry Monitoring with OpenTelemetry - Pull/Push Metrics and Audit Logs
+title: Azure Container Registry OpenTelemetry monitoring
 sidebar_label: Azure Container Registry
 sidebar_position: 21
 description:

@@ -1,7 +1,5 @@
 ---
-title: >
-  Tyk Gateway OpenTelemetry Monitoring - Request Outcomes, Latency, and
-  Traces
+title: Tyk Gateway OpenTelemetry Monitoring
 sidebar_label: Tyk Gateway
 id: collecting-tyk-telemetry
 sidebar_position: 80

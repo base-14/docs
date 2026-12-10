@@ -1,5 +1,5 @@
 ---
-title: OpenTelemetry Operator for Kubernetes - Auto-Instrumentation & Collector Setup
+title: OpenTelemetry Operator for Kubernetes
 sidebar_label: OpenTelemetry Operator
 description:
   Deploy OpenTelemetry Collectors with the OpenTelemetry Operator on

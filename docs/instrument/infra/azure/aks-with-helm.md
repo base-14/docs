@@ -1,7 +1,7 @@
 ---
 date: 2026-05-06
 id: collecting-azure-aks-telemetry-with-helm
-title: Azure Kubernetes Service Monitoring with OpenTelemetry Helm Releases
+title: AKS monitoring with OpenTelemetry and Helm
 sidebar_label: Azure Kubernetes Service (Helm)
 sidebar_position: 2
 description:

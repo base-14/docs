@@ -1,7 +1,5 @@
 ---
-title:
-  AI Agent Observability with OpenTelemetry - Tracing Multi-Agent Systems and
-  Tool Calls
+title: AI Agent Observability with OpenTelemetry
 sidebar_label: AI Agent Observability
 sidebar_position: 7
 description:

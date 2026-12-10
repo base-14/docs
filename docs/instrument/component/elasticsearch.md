@@ -1,7 +1,5 @@
 ---
-title: >
-  Elasticsearch OpenTelemetry Monitoring - Cluster Health, Heap Pressure,
-  and Collector Setup
+title: Elasticsearch OpenTelemetry Monitoring
 sidebar_label: Elasticsearch
 id: collecting-elasticsearch-telemetry
 sidebar_position: 8

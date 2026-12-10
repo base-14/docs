@@ -1,6 +1,5 @@
 ---
-title:
-  LangChain OpenTelemetry Instrumentation - Official GenAI Package Guide
+title: LangChain OpenTelemetry Instrumentation
 sidebar_label: LangChain
 sidebar_position: 5.9
 description:

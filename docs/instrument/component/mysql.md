@@ -1,7 +1,5 @@
 ---
-title: >
-  MySQL OpenTelemetry Monitoring - Query Performance, Buffer Pool,
-  and Collector Setup
+title: MySQL OpenTelemetry Monitoring
 sidebar_label: MySQL
 id: collecting-mysql-telemetry
 sidebar_position: 3

@@ -1,5 +1,5 @@
 ---
-title: Per-user Sampling - decide which users Scout RUM records
+title: Per-user sampling in Scout RUM
 sidebar_label: Per-user Sampling
 sidebar_position: 28
 description:

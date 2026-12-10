@@ -1,5 +1,5 @@
 ---
-title: Rust OpenTelemetry Custom Instrumentation - Spans & Metrics Guide
+title: Rust OpenTelemetry Custom Instrumentation
 sidebar_label: Rust
 sidebar_position: 8
 description:

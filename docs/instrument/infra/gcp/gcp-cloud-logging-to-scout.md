@@ -1,7 +1,7 @@
 ---
 date: 2026-05-27
 id: gcp-cloud-logging-to-scout
-title: Sending Google Cloud Logging Logs to Scout via Pub/Sub and OpenTelemetry
+title: Google Cloud Logging to Scout via Pub/Sub
 sidebar_label: GCP Cloud Logging
 sidebar_position: 3
 description: >

@@ -1,7 +1,7 @@
 ---
 date: 2026-07-07
 id: collecting-aws-cloudwatch-metrics-prometheus-exporter
-title: AWS CloudWatch Metrics via the Prometheus CloudWatch Exporter
+title: CloudWatch metrics via the Prometheus exporter
 sidebar_label: Prometheus Exporter
 sidebar_position: 4
 description:

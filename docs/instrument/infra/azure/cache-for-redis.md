@@ -1,7 +1,7 @@
 ---
 date: 2026-05-08
 id: collecting-azure-cache-for-redis-telemetry
-title: Azure Cache for Redis Monitoring with OpenTelemetry - Hit Rate, Memory Pressure, and Connection Saturation
+title: Azure Cache for Redis Monitoring with OpenTelemetry
 sidebar_label: Azure Cache for Redis
 sidebar_position: 13
 description:

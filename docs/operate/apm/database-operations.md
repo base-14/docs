@@ -1,5 +1,5 @@
 ---
-title: APM Database Operations - Slow, Frequent, and Failing Queries
+title: "APM Database Operations: Slow and Frequent"
 sidebar_label: Database Operations
 sidebar_position: 7
 description:

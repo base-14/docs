@@ -1,7 +1,5 @@
 ---
-title: >
-  Couchbase OpenTelemetry Monitoring - Data Service, Cluster Health,
-  and Collector Setup
+title: Couchbase OpenTelemetry Monitoring
 sidebar_label: Couchbase
 id: collecting-couchbase-telemetry
 sidebar_position: 30

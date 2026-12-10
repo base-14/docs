@@ -1,7 +1,5 @@
 ---
-title: >
-  WildFly OpenTelemetry Monitoring - Undertow Requests, Datasource Pools,
-  and Collector Setup
+title: WildFly OpenTelemetry Monitoring
 sidebar_label: WildFly
 id: collecting-wildfly-telemetry
 sidebar_position: 37

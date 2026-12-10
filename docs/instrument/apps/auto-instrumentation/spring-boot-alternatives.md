@@ -1,5 +1,5 @@
 ---
-title: Spring Boot OpenTelemetry Alternatives - Micrometer, SDK & Agent Compared
+title: Spring Boot OpenTelemetry Alternatives
 sidebar_label: Spring Boot Alternatives
 sidebar_position: 21
 description:

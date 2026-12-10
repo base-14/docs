@@ -1,5 +1,5 @@
 ---
-title: Next.js OpenTelemetry Instrumentation - Collector-Based App Router Setup
+title: Next.js OpenTelemetry Instrumentation
 sidebar_label: Next.js (Collector)
 sidebar_position: 12.7
 description:

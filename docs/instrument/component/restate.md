@@ -1,7 +1,5 @@
 ---
-title: >
-  Restate OpenTelemetry Monitoring - Invocation Outcomes, Partition Lag,
-  and Collector Setup
+title: Restate OpenTelemetry Monitoring
 sidebar_label: Restate
 id: collecting-restate-telemetry
 sidebar_position: 65

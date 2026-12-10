@@ -1,7 +1,5 @@
 ---
-title: >
-  ClickHouse OpenTelemetry Monitoring - Query Throughput, Merges,
-  and Collector Setup
+title: ClickHouse OpenTelemetry Monitoring
 sidebar_label: ClickHouse
 id: collecting-clickhouse-telemetry
 sidebar_position: 22

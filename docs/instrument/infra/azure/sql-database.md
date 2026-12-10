@@ -1,7 +1,7 @@
 ---
 date: 2026-05-06
 id: collecting-azure-sql-database-telemetry
-title: Azure SQL Database Monitoring with OpenTelemetry - Database Transaction Unit (DTU), Connections & Deadlocks
+title: Azure SQL Database Monitoring with OpenTelemetry
 sidebar_label: Azure SQL Database
 sidebar_position: 4
 description:

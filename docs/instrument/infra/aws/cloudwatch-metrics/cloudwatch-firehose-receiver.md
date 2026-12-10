@@ -1,7 +1,7 @@
 ---
 date: 2026-07-07
 id: collecting-aws-cloudwatch-metrics-firehose-receiver
-title: CloudWatch Metrics to the OpenTelemetry Collector via Kinesis Firehose
+title: CloudWatch metrics via Kinesis Firehose to OTel
 sidebar_label: Firehose to Collector
 sidebar_position: 2
 description:

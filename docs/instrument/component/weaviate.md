@@ -1,7 +1,5 @@
 ---
-title: >
-  Weaviate OpenTelemetry Monitoring - Request Latency, Vector Index
-  Queue, and Collector Setup
+title: Weaviate OpenTelemetry Monitoring
 sidebar_label: Weaviate
 id: collecting-weaviate-telemetry
 sidebar_position: 63

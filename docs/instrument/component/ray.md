@@ -1,7 +1,5 @@
 ---
-title: >
-  Ray OpenTelemetry Monitoring - Task State, Cluster Resources,
-  and Collector Setup
+title: "Ray OpenTelemetry Monitoring: Task State"
 sidebar_label: Ray
 id: collecting-ray-telemetry
 sidebar_position: 60

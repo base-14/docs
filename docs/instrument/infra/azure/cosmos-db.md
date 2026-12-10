@@ -1,7 +1,7 @@
 ---
 date: 2026-05-06
 id: collecting-azure-cosmosdb-telemetry
-title: Azure Cosmos DB Monitoring with OpenTelemetry - Request Unit (RU) Consumption & Latency
+title: Azure Cosmos DB Monitoring with OpenTelemetry
 sidebar_label: Azure Cosmos DB
 sidebar_position: 3
 description:

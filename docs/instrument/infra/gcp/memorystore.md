@@ -1,7 +1,7 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-memorystore-telemetry
-title: Memorystore for Redis and Valkey Monitoring with OpenTelemetry
+title: Memorystore for Redis and Valkey monitoring
 sidebar_label: Memorystore
 sidebar_position: 5
 description: >

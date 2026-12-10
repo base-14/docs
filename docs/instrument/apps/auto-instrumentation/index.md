@@ -1,5 +1,5 @@
 ---
-title: Auto-Instrumentation Overview - Zero-Code OpenTelemetry Setup
+title: "Auto-instrumentation: zero-code OpenTelemetry setup"
 sidebar_label: Overview
 sidebar_position: 1
 description:

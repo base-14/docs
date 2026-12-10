@@ -1,7 +1,5 @@
 ---
-title: >
-  Materialize OpenTelemetry Monitoring - Dataflow Freshness, Replica
-  Memory, and Collector Setup
+title: Materialize OpenTelemetry Monitoring
 sidebar_label: Materialize
 id: collecting-materialize-telemetry
 sidebar_position: 68

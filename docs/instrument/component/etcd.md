@@ -1,7 +1,5 @@
 ---
-title: >
-  etcd OpenTelemetry Monitoring - Leader Health, Raft Proposals,
-  and Collector Setup
+title: "etcd OpenTelemetry Monitoring: Leader Health"
 sidebar_label: etcd
 id: collecting-etcd-telemetry
 sidebar_position: 16

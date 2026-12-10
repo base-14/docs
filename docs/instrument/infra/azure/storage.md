@@ -1,7 +1,7 @@
 ---
 date: 2026-05-06
 id: collecting-azure-storage-telemetry
-title: Azure Storage Monitoring with OpenTelemetry - Multi-Service Wiring for SREs
+title: Azure Storage Monitoring with OpenTelemetry
 sidebar_label: Azure Storage
 sidebar_position: 8
 description:

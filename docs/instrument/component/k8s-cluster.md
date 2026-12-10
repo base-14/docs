@@ -1,7 +1,5 @@
 ---
-title: >
-  Kubernetes Cluster OpenTelemetry Monitoring - Deployment, Pod, Node
-  State, Events, and Collector Setup
+title: Kubernetes Cluster OpenTelemetry Monitoring
 sidebar_label: K8s Cluster
 id: collecting-k8s-cluster-telemetry
 sidebar_position: 47

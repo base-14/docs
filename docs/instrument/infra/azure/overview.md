@@ -1,7 +1,7 @@
 ---
 date: 2026-05-16
 id: azure-monitoring-overview
-title: Azure Monitoring with OpenTelemetry - Architecture for base14 Scout
+title: Azure Monitoring with OpenTelemetry
 sidebar_label: Overview
 sidebar_position: 1
 description:

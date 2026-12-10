@@ -1,6 +1,5 @@
 ---
-title:
-  Pydantic AI OpenTelemetry Instrumentation - Built-In GenAI Agent Spans
+title: Pydantic AI OpenTelemetry Instrumentation
 sidebar_label: Pydantic AI
 sidebar_position: 7.5
 description:

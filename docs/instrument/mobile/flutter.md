@@ -1,5 +1,5 @@
 ---
-title: Flutter Instrumentation - Mobile + Web RUM with scout_flutter
+title: Flutter RUM for mobile and web with scout_flutter
 sidebar_label: Flutter
 sidebar_position: 25
 description:

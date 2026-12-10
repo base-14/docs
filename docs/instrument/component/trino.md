@@ -1,7 +1,5 @@
 ---
-title: >
-  Trino OpenTelemetry Monitoring - Query Lifecycle, Cluster Memory,
-  and Collector Setup
+title: Trino OpenTelemetry Monitoring
 sidebar_label: Trino
 id: collecting-trino-telemetry
 sidebar_position: 70

@@ -1,7 +1,5 @@
 ---
-title: >
-  RabbitMQ OpenTelemetry Monitoring - Queue Depth, Message Rates,
-  and Consumer Metrics
+title: RabbitMQ OpenTelemetry Monitoring
 sidebar_label: RabbitMQ
 id: collecting-rabbitmq-telemetry
 sidebar_position: 6

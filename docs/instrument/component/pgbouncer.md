@@ -1,7 +1,5 @@
 ---
-title: >
-  PgBouncer OpenTelemetry Monitoring - Pool Saturation, Client Wait,
-  and Collector Setup
+title: PgBouncer OpenTelemetry Monitoring
 sidebar_label: PgBouncer
 id: collecting-pgbouncer-telemetry
 sidebar_position: 28

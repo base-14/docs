@@ -1,7 +1,5 @@
 ---
-title: >
-  TiDB OpenTelemetry Monitoring - Store Liveness, Region Replication,
-  and Collector Setup
+title: "TiDB OpenTelemetry Monitoring: Store Liveness"
 sidebar_label: TiDB
 id: collecting-tidb-telemetry
 sidebar_position: 54

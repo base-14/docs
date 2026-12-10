@@ -1,5 +1,5 @@
 ---
-title: Getting Started with RUM - Apps, Filters, and Session Data
+title: "Getting Started with RUM: Apps and Filters"
 sidebar_label: Getting Started
 sidebar_position: 1
 description:

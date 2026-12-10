@@ -1,7 +1,5 @@
 ---
-title: >
-  Apache HTTP Server OpenTelemetry Monitoring - Request Rate, Worker
-  Saturation, and Collector Setup
+title: Apache HTTP Server OpenTelemetry Monitoring
 sidebar_label: Apache HTTP Server
 id: collecting-apache-httpd-telemetry
 sidebar_position: 11

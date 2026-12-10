@@ -1,6 +1,5 @@
 ---
-title:
-  Google ADK OpenTelemetry - Agent, Model and Tool Spans
+title: "Google ADK OpenTelemetry: agent and tool spans"
 sidebar_label: Google ADK
 sidebar_position: 7.8
 description:

@@ -1,7 +1,7 @@
 ---
 date: 2026-05-17
 id: collecting-azure-network-primitives-telemetry
-title: Azure Network Primitives Monitoring with OpenTelemetry - Public IPs, NICs, NAT Gateways, and Private Endpoints
+title: Azure network monitoring with OpenTelemetry
 sidebar_label: Azure Network Primitives
 sidebar_position: 20
 description:
