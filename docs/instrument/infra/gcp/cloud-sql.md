@@ -4,11 +4,10 @@ id: collecting-gcp-cloud-sql-telemetry
 title: Google Cloud SQL monitoring with OpenTelemetry
 sidebar_label: Cloud SQL
 sidebar_position: 4
-description: >
-  Collect Cloud SQL host metrics, PostgreSQL and MySQL engine counters,
-  and database logs into base14 Scout using the OpenTelemetry
-  googlecloudmonitoring receiver, with in-database scraping as a
-  complementary second view.
+description:
+  "Cloud SQL monitoring with OpenTelemetry: host metrics, PostgreSQL and MySQL
+  engine counters and database logs in base14 Scout, plus in-database
+  scraping."
 keywords:
   - cloud sql monitoring opentelemetry
   - cloud sql metrics scout

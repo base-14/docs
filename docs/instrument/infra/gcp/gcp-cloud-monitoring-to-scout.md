@@ -4,10 +4,9 @@ id: gcp-cloud-monitoring-to-scout
 title: GCP Cloud Monitoring metrics to Scout
 sidebar_label: GCP Cloud Monitoring
 sidebar_position: 2
-description: >
-  Collect metrics for GCP managed services — Cloud SQL, Memorystore,
-  Pub/Sub, Cloud Run, BigQuery, Compute Engine — into base14 Scout
-  using the OpenTelemetry googlecloudmonitoring receiver.
+description:
+  Collect Cloud Monitoring metrics for Cloud SQL, Memorystore, Pub/Sub, Cloud
+  Run, BigQuery and Compute Engine into base14 Scout with OpenTelemetry.
 keywords:
   - gcp cloud monitoring
   - google cloud monitoring receiver

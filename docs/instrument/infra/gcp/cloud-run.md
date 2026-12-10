@@ -4,10 +4,10 @@ id: collecting-gcp-cloud-run-telemetry
 title: Google Cloud Run Monitoring with OpenTelemetry
 sidebar_label: Cloud Run
 sidebar_position: 9
-description: >
-  Send Cloud Run application traces, metrics and logs to base14 Scout
-  with an OpenTelemetry Collector sidecar, and collect the platform
-  metrics only Cloud Monitoring exposes.
+description:
+  "Cloud Run monitoring with OpenTelemetry: app traces, metrics and logs
+  through a Collector sidecar, plus Cloud Monitoring platform metrics, in
+  base14 Scout."
 keywords:
   - cloud run monitoring opentelemetry
   - cloud run otel sidecar

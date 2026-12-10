@@ -4,12 +4,9 @@ id: collecting-azure-front-door-telemetry
 title: Azure Front Door Monitoring with OpenTelemetry
 sidebar_label: Azure Front Door
 sidebar_position: 6
-description: >-
-  Add Azure Front Door Standard metrics to your existing OpenTelemetry
-  Collector and ship them to base14 Scout. Production-shaped guidance on
-  receiver config, the explicit-aggregation workaround for receiver issue
-  #43648, cache configuration for byte-hit-ratio visibility, alert
-  recipes, and cardinality control.
+description:
+  "Azure Front Door monitoring with OpenTelemetry: requests, latency and cache
+  byte-hit ratio for the Standard tier in base14 Scout, with alert recipes."
 keywords:
   - azure front door monitoring
   - front door opentelemetry

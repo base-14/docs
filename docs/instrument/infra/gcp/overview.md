@@ -4,11 +4,10 @@ id: gcp-monitoring-overview
 title: GCP Monitoring with OpenTelemetry
 sidebar_label: Overview
 sidebar_position: 1
-description: >
-  How base14 Scout consumes Google Cloud telemetry through the
-  OpenTelemetry Collector — Cloud Monitoring pull, Cloud Logging push via
-  Pub/Sub, and direct receivers — with the IAM, resource attributes, and
-  metric temporality rules every GCP guide depends on.
+description:
+  "How base14 Scout collects Google Cloud telemetry with the OpenTelemetry
+  Collector: Cloud Monitoring pull, Pub/Sub log push, IAM and temporality
+  rules."
 keywords:
   - gcp monitoring opentelemetry
   - google cloud observability architecture

@@ -5,12 +5,8 @@ title: Azure network monitoring with OpenTelemetry
 sidebar_label: Azure Network Primitives
 sidebar_position: 20
 description:
-  Wire Azure Public IP, Network Interface, NAT Gateway, and Private
-  Endpoint telemetry into your existing OpenTelemetry Collector and
-  ship it to base14 Scout. Covers the network-path metrics that matter
-  (NAT SNAT health, NIC throughput, Private Endpoint volume), why the
-  Public IP namespace is the weak member of this set, and the
-  subscription-scope Activity Log path for control-plane audit.
+  "Azure networking monitoring with OpenTelemetry: NAT Gateway SNAT health, NIC
+  throughput, Private Endpoint and Public IP metrics in base14 Scout."
 keywords:
   - azure network monitoring opentelemetry
   - azure nat gateway snat metrics

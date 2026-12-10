@@ -5,9 +5,8 @@ title: AWS ElastiCache Monitoring with OpenTelemetry
 sidebar_label: AWS ElastiCache
 sidebar_position: 4
 description:
-  Monitor AWS ElastiCache Redis and Memcached with OpenTelemetry and
-  CloudWatch Metrics Stream. Track cache hit rates, evictions, memory,
-  latency, and connected clients in base14 Scout.
+  "ElastiCache monitoring with OpenTelemetry: track Redis and Memcached hit
+  rate, evictions, memory, latency and connections in base14 Scout."
 keywords:
   - aws elasticache monitoring
   - elasticache redis monitoring

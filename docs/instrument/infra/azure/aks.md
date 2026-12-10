@@ -5,12 +5,9 @@ title: AKS monitoring with the OpenTelemetry Operator
 sidebar_label: Azure Kubernetes Service
 sidebar_position: 1
 description:
-  Deploy operator-managed OpenTelemetry collectors on AKS - DaemonSet
-  (kubeletstats + hostmetrics), cluster Deployment (k8s_cluster + prometheus
-  scraping kube-state-metrics), control-plane Deployment (azure_monitor) -
-  plus zero-code application auto-instrumentation for Java, Python, Node.js,
-  and Go (eBPF). Vendor-neutral alternative to Container Insights, Managed
-  Prometheus, and Managed Grafana.
+  "AKS monitoring with operator-managed OpenTelemetry Collectors: node, cluster
+  and control-plane metrics plus zero-code auto-instrumentation, in base14
+  Scout."
 keywords:
   [
     azure kubernetes service monitoring,

@@ -5,12 +5,8 @@ title: Azure Compute Monitoring with OpenTelemetry
 sidebar_label: Azure Compute
 sidebar_position: 15
 description:
-  Wire Azure VM, Virtual Machine Scale Set, and Managed Disk telemetry
-  into your existing OpenTelemetry Collector and ship to base14 Scout.
-  Covers Percentage CPU, Network bytes, Disk IOPS and bytes,
-  Available Memory Bytes, and the subscription-scope Activity Log path
-  for control-plane audit (who restarted, resized, scaled, or detached
-  resources) that resource-level metrics cannot provide.
+  "Azure VM monitoring with OpenTelemetry: CPU, network, disk and memory for
+  VMs, scale sets and managed disks, plus Activity Log audit, in base14 Scout."
 keywords:
   - azure compute monitoring
   - azure vm opentelemetry

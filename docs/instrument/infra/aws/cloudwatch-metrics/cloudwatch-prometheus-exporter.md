@@ -5,9 +5,8 @@ title: CloudWatch metrics via the Prometheus exporter
 sidebar_label: Prometheus Exporter
 sidebar_position: 4
 description:
-  Pull AWS CloudWatch metrics with the Prometheus CloudWatch exporter, scrape
-  it with the OpenTelemetry Collector, and forward to base14 Scout over OTLP.
-  A pull approach with fine-grained metric selection and no inbound endpoint.
+  Pull CloudWatch metrics with the Prometheus CloudWatch exporter, scrape them
+  with the OpenTelemetry Collector and send them to base14 Scout over OTLP.
 keywords:
   [
     prometheus cloudwatch exporter,

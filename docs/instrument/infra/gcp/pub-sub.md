@@ -4,10 +4,9 @@ id: collecting-gcp-pubsub-telemetry
 title: Google Cloud Pub/Sub Monitoring with OpenTelemetry
 sidebar_label: Pub/Sub
 sidebar_position: 8
-description: >
-  Collect Pub/Sub topic and subscription metrics into base14 Scout with
-  the OpenTelemetry googlecloudmonitoring receiver — backlog age,
-  undelivered messages, dead lettering and ack deadline expiry.
+description:
+  "Google Cloud Pub/Sub monitoring with OpenTelemetry: backlog age, undelivered
+  messages, dead lettering and ack deadline expiry in base14 Scout."
 keywords:
   - pubsub monitoring opentelemetry
   - gcp pubsub metrics scout

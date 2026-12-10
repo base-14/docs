@@ -5,9 +5,9 @@ title: CloudWatch metrics via Kinesis Firehose to OTel
 sidebar_label: Firehose to Collector
 sidebar_position: 2
 description:
-  Stream AWS CloudWatch metrics through Kinesis Firehose directly into
-  the OpenTelemetry Collector's awsfirehosereceiver, then forward to base14
-  Scout over OTLP. The lowest-latency push path with no Lambda code.
+  Stream CloudWatch metrics through Kinesis Firehose into the OpenTelemetry
+  Collector's awsfirehose receiver, then to base14 Scout. Lowest latency, no
+  Lambda.
 keywords:
   [
     awsfirehosereceiver,

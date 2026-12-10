@@ -4,10 +4,9 @@ id: collecting-gcp-load-balancing-telemetry
 title: Google Cloud Load Balancing OpenTelemetry metrics
 sidebar_label: Cloud Load Balancing
 sidebar_position: 6
-description: >
-  Collect Cloud Load Balancing request rates, latency distributions and
-  access logs into base14 Scout using the OpenTelemetry
-  googlecloudmonitoring and googlecloudpubsub receivers.
+description:
+  "Google Cloud Load Balancing monitoring with OpenTelemetry: request rates,
+  latency distributions and access logs in base14 Scout."
 keywords:
   - cloud load balancing monitoring opentelemetry
   - gcp load balancer metrics scout

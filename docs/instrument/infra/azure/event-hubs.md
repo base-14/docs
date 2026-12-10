@@ -5,10 +5,8 @@ title: Azure Event Hubs Monitoring with OpenTelemetry
 sidebar_label: Azure Event Hubs
 sidebar_position: 11
 description:
-  Wire Azure Event Hubs metrics into your existing OpenTelemetry Collector
-  and ship to base14 Scout. Covers receiver config, managed-identity auth,
-  tier choice (Basic to Dedicated), Capture metrics, partition cardinality,
-  and the streaming-vs-queueing distinction from Service Bus.
+  "Azure Event Hubs monitoring with OpenTelemetry: throughput, Capture and
+  partition metrics by tier, with managed-identity auth, in base14 Scout."
 keywords:
   - azure event hubs monitoring
   - event hubs opentelemetry

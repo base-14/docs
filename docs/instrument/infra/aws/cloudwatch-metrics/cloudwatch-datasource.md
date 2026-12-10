@@ -5,9 +5,8 @@ title: Query CloudWatch in Scout with the datasource
 sidebar_label: CloudWatch Datasource
 sidebar_position: 5
 description:
-  Query AWS CloudWatch metrics directly from base14 Scout using the CloudWatch
-  datasource. No ingestion, no storage - dashboards render CloudWatch data
-  live. Setup, IAM permissions, and trade-offs.
+  "Query CloudWatch metrics live from base14 Scout with the CloudWatch
+  datasource: no ingestion or storage. Setup, IAM permissions and trade-offs."
 keywords:
   [
     scout cloudwatch datasource,

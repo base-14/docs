@@ -4,10 +4,9 @@ id: collecting-gcp-api-gateway-telemetry
 title: GCP API Gateway monitoring with OpenTelemetry
 sidebar_label: API Gateway and nginx
 sidebar_position: 7
-description: >
-  Collect telemetry from Google Cloud API Gateway and from self-managed
-  nginx API gateways on GKE or Compute Engine into base14 Scout with the
-  OpenTelemetry Collector.
+description:
+  Google Cloud API Gateway monitoring with OpenTelemetry, plus self-managed
+  nginx gateways on GKE or Compute Engine, sent to base14 Scout.
 keywords:
   - gcp api gateway monitoring opentelemetry
   - apigateway googleapis metrics

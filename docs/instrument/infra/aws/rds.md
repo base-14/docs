@@ -5,9 +5,9 @@ title: AWS RDS PostgreSQL Monitoring with OpenTelemetry
 sidebar_label: AWS RDS
 sidebar_position: 2
 description:
-  Monitor AWS RDS PostgreSQL with OpenTelemetry and CloudWatch Metrics
-  Stream. Collect connections, replication lag, IOPS, and query
-  performance data in base14 Scout.
+  "AWS RDS PostgreSQL monitoring with OpenTelemetry and CloudWatch Metrics
+  Streams: connections, replication lag, IOPS and query performance in base14
+  Scout."
 keywords:
   - aws rds monitoring
   - rds postgresql monitoring

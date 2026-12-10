@@ -4,11 +4,9 @@ id: collecting-gcp-bigquery-telemetry
 title: BigQuery Monitoring with OpenTelemetry
 sidebar_label: BigQuery
 sidebar_position: 11
-description: >
-  Monitor BigQuery in base14 Scout with OpenTelemetry. Collect slot usage,
-  query counts and bytes billed with the googlecloudmonitoring receiver, and
-  stream BigQuery Admin Activity and Data Access audit logs for per-job cost,
-  user attribution and table access through Pub/Sub.
+description:
+  "BigQuery monitoring with OpenTelemetry: slot usage, queries and bytes billed
+  in base14 Scout, plus audit logs for per-job cost and user attribution."
 keywords:
   - bigquery monitoring
   - bigquery audit logs

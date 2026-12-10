@@ -5,11 +5,8 @@ title: Azure Load Balancer Monitoring with OpenTelemetry
 sidebar_label: Azure Load Balancer
 sidebar_position: 9
 description:
-  Wire Azure Load Balancer (Standard SKU) metrics into your existing
-  OpenTelemetry Collector and ship to base14 Scout. Covers VipAvailability,
-  DipAvailability, SYNCount, byte and packet counters, and the SNAT-port
-  exhaustion signal that determines outbound capacity. Includes the metric-
-  definition discovery race operators hit on freshly-created LBs.
+  "Azure Load Balancer monitoring with OpenTelemetry: data path and health
+  probe availability, SYN counts and SNAT port exhaustion in base14 Scout."
 keywords:
   - azure load balancer monitoring
   - azure load balancer opentelemetry

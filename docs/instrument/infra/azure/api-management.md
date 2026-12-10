@@ -5,11 +5,8 @@ title: Azure API Management Monitoring with OpenTelemetry
 sidebar_label: Azure API Management
 sidebar_position: 12
 description:
-  Wire Azure API Management metrics into your existing OpenTelemetry Collector
-  and ship to base14 Scout. Covers tier choice (Consumption to Premium v2),
-  request and latency breakdowns, gateway-vs-backend rate-limit attribution,
-  the receiver case-mismatch workaround, and the Diagnostic Settings handoff
-  for logs.
+  "Azure API Management monitoring with OpenTelemetry: request counts, gateway
+  and backend latency and capacity in base14 Scout, plus logs via Event Hubs."
 keywords:
   - azure api management monitoring
   - apim opentelemetry

@@ -5,9 +5,8 @@ title: Azure SQL Database Monitoring with OpenTelemetry
 sidebar_label: Azure SQL Database
 sidebar_position: 4
 description:
-  Monitor Azure SQL Database (managed Platform-as-a-Service) with the
-  OpenTelemetry Collector's azure_monitor receiver. Database Transaction
-  Unit (DTU), connections, deadlocks, geo-replication lag to base14 Scout.
+  "Azure SQL Database monitoring with the OpenTelemetry azure_monitor receiver:
+  DTU, connections, deadlocks and geo-replication lag in base14 Scout."
 keywords:
   - azure sql database monitoring
   - azure sql opentelemetry

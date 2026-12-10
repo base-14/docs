@@ -4,10 +4,9 @@ id: gcp-cloud-logging-to-scout
 title: Google Cloud Logging to Scout via Pub/Sub
 sidebar_label: GCP Cloud Logging
 sidebar_position: 3
-description: >
-  Stream Google Cloud Logging logs to base14 Scout using Pub/Sub and
-  the OpenTelemetry googlecloudpubsub receiver. Covers Log Router
-  sinks, service account authentication, and collector configuration.
+description:
+  "Stream Google Cloud Logging to base14 Scout through Pub/Sub and the
+  OpenTelemetry googlecloudpubsub receiver: Log Router sinks, auth and config."
 keywords:
   - gcp cloud logging
   - google cloud logging

@@ -5,11 +5,8 @@ title: Azure Key Vault Monitoring with OpenTelemetry
 sidebar_label: Azure Key Vault
 sidebar_position: 14
 description:
-  Wire Azure Key Vault metrics and audit logs into your existing
-  OpenTelemetry Collector and ship to base14 Scout. Covers Standard
-  versus Premium tier, the ServiceApi triplet, SaturationShoebox
-  throttling proximity, and the AuditEvent log path for per-secret
-  access forensics that metrics cannot provide.
+  "Azure Key Vault monitoring with OpenTelemetry: API hits, latency and
+  throttling in base14 Scout, plus AuditEvent logs for per-secret access."
 keywords:
   - azure key vault monitoring
   - azure key vault opentelemetry

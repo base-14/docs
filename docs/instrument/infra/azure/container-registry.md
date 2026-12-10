@@ -5,11 +5,8 @@ title: Azure Container Registry OpenTelemetry monitoring
 sidebar_label: Azure Container Registry
 sidebar_position: 21
 description:
-  Wire Azure Container Registry pull, push, and ACR Tasks telemetry into
-  your existing OpenTelemetry Collector and ship it to base14 Scout.
-  Covers the traffic-gated pull/push counters, why import and ACR Tasks
-  builds produce metrics but no audit logs, and the resource-scope
-  Activity Log path for repository and login audit.
+  "Azure Container Registry monitoring with OpenTelemetry: pull, push and ACR
+  Tasks metrics in base14 Scout, plus the Activity Log path for audit."
 keywords:
   - azure container registry opentelemetry
   - acr pull push metrics

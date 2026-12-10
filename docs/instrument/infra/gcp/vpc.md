@@ -4,10 +4,9 @@ id: collecting-gcp-vpc-telemetry
 title: Google Cloud VPC Monitoring with OpenTelemetry
 sidebar_label: VPC
 sidebar_position: 10
-description: >
-  Collect VPC Flow Logs, Cloud NAT metrics and network telemetry into
-  base14 Scout with the OpenTelemetry googlecloudpubsub receiver and the
-  Cloud Logging encoding extension.
+description:
+  "Google Cloud VPC monitoring with OpenTelemetry: VPC Flow Logs, Cloud NAT
+  metrics and network telemetry in base14 Scout through Pub/Sub."
 keywords:
   - vpc flow logs opentelemetry
   - gcp vpc monitoring scout

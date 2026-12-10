@@ -4,9 +4,9 @@ id: collecting-azure-database-for-postgresql-telemetry
 title: Azure Database for PostgreSQL OpenTelemetry metrics
 sidebar_label: Database for PostgreSQL
 description:
-  Azure Database for PostgreSQL Flexible Server observability with
-  OpenTelemetry — platform metrics via azure_monitor, in-database
-  scrape via postgresqlreceiver, and resource logs via azure_event_hub.
+  "Azure Database for PostgreSQL monitoring with OpenTelemetry: platform
+  metrics, in-database metrics via postgresqlreceiver and resource logs, in
+  base14 Scout."
 keywords:
   - azure database for postgresql monitoring
   - azure postgres flexible server opentelemetry
