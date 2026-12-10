@@ -89,10 +89,9 @@ Add this configuration to filter logs where:
 processors:
   filter/drop_logs:
     error_mode: ignore
-    logs:
-      log_record:
-        - 'IsMatch(body, ".*\bspans\b.*")'
-        - 'ParseJSON(body)["path"] != nil'
+    log_conditions:
+      - 'IsMatch(log.body, "\\bspans\\b")'
+      - 'IsMatch(log.body, "^\\s*\\{") and ParseJSON(log.body)["path"] != nil'
 ```
 
 ### Step 2: Add to Your Logs Pipeline
@@ -103,7 +102,7 @@ service:
     logs:
       receivers: [otlp]
       processors: [filter/drop_logs]
-      exporters: [oltp]
+      exporters: [otlp_http/b14] # your existing exporter
 ```
 
 > **Note:** The above filter is used to drop the logs that match the above
@@ -111,9 +110,13 @@ service:
 
 ## How It Works
 
-- `IsMatch(body, ".*\bspans\b.*")` matches any log containing the word "spans"
-- `ParseJSON(body)["path"] != nil` checks for the existence of a "path" field in
-  JSON logs
+- `IsMatch(log.body, "\\bspans\\b")` matches any log containing the word
+  "spans". The backslashes are doubled because OTTL strings treat `\b` as an
+  escape; a single `\b` never matches.
+- `IsMatch(log.body, "^\\s*\\{")` skips bodies that aren't JSON objects, so
+  `ParseJSON` doesn't log an error for every plain-text line, and
+  `ParseJSON(log.body)["path"] != nil` checks for the existence of a "path"
+  field in JSON logs
 - `error_mode: ignore` ensures the pipeline continues processing even if some
   logs don't match the expected format
 
