@@ -20,7 +20,9 @@ traces, logs, metrics, service topology, APM rollups and real user
 monitoring. Use it to pull telemetry into your own tools, build reports,
 or wire observability data into automation.
 
-Every endpoint is read-only and returns JSON.
+Every endpoint returns JSON, and every endpoint is read-only except
+starting a [data export](./exports.md), which creates a job but changes
+none of your telemetry.
 
 ## Before you start
 
@@ -46,6 +48,9 @@ from an API key to a result in four commands.
   syntax, pagination, and result limits. Read this before writing anything
   non-trivial.
 - **[Errors](./errors.md)** — the error envelope and the status codes.
+- **[Data exports](./exports.md)** — run one aggregate query as a job and
+  download the result as CSV, TSV, JSON or a PNG chart. Needs its own
+  role.
 - **[Endpoint reference](./reference/scout-api.info.mdx)** — every endpoint,
   its parameters and its response schema, generated from the API
   specification.
