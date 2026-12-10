@@ -703,6 +703,35 @@ patterns in `replace_pattern`, test `ParseJSON` against real log bodies,
 or experiment with `where` clause conditions before editing your Collector
 config.
 
+### Example: try this in the playground
+
+Paste a log record whose body is JSON, such as
+`{"level":"error","user_id":"u-42","msg":"payment declined"}`, choose the
+transform processor and log statements, and run:
+
+```yaml
+log_statements:
+  - merge_maps(log.attributes, ParseJSON(log.body), "upsert") where IsMatch(log.body, "^\\{")
+  - set(log.severity_text, log.attributes["level"]) where log.attributes["level"] != nil
+```
+
+The record comes out with the JSON fields as attributes and the level copied
+into the severity text. This is the output from Collector 0.166.0 for the
+same statements:
+
+```text
+SeverityText: error
+Body: Str({"level":"error","user_id":"u-42","msg":"payment declined"})
+Attributes:
+     -> user_id: Str(u-42)
+     -> msg: Str(payment declined)
+     -> level: Str(error)
+```
+
+The body is left as it was. Add `set(log.body, log.attributes["msg"])` if you
+want only the message kept there. `SeverityNumber` doesn't change; set it
+separately if your backend filters on it.
+
 ## OTTL Best Practices
 
 - **Test OTTL functions locally first.** Paste them into the playground,
