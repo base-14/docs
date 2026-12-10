@@ -167,6 +167,10 @@ A complete, runnable version of everything in this guide lives in
 Install the browser SDK for all three signals, the web auto-instrumentations,
 the OTLP/HTTP exporters, and the Web Vitals library.
 
+The versions match the tested matrix above. This is SDK 2, and its trace
+packages need `@opentelemetry/api` below 1.10, so keep api on 1.9.x. In SDK 3,
+`@opentelemetry/sdk-trace` replaces `sdk-trace-web`.
+
 ```mdx-code-block
 <Tabs>
 <TabItem value="npm" label="npm (Recommended)" default>
@@ -174,19 +178,19 @@ the OTLP/HTTP exporters, and the Web Vitals library.
 
 ```bash
 npm install \
-  @opentelemetry/api \
-  @opentelemetry/api-logs \
-  @opentelemetry/sdk-trace-web \
-  @opentelemetry/sdk-metrics \
-  @opentelemetry/sdk-logs \
-  @opentelemetry/exporter-trace-otlp-http \
-  @opentelemetry/exporter-metrics-otlp-http \
-  @opentelemetry/exporter-logs-otlp-http \
-  @opentelemetry/resources \
-  @opentelemetry/semantic-conventions \
-  @opentelemetry/instrumentation \
-  @opentelemetry/auto-instrumentations-web \
-  web-vitals
+  @opentelemetry/api@1.9.1 \
+  @opentelemetry/api-logs@0.219.0 \
+  @opentelemetry/sdk-trace-web@2.8.0 \
+  @opentelemetry/sdk-metrics@2.8.0 \
+  @opentelemetry/sdk-logs@0.219.0 \
+  @opentelemetry/exporter-trace-otlp-http@0.219.0 \
+  @opentelemetry/exporter-metrics-otlp-http@0.219.0 \
+  @opentelemetry/exporter-logs-otlp-http@0.219.0 \
+  @opentelemetry/resources@2.8.0 \
+  @opentelemetry/semantic-conventions@1.45.0 \
+  @opentelemetry/instrumentation@0.219.0 \
+  @opentelemetry/auto-instrumentations-web@0.64.0 \
+  web-vitals@5.3.0
 ```
 
 ```mdx-code-block
@@ -196,19 +200,19 @@ npm install \
 
 ```bash
 yarn add \
-  @opentelemetry/api \
-  @opentelemetry/api-logs \
-  @opentelemetry/sdk-trace-web \
-  @opentelemetry/sdk-metrics \
-  @opentelemetry/sdk-logs \
-  @opentelemetry/exporter-trace-otlp-http \
-  @opentelemetry/exporter-metrics-otlp-http \
-  @opentelemetry/exporter-logs-otlp-http \
-  @opentelemetry/resources \
-  @opentelemetry/semantic-conventions \
-  @opentelemetry/instrumentation \
-  @opentelemetry/auto-instrumentations-web \
-  web-vitals
+  @opentelemetry/api@1.9.1 \
+  @opentelemetry/api-logs@0.219.0 \
+  @opentelemetry/sdk-trace-web@2.8.0 \
+  @opentelemetry/sdk-metrics@2.8.0 \
+  @opentelemetry/sdk-logs@0.219.0 \
+  @opentelemetry/exporter-trace-otlp-http@0.219.0 \
+  @opentelemetry/exporter-metrics-otlp-http@0.219.0 \
+  @opentelemetry/exporter-logs-otlp-http@0.219.0 \
+  @opentelemetry/resources@2.8.0 \
+  @opentelemetry/semantic-conventions@1.45.0 \
+  @opentelemetry/instrumentation@0.219.0 \
+  @opentelemetry/auto-instrumentations-web@0.64.0 \
+  web-vitals@5.3.0
 ```
 
 ```mdx-code-block
@@ -218,19 +222,19 @@ yarn add \
 
 ```bash
 pnpm add \
-  @opentelemetry/api \
-  @opentelemetry/api-logs \
-  @opentelemetry/sdk-trace-web \
-  @opentelemetry/sdk-metrics \
-  @opentelemetry/sdk-logs \
-  @opentelemetry/exporter-trace-otlp-http \
-  @opentelemetry/exporter-metrics-otlp-http \
-  @opentelemetry/exporter-logs-otlp-http \
-  @opentelemetry/resources \
-  @opentelemetry/semantic-conventions \
-  @opentelemetry/instrumentation \
-  @opentelemetry/auto-instrumentations-web \
-  web-vitals
+  @opentelemetry/api@1.9.1 \
+  @opentelemetry/api-logs@0.219.0 \
+  @opentelemetry/sdk-trace-web@2.8.0 \
+  @opentelemetry/sdk-metrics@2.8.0 \
+  @opentelemetry/sdk-logs@0.219.0 \
+  @opentelemetry/exporter-trace-otlp-http@0.219.0 \
+  @opentelemetry/exporter-metrics-otlp-http@0.219.0 \
+  @opentelemetry/exporter-logs-otlp-http@0.219.0 \
+  @opentelemetry/resources@2.8.0 \
+  @opentelemetry/semantic-conventions@1.45.0 \
+  @opentelemetry/instrumentation@0.219.0 \
+  @opentelemetry/auto-instrumentations-web@0.64.0 \
+  web-vitals@5.3.0
 ```
 
 ```mdx-code-block
@@ -669,7 +673,7 @@ async work it triggers. This is **not** part of the zoneless example - it is the
 three-line delta for a zone-based app. Metrics and logs are unchanged.
 
 ```bash
-npm install @opentelemetry/context-zone zone.js
+npm install @opentelemetry/context-zone@2.8.0 zone.js
 ```
 
 ```typescript title="src/app/telemetry/browser-telemetry.ts (zone-based delta)"
@@ -1026,7 +1030,9 @@ const sdk = new NodeSDK({
     }),
   ],
   logRecordProcessors: [
-    new BatchLogRecordProcessor(new OTLPLogExporter({ url: `${base}/v1/logs` })),
+    new BatchLogRecordProcessor({
+      exporter: new OTLPLogExporter({ url: `${base}/v1/logs` }),
+    }),
   ],
   instrumentations: [
     getNodeAutoInstrumentations({

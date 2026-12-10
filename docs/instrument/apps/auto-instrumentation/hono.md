@@ -150,14 +150,19 @@ OpenTelemetry automatically instruments these commonly used libraries:
 Install the required OpenTelemetry packages for Hono instrumentation:
 
 ```bash showLineNumbers
-npm install @opentelemetry/api
-npm install @opentelemetry/sdk-node
-npm install @opentelemetry/auto-instrumentations-node
-npm install @opentelemetry/exporter-trace-otlp-http
-npm install @opentelemetry/exporter-metrics-otlp-http
-npm install @opentelemetry/resources
+npm install @opentelemetry/api@~1.9.0
+npm install @opentelemetry/sdk-node@^0.223.2
+npm install @opentelemetry/sdk-metrics@^2.12.1
+npm install @opentelemetry/auto-instrumentations-node@^0.81.2
+npm install @opentelemetry/exporter-trace-otlp-http@^0.223.2
+npm install @opentelemetry/exporter-metrics-otlp-http@^0.223.2
+npm install @opentelemetry/resources@^2.12.1
 npm install @opentelemetry/semantic-conventions
 ```
+
+These pins keep you on the SDK 2 line used in this guide. Unpinned installs
+now pull SDK 3, which needs `@opentelemetry/api` 1.10 and Node.js 22.15 or
+later. On Node.js 20 they fail with `ERESOLVE`.
 
 ### Hono-Specific Packages
 
@@ -171,9 +176,9 @@ npm install @hono/zod-validator
 
 ```bash showLineNumbers
 # Logs export
-npm install @opentelemetry/api-logs
-npm install @opentelemetry/sdk-logs
-npm install @opentelemetry/exporter-logs-otlp-http
+npm install @opentelemetry/api-logs@^0.223.2
+npm install @opentelemetry/sdk-logs@^0.223.2
+npm install @opentelemetry/exporter-logs-otlp-http@^0.223.2
 
 # Pino trace correlation
 npm install pino pino-opentelemetry-transport
@@ -241,11 +246,11 @@ const sdk = new NodeSDK({
     }),
     exportIntervalMillis: 60000,
   }),
-  logRecordProcessor: new BatchLogRecordProcessor(
-    new OTLPLogExporter({
+  logRecordProcessor: new BatchLogRecordProcessor({
+    exporter: new OTLPLogExporter({
       url: `${otlpEndpoint}/v1/logs`,
-    })
-  ),
+    }),
+  }),
   instrumentations: [
     getNodeAutoInstrumentations({
       '@opentelemetry/instrumentation-http': {
@@ -1187,7 +1192,7 @@ instrumentation is framework-agnostic.
 ### How does Hono OpenTelemetry middleware compare to Fastify?
 
 `@hono/otel` is a Hono middleware that creates spans with route-parameterized
-names. Fastify uses hooks and plugins. Both achieve the same result —
+names. Fastify uses hooks and plugins. Both achieve the same result:
 automatic HTTP span generation with method, route, and status code.
 
 ### How do I instrument Hono with PostgreSQL and Drizzle ORM?
