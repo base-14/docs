@@ -1,5 +1,5 @@
 ---
-title: Litestar OpenTelemetry Instrumentation - Async API Tracing
+title: Litestar OpenTelemetry Instrumentation
 sidebar_label: Litestar
 sidebar_position: 5.5
 description:
@@ -35,9 +35,9 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-Implement OpenTelemetry instrumentation for Litestar applications to capture
-distributed traces, metrics, and structured logs from your async Python APIs.
-This guide shows you how to auto-instrument Litestar with the
+Litestar ships its own OpenTelemetry support: add `OpenTelemetryPlugin` from
+`litestar.plugins.opentelemetry` to your app and every request becomes a
+span. This guide shows you how to combine it with the
 `opentelemetry-instrument` CLI wrapper and the `OpenTelemetryPlugin` shipped in
 `litestar.plugins.opentelemetry`, so HTTP server spans, asyncpg queries, httpx
 outbound calls, and SQLAlchemy operations land in your collector with no SDK
@@ -78,13 +78,6 @@ base14 Scout via OTLP with no changes to your route handlers.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Who This Guide Is For
 
 This documentation is designed for:
@@ -99,6 +92,13 @@ This documentation is designed for:
   favour of open-source OpenTelemetry exported to base14 Scout.
 - **Platform engineers**: standardising tracing, metrics, and structured
   logging across multiple Python microservices that share a collector.
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Overview
 
@@ -567,14 +567,13 @@ processors:
     send_batch_size: 1024
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        # Drop liveness probes from both services so they do not pollute traces.
-        # litestar-postgres-app uses /api/health, litestar-postgres-notify uses /health.
-        - 'IsMatch(name, ".*(/api)?/health.*")'
-        # Drop asyncpg transaction-lifecycle spans — BEGIN/COMMIT/ROLLBACK add
-        # noise without telling you anything the INSERT/SELECT spans don't.
-        - 'IsMatch(name, "^(BEGIN|COMMIT|ROLLBACK)( TRANSACTION)?;?$")'
+    trace_conditions:
+      # Drop liveness probes from both services so they do not pollute traces.
+      # litestar-postgres-app uses /api/health, litestar-postgres-notify uses /health.
+      - 'IsMatch(span.name, ".*(/api)?/health.*")'
+      # Drop asyncpg transaction-lifecycle spans — BEGIN/COMMIT/ROLLBACK add
+      # noise without telling you anything the INSERT/SELECT spans don't.
+      - 'IsMatch(span.name, "^(BEGIN|COMMIT|ROLLBACK)( TRANSACTION)?;?$")'
   resource:
     attributes:
       - key: environment
@@ -1070,9 +1069,8 @@ config does this:
 processors:
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*(/api)?/health.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*(/api)?/health.*")'
 ```
 
 Filtering at the collector is preferable to filtering at the SDK because it
@@ -1094,9 +1092,8 @@ anything the INSERT/SELECT spans don't already.
 ```yaml
 processors:
   filter/noisy:
-    traces:
-      span:
-        - 'IsMatch(name, "^(BEGIN|COMMIT|ROLLBACK)( TRANSACTION)?;?$")'
+    trace_conditions:
+      - 'IsMatch(span.name, "^(BEGIN|COMMIT|ROLLBACK)( TRANSACTION)?;?$")'
 ```
 
 If you need them for diagnosing a transaction-isolation bug, comment the

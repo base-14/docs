@@ -1,7 +1,5 @@
 ---
-title: >
-  cAdvisor OpenTelemetry Monitoring - Per-Container CPU, Memory,
-  OOM Events, and Collector Setup
+title: cAdvisor OpenTelemetry Monitoring
 sidebar_label: cAdvisor
 id: collecting-cadvisor-telemetry
 sidebar_position: 48
@@ -20,7 +18,7 @@ keywords:
   - cadvisor telemetry collection
 ---
 
-# cAdvisor
+# cAdvisor monitoring with OpenTelemetry
 
 cAdvisor (Container Advisor) exposes Prometheus text at `/metrics` on
 `:8080`. The OpenTelemetry Collector's `prometheus` receiver scrapes it

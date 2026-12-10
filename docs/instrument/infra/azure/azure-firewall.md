@@ -5,10 +5,9 @@ title: Azure Firewall Monitoring with OpenTelemetry
 sidebar_label: Azure Firewall
 sidebar_position: 10
 description:
-  Wire Azure Firewall (Standard SKU) metrics into your existing OpenTelemetry
-  Collector and ship to base14 Scout. Covers rule-hit metrics, throughput,
-  SNAT-port utilization, the threat-intel-mode caveat, and the receiver-side
-  case-mismatch bug that doubles cardinality on the rule-hit dimensions.
+  "Azure Firewall monitoring with OpenTelemetry: rule hits, throughput and SNAT
+  port use for the Standard SKU in base14 Scout, with a receiver bug
+  workaround."
 keywords:
   - azure firewall monitoring
   - azure firewall opentelemetry

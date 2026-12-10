@@ -1,14 +1,13 @@
 ---
 date: 2026-07-07
 id: aws-cloudwatch-overview
-title: AWS CloudWatch to base14 Scout - Push and Pull Approaches Compared
+title: AWS CloudWatch to base14 Scout
 sidebar_label: Overview
 sidebar_position: 1
 description:
-  Four ways to get AWS CloudWatch metrics into base14 Scout - Kinesis
-  Firehose to the OTel Collector, Firehose to S3 to Lambda, the Prometheus
-  CloudWatch exporter, and the CloudWatch datasource. Push vs pull,
-  latency, cost, and when to use each.
+  "Four ways to get CloudWatch metrics into base14 Scout: Firehose to the
+  Collector, Firehose to S3 and Lambda, the Prometheus exporter, or the
+  datasource."
 keywords:
   [
     aws cloudwatch opentelemetry,

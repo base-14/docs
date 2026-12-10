@@ -1,7 +1,5 @@
 ---
-title: >
-  Trino OpenTelemetry Monitoring - Query Lifecycle, Cluster Memory,
-  and Collector Setup
+title: Trino OpenTelemetry Monitoring
 sidebar_label: Trino
 id: collecting-trino-telemetry
 sidebar_position: 70
@@ -20,7 +18,7 @@ keywords:
   - trino telemetry collection
 ---
 
-# Trino
+# Trino monitoring with OpenTelemetry
 
 Trino serves OpenMetrics at `/metrics` on its HTTP port with no exporter and
 no sidecar. The OpenTelemetry Collector's `prometheus` receiver scrapes it,

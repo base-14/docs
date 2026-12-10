@@ -1,6 +1,5 @@
 ---
-title:
-  Pydantic AI OpenTelemetry Instrumentation - Built-In GenAI Agent Spans
+title: Pydantic AI OpenTelemetry Instrumentation
 sidebar_label: Pydantic AI
 sidebar_position: 7.5
 description:
@@ -27,7 +26,7 @@ keywords:
   ]
 ---
 
-# Pydantic AI
+# Pydantic AI OpenTelemetry instrumentation
 
 Pydantic AI has OpenTelemetry instrumentation built in. Call
 `Agent.instrument_all` once at startup and every agent run emits GenAI spans
@@ -52,14 +51,6 @@ to `agent.run` to tie spans to your own IDs and prompt versions.
 > For other Python agent frameworks, see [LangChain](./langchain.md) and
 > [LangGraph](./langgraph.md).
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - Python developers running Pydantic AI agents who want traces in an
@@ -67,6 +58,14 @@ does.
 - Teams running local models through Ollama who want the same spans and
   token metrics as with a hosted provider.
 - Teams that version their prompts and want the version on every agent span.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 
@@ -798,6 +797,8 @@ Give each agent the `TemporalDurability` capability and use Temporal's
   token usage or failed runs.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   tokens and cost by model.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

@@ -1,12 +1,11 @@
 ---
 date: 2026-05-16
 id: collecting-azure-database-for-mysql-telemetry
-title: Azure Database for MySQL Monitoring with OpenTelemetry - Platform Metrics, In-Database, and Resource Logs
+title: Azure Database for MySQL OpenTelemetry monitoring
 sidebar_label: Database for MySQL
 description:
-  Azure Database for MySQL Flexible Server observability with
-  OpenTelemetry - platform metrics via azure_monitor, in-database
-  scrape via mysqlreceiver, and resource logs via azure_event_hub.
+  "Azure Database for MySQL monitoring with OpenTelemetry: platform metrics,
+  in-database metrics via mysqlreceiver and resource logs, in base14 Scout."
 keywords:
   - azure database for mysql monitoring
   - azure mysql flexible server opentelemetry

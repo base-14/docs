@@ -1,5 +1,5 @@
 ---
-title: Next.js OpenTelemetry - Direct OTLP to Scout, No Collector
+title: "Next.js OpenTelemetry: Direct OTLP to Scout"
 sidebar_label: Next.js
 sidebar_position: 12
 description:
@@ -33,14 +33,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# Next.js
-
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
+# Next.js OpenTelemetry instrumentation
 
 ## Introduction
 
@@ -70,6 +63,13 @@ OAuth2 client credentials against your tenant's realm and pass
 `flush()` from `after()` in every route that produces telemetry, because a
 frozen function's batch timers never fire. Use **delta** temporality for
 metrics. List the OTel packages in `serverExternalPackages`.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 
@@ -1844,3 +1844,5 @@ across services.
   route handlers
 - [Node.js Custom Instrumentation](../custom-instrumentation/javascript-node.md)
   covers manual spans and metrics in depth
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

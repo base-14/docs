@@ -1,13 +1,12 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-api-gateway-telemetry
-title: GCP API Gateway and Self-Managed nginx Monitoring with OpenTelemetry
+title: GCP API Gateway monitoring with OpenTelemetry
 sidebar_label: API Gateway and nginx
 sidebar_position: 7
-description: >
-  Collect telemetry from Google Cloud API Gateway and from self-managed
-  nginx API gateways on GKE or Compute Engine into base14 Scout with the
-  OpenTelemetry Collector.
+description:
+  Google Cloud API Gateway monitoring with OpenTelemetry, plus self-managed
+  nginx gateways on GKE or Compute Engine, sent to base14 Scout.
 keywords:
   - gcp api gateway monitoring opentelemetry
   - apigateway googleapis metrics
@@ -37,13 +36,6 @@ irrelevant to you. The two parts of this page do not overlap.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this telemetry at production volume is what base14
-Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
-
 ## Choosing your part
 
 | You run | Read | Telemetry source |
@@ -54,6 +46,13 @@ Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
 | Envoy or Traefik directly | [Envoy](../../component/envoy.md), [Traefik](../../component/traefik.md) | Native OTel support |
 
 ---
+
+:::note Running this in production
+
+Storing and querying this telemetry at production volume is what base14
+Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
+:::
 
 ## Part A: GCP API Gateway
 

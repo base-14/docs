@@ -1,7 +1,5 @@
 ---
-title: >
-  Nomad OpenTelemetry Monitoring - Raft Consensus, Scheduler,
-  and Collector Setup
+title: Nomad OpenTelemetry Monitoring
 sidebar_label: Nomad
 id: collecting-nomad-telemetry
 sidebar_position: 29
@@ -20,7 +18,7 @@ keywords:
   - nomad telemetry collection
 ---
 
-# Nomad
+# Nomad monitoring with OpenTelemetry
 
 Nomad serves Prometheus-format text at
 `/v1/metrics?format=prometheus` on the HTTP API port `4646` once

@@ -1,6 +1,5 @@
 ---
-title:
-  LangGraph OpenTelemetry Instrumentation - Node Spans and GenAI SDK Tracing
+title: LangGraph OpenTelemetry Instrumentation
 sidebar_label: LangGraph
 sidebar_position: 6
 description:
@@ -26,7 +25,7 @@ keywords:
   ]
 ---
 
-# LangGraph
+# LangGraph OpenTelemetry instrumentation
 
 Trace a LangGraph pipeline with OpenTelemetry when its nodes are plain
 functions that call model SDKs directly. LangGraph emits no spans of its own,
@@ -54,14 +53,6 @@ attempt is one span.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - **AI/ML engineers** building LangGraph pipelines whose nodes call model SDKs
@@ -70,6 +61,14 @@ does.
   trace across HTTP, graph, model and database.
 - **Platform teams** standardizing agent observability on the OpenTelemetry
   GenAI conventions.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 
@@ -613,6 +612,8 @@ that span. The example's graph is linear and has no conditional edge.
 
 ### Related Guides
 
+- [GenAI metrics reference](/guides/ai-observability/opentelemetry-genai-metrics-reference)
+  \- Every GenAI and MCP metric, with units, attributes and buckets.
 - [LangChain Instrumentation](./langchain.md) - The official LangChain
   package, for graphs built from LangChain components.
 - [LLM Observability](../../../guides/ai-observability/llm-observability.md) -
@@ -631,6 +632,8 @@ that span. The example's graph is linear and has no conditional edge.
 
 - [Docker Compose Setup](../../collector-setup/docker-compose-example.md) -
   Local development with the OpenTelemetry Collector.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

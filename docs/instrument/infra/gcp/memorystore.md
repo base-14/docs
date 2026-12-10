@@ -1,13 +1,13 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-memorystore-telemetry
-title: Memorystore for Redis and Valkey Monitoring with OpenTelemetry
+title: Memorystore for Redis and Valkey monitoring
 sidebar_label: Memorystore
 sidebar_position: 5
-description: >
-  Collect Memorystore for Redis, Redis Cluster and Valkey metrics into
-  base14 Scout with the OpenTelemetry googlecloudmonitoring receiver —
-  hit rate, eviction, memory pressure and replication lag.
+description:
+  "Memorystore monitoring with OpenTelemetry for Redis, Redis Cluster and
+  Valkey: hit rate, evictions, memory pressure and replication lag in base14
+  Scout."
 keywords:
   - memorystore monitoring opentelemetry
   - memorystore redis metrics scout
@@ -28,13 +28,6 @@ than the product naming suggests.
 Read [GCP Monitoring overview](./overview.md) first — it covers the
 collector image, IAM, and resource attributes this guide assumes.
 
-:::note Running this in production
-
-Storing and querying these metrics at production volume is what base14
-Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
-
 ## Overview
 
 Memorystore is three products under one name, and each publishes to a
@@ -50,6 +43,13 @@ Memorystore config returns no data at all.
 Check which you have before writing a config: **Monitoring → Metrics
 Explorer**, type the prefix, and turn on the **Active** toggle so it
 hides metrics with no data.
+
+:::note Running this in production
+
+Storing and querying these metrics at production volume is what base14
+Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
+:::
 
 ## Memorystore at a glance
 

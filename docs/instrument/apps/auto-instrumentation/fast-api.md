@@ -1,5 +1,5 @@
 ---
-title: FastAPI OpenTelemetry - Native Telemetry Setup for Traces and Metrics
+title: "FastAPI OpenTelemetry: native tracing in 0.142+"
 sidebar_label: FastAPI
 sidebar_position: 4
 description:
@@ -33,11 +33,13 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-FastAPI 0.142 and later include OpenTelemetry support in the framework. Once
-your application registers a tracer provider and a meter provider, FastAPI
-creates a server span for every request, names it after the matched route,
-records the HTTP server metrics, and logs unhandled exceptions. There is no
-FastAPI instrumentation package to install and nothing to call on the app.
+FastAPI 0.142 and later trace themselves. Register an OpenTelemetry tracer
+provider and meter provider, and FastAPI creates a server span for every
+request, named after the matched route, records HTTP server metrics, and logs
+unhandled exceptions. You don't need `opentelemetry-instrumentation-fastapi`
+any more; on 0.141 and earlier, use it as shown in
+[FastAPI 0.141 and earlier](#fastapi-0141-and-earlier).
+
 This guide sets that up, adds SQLAlchemy and outbound HTTP spans, and exports
 everything over OTLP to an OpenTelemetry Collector.
 
@@ -69,12 +71,17 @@ internal spans. On FastAPI 0.141 and earlier, install
 
 :::
 
-:::note Running this in production
+## Which FastAPI OpenTelemetry option to use
 
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
+| Option | Pick it when | Notes |
+| --- | --- | --- |
+| Native telemetry (FastAPI 0.142+) | You're on a current FastAPI and want route-named spans and HTTP metrics with no extra package | Turns on when providers are configured. Since 0.143 FastAPI only sets up export itself with `FASTAPI_OTEL_AUTO_CONFIGURE=true` or `telemetry={"auto_configure": True}`. Covers FastAPI only, not database or HTTP-client calls |
+| `FastAPIInstrumentor` (`opentelemetry-instrumentation-fastapi` 0.67b1) | FastAPI 0.141 or earlier, or you need request hooks or header capture | Beta. Supports FastAPI 0.92 up to, not including, 1.0. Call `instrument_app(app)`, or `instrument()` before the app is created |
+| Zero-code `opentelemetry-instrument` | You want FastAPI plus libraries (SQLAlchemy, httpx, requests) traced without code changes | With several workers, metrics only work under Gunicorn with `UvicornWorker`; plain Uvicorn or Gunicorn workers lose them after the fork |
 
-:::
+If the contrib middleware is in the app, FastAPI's native telemetry switches
+itself off, so the two don't produce duplicate spans. Checked against FastAPI
+0.166.0 and opentelemetry-python-contrib 0.67b1 on December 10, 2026.
 
 ## Overview
 
@@ -88,6 +95,13 @@ This guide shows how to:
 - Run FastAPI 0.141 and earlier with `FastAPIInstrumentor`, and move off it.
 - Export to base14 Scout through an OpenTelemetry Collector.
 - Troubleshoot missing spans, misplaced attributes and duplicate setups.
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Who This Guide Is For
 
@@ -1340,9 +1354,8 @@ in the Collector as the example does:
 ```yaml title="config/otel-config.yaml" showLineNumbers
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*/health.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*/health.*")'
 ```
 
 The Collector filter removes the spans but not the metric points, which are

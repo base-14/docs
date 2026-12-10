@@ -1,7 +1,5 @@
 ---
-title: >
-  MinIO OpenTelemetry Monitoring - S3 Request Rate, Cluster Capacity,
-  and Drive Health
+title: MinIO OpenTelemetry Monitoring
 sidebar_label: MinIO
 id: collecting-minio-telemetry
 sidebar_position: 26
@@ -20,7 +18,7 @@ keywords:
   - minio telemetry collection
 ---
 
-# MinIO
+# MinIO monitoring with OpenTelemetry
 
 MinIO serves Prometheus-format metrics at `/minio/metrics/v3` (the current
 v3 metrics API) on the S3 API port `:9000`. The OpenTelemetry Collector's

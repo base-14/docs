@@ -1,5 +1,5 @@
 ---
-title: k8X Nodes - Conditions, Pod Capacity, Taints, and Kubelet
+title: "k8X nodes view: conditions, capacity and taints"
 sidebar_label: Nodes
 sidebar_position: 4
 description:
@@ -29,6 +29,9 @@ keywords:
 # k8X Nodes
 
 import ThemedImage from '@theme/ThemedImage';
+
+k8X is the Kubernetes view in base14 Scout: clusters, nodes, workloads, pods
+and events in one place, linked to the logs, metrics and traces your pods emit.
 
 The **Nodes** tab lists every node across the clusters in scope, with the
 conditions, capacity and utilization that decide whether a node can still take

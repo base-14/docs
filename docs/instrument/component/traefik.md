@@ -1,7 +1,5 @@
 ---
-title: >
-  Traefik OpenTelemetry Monitoring - Request Rates, Edge Latency,
-  and Collector Setup
+title: Traefik OpenTelemetry Monitoring
 sidebar_label: Traefik
 id: collecting-traefik-telemetry
 sidebar_position: 24
@@ -20,7 +18,7 @@ keywords:
   - traefik telemetry collection
 ---
 
-# Traefik
+# Traefik monitoring with OpenTelemetry
 
 Traefik exposes Prometheus-format metrics on a dedicated metrics
 entrypoint (default `:8082/metrics`) when `--metrics.prometheus` is

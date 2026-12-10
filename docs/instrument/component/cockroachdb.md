@@ -1,7 +1,5 @@
 ---
-title: >
-  CockroachDB OpenTelemetry Monitoring - Node Liveness, Range Health,
-  and Collector Setup
+title: CockroachDB OpenTelemetry Monitoring
 sidebar_label: CockroachDB
 id: collecting-cockroachdb-telemetry
 sidebar_position: 50
@@ -20,7 +18,7 @@ keywords:
   - cockroachdb telemetry collection
 ---
 
-# CockroachDB
+# CockroachDB monitoring with OpenTelemetry
 
 CockroachDB is distributed, PostgreSQL-wire-compatible SQL, so if you already
 run the [PostgreSQL receiver](./postgres.md) you know most of the SQL-layer

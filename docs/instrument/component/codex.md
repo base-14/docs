@@ -1,6 +1,5 @@
 ---
-title: >
-  OpenAI Codex CLI OpenTelemetry Monitoring - Traces, Metrics and Logs
+title: OpenAI Codex CLI OpenTelemetry Monitoring
 sidebar_label: Codex CLI
 id: collecting-codex-telemetry
 sidebar_position: 76
@@ -19,7 +18,7 @@ keywords:
   - codex exec telemetry
 ---
 
-# Codex CLI
+# OpenAI Codex CLI monitoring with OpenTelemetry
 
 Add an `[otel]` table to `~/.codex/config.toml` with an OTLP exporter for
 each signal, and point them at an OpenTelemetry Collector. Export is off by
@@ -174,9 +173,8 @@ receivers:
 processors:
   filter/codex_stream_events:
     error_mode: ignore
-    logs:
-      log_record:
-        - attributes["event.name"] == "codex.sse_event" and attributes["event.kind"] != "response.completed"
+    log_conditions:
+      - log.attributes["event.name"] == "codex.sse_event" and log.attributes["event.kind"] != "response.completed"
 
   resource:
     attributes:
@@ -498,6 +496,8 @@ No. It uses `codex.*` metric and event names and internal span names, with
 
 ## Related Guides
 
+- [GenAI metrics reference](/guides/ai-observability/opentelemetry-genai-metrics-reference)
+  \- Every GenAI and MCP metric, with units, attributes and buckets.
 - [OTel Collector Configuration](../collector-setup/otel-collector-config.md) -
   Advanced collector configuration.
 - [Docker Compose Setup](../collector-setup/docker-compose-example.md) -

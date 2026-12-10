@@ -1,7 +1,5 @@
 ---
-title: >
-  Consul OpenTelemetry Monitoring - Raft Consensus, Service Catalog,
-  and Collector Setup
+title: Consul OpenTelemetry Monitoring
 sidebar_label: Consul
 id: collecting-consul-telemetry
 sidebar_position: 18
@@ -20,7 +18,7 @@ keywords:
   - consul telemetry collection
 ---
 
-# Consul
+# Consul monitoring with OpenTelemetry
 
 Consul serves Prometheus-format metrics at
 `/v1/agent/metrics?format=prometheus` on the HTTP API port `8500` once

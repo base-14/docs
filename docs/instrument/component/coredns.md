@@ -1,7 +1,5 @@
 ---
-title: >
-  CoreDNS OpenTelemetry Monitoring - Query Rates, SERVFAIL, Upstream
-  Health, and Cache
+title: CoreDNS OpenTelemetry Monitoring
 sidebar_label: CoreDNS
 id: collecting-coredns-telemetry
 sidebar_position: 81
@@ -20,7 +18,7 @@ keywords:
   - kube-dns monitoring
 ---
 
-# CoreDNS
+# CoreDNS monitoring with OpenTelemetry
 
 CoreDNS exposes metrics through its `prometheus` plugin, on port `9153` at
 `/metrics`, in Prometheus text format. The OpenTelemetry Collector's

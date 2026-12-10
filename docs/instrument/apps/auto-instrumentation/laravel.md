@@ -1,5 +1,5 @@
 ---
-title: Laravel OpenTelemetry Instrumentation - Eloquent, Queues & HTTP
+title: "Laravel OpenTelemetry: Eloquent, queues and HTTP"
 sidebar_label: Laravel
 sidebar_position: 28
 description:
@@ -30,11 +30,12 @@ keywords:
   ]
 ---
 
-Implement OpenTelemetry instrumentation for Laravel applications to enable
-comprehensive application performance monitoring (APM), distributed tracing, and
-observability. This guide shows you how to auto-instrument your Laravel application
-to collect traces and metrics from HTTP requests, database queries, background
-jobs, cache operations, and custom business logic using the OpenTelemetry PHP SDK.
+To add OpenTelemetry to Laravel, install the PHP extension with
+`pecl install opentelemetry`, then `composer require open-telemetry/sdk
+open-telemetry/exporter-otlp open-telemetry/opentelemetry-auto-laravel`. The
+extension hooks Laravel at runtime, so HTTP requests, Eloquent queries, queued
+jobs and cache calls are traced without code changes. Current packages support
+Laravel 10 to 13 on PHP 8.2 or later.
 
 Laravel is a full-featured PHP framework built on Symfony components.
 [Symfony](./symfony.md) is the underlying toolkit, and [Slim](./slim.md) is a
@@ -58,19 +59,27 @@ Laravel OpenTelemetry instrumentation.
 :::tip TL;DR
 
 Install the OpenTelemetry PHP extension and SDK packages via Composer, then
-register the `OtelSdkServiceProvider` in your Laravel app. HTTP requests,
+set `OTEL_PHP_AUTOLOAD_ENABLED=true` and the OTLP endpoint in `.env`. HTTP requests,
 Eloquent queries, Redis, and queue jobs are traced automatically - no
 per-route or per-model code changes required. Export traces to base14 Scout
 via OTLP.
 
 :::
 
-:::note Running this in production
+## Which Laravel OpenTelemetry package to use
 
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
+| Package | Pick it when | Needs the PHP extension | Laravel versions |
+| --- | --- | --- | --- |
+| `open-telemetry/opentelemetry-auto-laravel` 1.11 (official, used in this guide) | You can install the `opentelemetry` PECL extension and want zero-code tracing | Yes. Composer installs without it, but nothing is traced | 10 to 13, PHP 8.2+ |
+| `keepsuit/laravel-opentelemetry` 2.4 | You can't install the extension, or want traces, metrics and logs configured from a Laravel config file | No | 12.45+ and 13 (use 2.2.x for Laravel 11, 1.15 for 10) |
+| `spatie/laravel-open-telemetry` | Not for new projects | No | 10 to 12 |
 
-:::
+The official package covers incoming HTTP, console commands, queues,
+Eloquent and database queries, cache, the Laravel HTTP client, Redis,
+exceptions and logs. keepsuit bundles the SDK and exporter and adds
+Livewire, Horizon and Octane support. Spatie's package was abandoned in
+February 2025; it only offered manual spans. Checked on Packagist and the
+package repositories on December 10, 2026.
 
 ## Who This Guide Is For
 
@@ -86,6 +95,13 @@ This documentation is designed for:
   problems in Laravel applications
 - **Platform teams**: standardizing observability across multiple Laravel
   services
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Overview
 
@@ -107,12 +123,11 @@ This comprehensive guide demonstrates how to:
 
 Before starting, ensure you have:
 
-- **PHP 8.0 or later** (PHP 8.1+ recommended for best performance and compatibility)
-  - For production deployments, PHP 8.5+ is recommended
-  - JIT support in PHP 8.0+ improves instrumentation performance
-- **Laravel 8.0 or later** installed
-  - Laravel 10.x or 11.x is recommended for optimal OpenTelemetry support
-  - Laravel 8.x and 9.x are supported but may require additional configuration
+- **PHP 8.2 or later** (the example uses PHP 8.5)
+- **Laravel 10 or later** (the example uses Laravel 13)
+  - `opentelemetry-auto-laravel` 1.10 and later support Laravel 10 to 13
+  - For Laravel 8 or 9, pin `open-telemetry/opentelemetry-auto-laravel:1.9.*`
+    (needs PHP 8.1)
 - **Composer 2.0+** for dependency management
 - **Scout Collector** configured and accessible
   - See [Docker Compose Setup](../../collector-setup/docker-compose-example.md)
@@ -126,8 +141,8 @@ Before starting, ensure you have:
 
 | Component | Minimum Version | Recommended Version |
 |-----------|----------------|---------------------|
-| PHP | 8.0.0 | 8.2.0+ |
-| Laravel | 8.0.0 | 11.0.0+ |
+| PHP | 8.2.0 | 8.5.0+ |
+| Laravel | 10.0.0 | 13.0.0+ |
 | Composer | 2.0.0 | 2.7.0+ |
 | OpenTelemetry PHP Extension | 1.0.0 | Latest stable |
 | OpenTelemetry SDK | 1.0.0 | 1.6+   |
@@ -1308,6 +1323,15 @@ Reduces network bandwidth by 70-80%.
 
 ## Frequently Asked Questions
 
+### How do I add OpenTelemetry tracing to a Laravel application?
+
+Install the extension with `pecl install opentelemetry` and enable it in
+`php.ini`, then run `composer require open-telemetry/sdk
+open-telemetry/exporter-otlp open-telemetry/opentelemetry-auto-laravel`. Set
+`OTEL_PHP_AUTOLOAD_ENABLED=true`, `OTEL_SERVICE_NAME` and
+`OTEL_EXPORTER_OTLP_ENDPOINT`. No code changes are needed: requests, Eloquent
+queries and queued jobs are traced from the next request on.
+
 ### Does OpenTelemetry impact Laravel performance?
 
 OpenTelemetry adds approximately 2-4ms of latency per request in typical Laravel
@@ -1316,8 +1340,9 @@ performance impact is minimal and acceptable for most production workloads.
 
 ### Which Laravel versions are supported?
 
-OpenTelemetry supports Laravel 8.0+ with PHP 8.0+. Laravel 10.x or 11.x with
-PHP 8.5+ is recommended for optimal compatibility and performance. See the
+`open-telemetry/opentelemetry-auto-laravel` 1.10 and later support Laravel 10,
+11, 12 and 13 on PHP 8.2 or later. For Laravel 8 or 9, pin version 1.9 of the
+package, which needs PHP 8.1. See the
 [Prerequisites](#prerequisites) section for detailed version compatibility.
 
 ### Can I use OpenTelemetry with Laravel queues and job workers?
@@ -1429,11 +1454,11 @@ Based on our [GitHub example repository](https://github.com/base-14/examples/tre
     "name": "laravel/laravel",
     "type": "project",
     "require": {
-        "php": "^8.2",
-        "laravel/framework": "^11.0",
+        "php": "^8.5",
+        "laravel/framework": "^13.0",
         "open-telemetry/sdk": "^1.6",
         "open-telemetry/exporter-otlp": "^1.3",
-        "open-telemetry/opentelemetry-auto-laravel": "^1.2"
+        "open-telemetry/opentelemetry-auto-laravel": "^1.7"
     },
     "autoload": {
         "psr-4": {

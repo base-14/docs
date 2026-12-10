@@ -1,6 +1,5 @@
 ---
-title:
-  Strands Agents OpenTelemetry - Agent, Model and Tool Spans
+title: "Strands Agents OpenTelemetry: agent and tool spans"
 sidebar_label: Strands Agents
 sidebar_position: 7.7
 description:
@@ -30,7 +29,7 @@ keywords:
   ]
 ---
 
-# Strands Agents
+# Strands Agents OpenTelemetry instrumentation
 
 Strands Agents has OpenTelemetry tracing and metrics built in. It writes to
 the global tracer and meter providers, so once you set them, every agent run
@@ -54,14 +53,6 @@ your IDs on every span, and to replace the `gen_ai.provider.name` of
 > For other Python agent frameworks, see [Pydantic AI](./pydantic-ai.md) and
 > [LangChain](./langchain.md).
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - Python developers running Strands agents who want traces, metrics and logs
@@ -70,6 +61,14 @@ does.
   same spans whichever provider they use.
 - Teams nesting one agent inside another as a tool, who want one trace per
   request across both.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 
@@ -947,6 +946,8 @@ Strands writes its own name there. Override it in `trace_attributes`.
   failed runs or budget stops.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   tokens by model and runs by outcome.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

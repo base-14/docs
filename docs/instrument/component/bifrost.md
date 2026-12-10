@@ -1,7 +1,5 @@
 ---
-title: >
-  Bifrost OpenTelemetry Monitoring - LLM Gateway Requests, Tokens,
-  and Collector Setup
+title: Bifrost OpenTelemetry Monitoring
 sidebar_label: Bifrost
 id: collecting-bifrost-telemetry
 sidebar_position: 66
@@ -21,7 +19,7 @@ keywords:
   - bifrost telemetry collection
 ---
 
-# Bifrost
+# Bifrost monitoring with OpenTelemetry
 
 Bifrost serves Prometheus text at `/metrics` on its main port with no
 switch to turn on, and the OpenTelemetry Collector's `prometheus`

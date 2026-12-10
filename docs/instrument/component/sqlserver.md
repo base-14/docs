@@ -1,7 +1,5 @@
 ---
-title: >
-  SQL Server OpenTelemetry Monitoring - Batch Throughput, Locks,
-  and Buffer Cache Metrics
+title: SQL Server OpenTelemetry Monitoring
 sidebar_label: SQL Server
 id: collecting-sqlserver-telemetry
 description: >
@@ -20,7 +18,7 @@ keywords:
 sidebar_position: 44
 ---
 
-# SQL Server
+# SQL Server monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `sqlserverreceiver` connects to Microsoft
 SQL Server 2017+ over TDS and collects 34 metrics on Linux, including

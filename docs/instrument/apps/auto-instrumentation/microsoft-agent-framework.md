@@ -1,6 +1,5 @@
 ---
-title:
-  Microsoft Agent Framework OpenTelemetry - Agent, Chat and Tool Spans
+title: Microsoft Agent Framework OpenTelemetry
 sidebar_label: Microsoft Agent Framework
 sidebar_position: 7.85
 description:
@@ -30,7 +29,7 @@ keywords:
   ]
 ---
 
-# Microsoft Agent Framework
+# Microsoft Agent Framework OpenTelemetry instrumentation
 
 Microsoft Agent Framework has OpenTelemetry built in. With instrumentation on,
 which is the default, every agent run emits `invoke_agent`, `chat` and
@@ -54,14 +53,6 @@ session has no conversation ID, so add those in a span processor.
 > [Strands Agents](./strands-agents.md), [Google ADK](./google-adk.md) and
 > [OpenAI Agents SDK](./openai-agents-sdk.md).
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - Python developers running Microsoft Agent Framework who want traces,
@@ -71,6 +62,14 @@ does.
 - Teams running it on a local model through `agent-framework-ollama`.
 - Teams nesting one agent inside another with `as_tool`, who want one trace
   per request across both.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 
@@ -823,6 +822,8 @@ and the meter gives the `gen_ai.client.*` histograms. See [.NET](#net).
   failed runs or budget stops.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   tokens by model and runs by outcome.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

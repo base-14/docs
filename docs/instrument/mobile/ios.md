@@ -1,5 +1,5 @@
 ---
-title: iOS Instrumentation - Native Swift RUM with scout-ios
+title: iOS RUM with scout-ios (Swift)
 sidebar_label: iOS
 sidebar_position: 22
 description:
@@ -21,7 +21,7 @@ keywords:
   ]
 ---
 
-# iOS
+# iOS OpenTelemetry instrumentation
 
 Scout for iOS is a native Swift SDK that ships **zero-config
 OpenTelemetry RUM**. One `Scout.start(...)` call auto-captures the full
@@ -42,13 +42,6 @@ That's the only code you write. The SDK is a thin Swift layer
 (`ScoutKit`) over a Kotlin/Native engine (`ScoutNative`) that does all
 the instrumentation — you import `ScoutKit` and call the `Scout` type it
 declares.
-
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
 
 ## What You Get
 
@@ -72,6 +65,13 @@ does. [Check out Scout RUM](https://base14.io/scout/rum).
 | CPU (opt-in) | `process.cpu.usage` gauge | mach `thread_info` non-idle CPU sum. Off by default (`enableCpuMetrics`) |
 | Logs | OTLP logs | `Scout.log*()` |
 | Anonymous user id | `user.anonymous_id` on every span | UUID minted on first launch, persisted |
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
 
 ## Prerequisites
 

@@ -1,5 +1,5 @@
 ---
-title: React Native OpenTelemetry Instrumentation - Mobile RUM and Crash Reporting
+title: React Native OpenTelemetry Instrumentation
 sidebar_label: React Native
 sidebar_position: 26
 description:
@@ -42,13 +42,6 @@ metrics, and logs to a Scout collector. No manual `Scout.track(...)`
 calls anywhere in your app — every tap, navigation, HTTP request,
 error, crash, scroll, and frame metric is gathered automatically.
 
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
-
 ## What You Get
 
 | Capability | Signal Shape | Mechanism |
@@ -84,6 +77,13 @@ does. [Check out Scout RUM](https://base14.io/scout/rum).
 | Retry with backoff | Exponential backoff + full jitter on network errors / 408 / 429 / 5xx; default 3 retries, 1s initial, 30s cap | Custom `wrapWithRetry` exporter wrapper |
 | On-disk offline buffer | Persists retry-exhausted batches to AsyncStorage / localStorage; replays on init + on resume / online / `visibilitychange=visible` | Per-signal item caps (`offlineBuffer.maxItems.{traces,metrics,logs}`) |
 | Background flush | Force-flush all in-flight batches on `AppState=background` / `visibilitychange=hidden` / `pagehide` | Lifecycle hook calls `Scout.flush()` |
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
 
 ## Prerequisites
 

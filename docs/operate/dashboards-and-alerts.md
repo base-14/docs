@@ -1,6 +1,6 @@
 ---
 date: 2025-11-19
-title: Scout Dashboards and Alerts as Code with Grizzly (Archived)
+title: Scout dashboards as code with Grizzly (archived)
 description:
   Grizzly is archived and no longer maintained. Use gcx to manage Scout
   dashboards and folders as code. This page is kept for teams still running

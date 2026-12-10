@@ -1,14 +1,13 @@
 ---
 date: 2026-05-06
 id: collecting-azure-service-bus-telemetry
-title: Azure Service Bus Monitoring with OpenTelemetry - Production Wiring for SREs
+title: Azure Service Bus Monitoring with OpenTelemetry
 sidebar_label: Azure Service Bus
 sidebar_position: 5
 description:
-  Wire Azure Service Bus metrics into your existing OpenTelemetry Collector
-  and ship to base14 Scout. Production-shaped guidance on receiver config,
-  managed-identity auth, multi-subscription scale, cardinality control,
-  alert tuning, and the migration path from Application Insights.
+  "Azure Service Bus monitoring with OpenTelemetry: queue and topic metrics,
+  managed-identity auth, multi-subscription setup and alert tuning in base14
+  Scout."
 keywords:
   - azure service bus monitoring
   - service bus opentelemetry

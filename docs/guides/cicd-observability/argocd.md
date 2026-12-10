@@ -1,7 +1,5 @@
 ---
-title: >
-  Argo CD OpenTelemetry Monitoring - Sync Status, Health, Reconciliation,
-  Git Operations, and Collector Setup
+title: Argo CD OpenTelemetry Monitoring
 sidebar_label: ArgoCD
 id: collecting-argocd-telemetry
 sidebar_position: 2
@@ -28,7 +26,7 @@ tags:
   - base14 scout
 ---
 
-# Argo CD
+# Argo CD monitoring with OpenTelemetry
 
 Argo CD serves Prometheus-format metrics from each of its five
 components: the application controller, the API server, the repo server,

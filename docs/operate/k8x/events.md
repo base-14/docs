@@ -1,5 +1,5 @@
 ---
-title: k8X Events - Scheduling Failures, Image Pulls, and Evictions
+title: "k8X Events: Scheduling Failures and Image Pulls"
 sidebar_label: Events
 sidebar_position: 7
 description:

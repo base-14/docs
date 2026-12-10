@@ -152,12 +152,11 @@ with OTTL.
 processors:
   filter/low-battery:
     error_mode: ignore
-    metrics:
-      datapoint:
-        - >-
-          resource.attributes["device.battery.level"] != nil and
-          resource.attributes["device.battery.level"] < 20 and
-          resource.attributes["fleet.priority"] != "critical"
+    metric_conditions:
+      - >-
+        resource.attributes["device.battery.level"] != nil and
+        resource.attributes["device.battery.level"] < 20 and
+        resource.attributes["fleet.priority"] != "critical"
 ```
 
 Place this before routing so it applies to every device. The

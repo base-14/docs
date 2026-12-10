@@ -1,7 +1,5 @@
 ---
-title: >
-  Hadoop OpenTelemetry Monitoring - HDFS Block Health, Capacity,
-  and Collector Setup
+title: Hadoop OpenTelemetry Monitoring
 sidebar_label: Hadoop
 id: collecting-hadoop-telemetry
 sidebar_position: 51
@@ -20,7 +18,7 @@ keywords:
   - hadoop telemetry collection
 ---
 
-# Hadoop
+# Hadoop monitoring with OpenTelemetry
 
 The OpenTelemetry JMX Scraper connects to the HDFS NameNode over JMX and
 collects 10 HDFS metrics plus 19 metrics from the NameNode JVM (29 total)

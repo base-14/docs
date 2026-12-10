@@ -1,6 +1,5 @@
 ---
-title:
-  LangChain OpenTelemetry Instrumentation - Official GenAI Package Guide
+title: LangChain OpenTelemetry Instrumentation
 sidebar_label: LangChain
 sidebar_position: 5.9
 description:
@@ -27,7 +26,7 @@ keywords:
   ]
 ---
 
-# LangChain
+# LangChain OpenTelemetry instrumentation
 
 Trace a LangChain agent with the official OpenTelemetry GenAI instrumentation,
 `opentelemetry-instrumentation-genai-langchain`. One call at startup gives you
@@ -55,14 +54,6 @@ content capture at `no_content` unless you need it.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## LangChain vs LangGraph
 
 LangChain 1.x agents built with `create_agent` are LangGraph graphs under the
@@ -71,6 +62,14 @@ instrumentation, which traces them through LangChain's callbacks. The
 [LangGraph guide](./langgraph.md) covers a hand-built `StateGraph` whose nodes
 are plain functions; the LangChain instrumentation gives such a graph one
 workflow span and nothing for its nodes.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Who This Guide Is For
 
@@ -636,10 +635,9 @@ processors:
 
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*/healthz.*")'
-        - 'IsMatch(name, ".*/readyz.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*/healthz.*")'
+      - 'IsMatch(span.name, ".*/readyz.*")'
 
   batch:
     timeout: 10s
@@ -880,6 +878,8 @@ need cannot be added in a span processor. See the
 
 - [Docker Compose Setup](../../collector-setup/docker-compose-example.md) -
   Local development with the OpenTelemetry Collector.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

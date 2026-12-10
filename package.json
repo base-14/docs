@@ -8,7 +8,7 @@
     "gen:api": "docusaurus gen-api-docs scout",
     "clean:api": "docusaurus clean-api-docs scout",
     "start": "docusaurus start",
-    "build": "docusaurus build",
+    "build": "docusaurus build && node scripts/seo/markdown-alternates.mjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
@@ -18,7 +18,8 @@
     "typecheck": "tsc",
     "markdownlint": "markdownlint '**/*.md' -f --ignore node_modules",
     "check:content": "node scripts/check-facts.mjs",
-    "check": "npm run typecheck && npm run markdownlint && npm run check:content && npm run build",
+    "check:seo": "node scripts/seo/check-seo.mjs",
+    "check": "npm run typecheck && npm run markdownlint && npm run check:content && npm run build && npm run check:seo",
     "test": "echo \"No tests configured yet\" && exit 0",
     "postinstall": "patch-package"
   },

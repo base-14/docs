@@ -1,14 +1,13 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-cloud-sql-telemetry
-title: Google Cloud SQL Monitoring with OpenTelemetry - Metrics, Logs & Alerts
+title: Google Cloud SQL monitoring with OpenTelemetry
 sidebar_label: Cloud SQL
 sidebar_position: 4
-description: >
-  Collect Cloud SQL host metrics, PostgreSQL and MySQL engine counters,
-  and database logs into base14 Scout using the OpenTelemetry
-  googlecloudmonitoring receiver, with in-database scraping as a
-  complementary second view.
+description:
+  "Cloud SQL monitoring with OpenTelemetry: host metrics, PostgreSQL and MySQL
+  engine counters and database logs in base14 Scout, plus in-database
+  scraping."
 keywords:
   - cloud sql monitoring opentelemetry
   - cloud sql metrics scout
@@ -20,21 +19,16 @@ keywords:
   - cloud sql logs opentelemetry
 ---
 
-Cloud SQL publishes host-level and engine-level metrics to Cloud
-Monitoring automatically. This guide collects them into Scout with the
+For Google Cloud SQL monitoring with OpenTelemetry, read the metrics Cloud SQL
+already publishes to Cloud Monitoring and send them to a Collector. Cloud SQL
+publishes host-level and engine-level metrics for PostgreSQL, MySQL and SQL
+Server automatically. This guide collects them into Scout with the
 `googlecloudmonitoring` receiver, adds database logs through the Cloud
 Logging path, and shows where an in-database scrape fills the gaps that
 Cloud Monitoring cannot reach.
 
 Read [GCP Monitoring overview](./overview.md) first — it covers the
 collector image, IAM, and resource attributes this guide assumes.
-
-:::note Running this in production
-
-Storing and querying these metrics at production volume is what base14
-Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
 
 ## Overview
 
@@ -51,6 +45,13 @@ Cloud SQL splits into two metric families that behave differently:
 Neither family sees individual queries, tables, locks or index usage.
 For that you need the in-database path described under
 [Alternative: scraping the engine directly](#alternative-scraping-the-engine-directly).
+
+:::note Running this in production
+
+Storing and querying these metrics at production volume is what base14
+Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
+:::
 
 ## Cloud SQL at a glance
 

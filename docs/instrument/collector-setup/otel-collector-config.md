@@ -1,5 +1,5 @@
 ---
-title: OpenTelemetry Collector Configuration - Receivers, Processors & Exporters
+title: OpenTelemetry Collector Configuration
 sidebar_label: Collector Configuration
 description:
   Configure OpenTelemetry Collector pipelines. Set up receivers,

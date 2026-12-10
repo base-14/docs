@@ -1,6 +1,5 @@
 ---
-title:
-  Spring AI OpenTelemetry Instrumentation - Java LLM Tracing & Metrics Guide
+title: "Spring AI OpenTelemetry: LLM tracing and metrics"
 sidebar_label: Java AI Observability
 sidebar_position: 10
 description:
@@ -31,18 +30,13 @@ keywords:
 
 import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem';
 
-# Java AI Observability
+# Spring AI OpenTelemetry instrumentation
 
-Implement unified observability for Java AI applications using OpenTelemetry and
-Spring AI. This guide shows you how to instrument a conversational AI customer
-support agent with three-layer instrumentation unique to the Java ecosystem —
-the OpenTelemetry Java Agent for zero-code auto-capture of HTTP and database
-spans, Spring AI's built-in Micrometer observations bridged to OpenTelemetry for
-ChatModel and VectorStore spans, and manual OpenTelemetry API calls for GenAI
-semantic convention spans with token, cost, and pipeline context. The result is
-a single correlated trace that connects every layer of your AI application, from
-HTTP entry through intent classification, RAG retrieval, tool calling, and LLM
-completion.
+To trace a Spring AI application with OpenTelemetry, combine three layers: the
+OpenTelemetry Java agent for HTTP and database spans, Spring AI's built-in
+Micrometer observations bridged to OpenTelemetry for ChatModel and VectorStore
+spans, and a few manual spans that follow the GenAI semantic conventions for
+tokens and cost. All three land in one trace per request.
 
 Java AI applications have a distinct observability advantage over other
 languages. An LLM call is not just an HTTP request - it carries semantic
@@ -93,14 +87,6 @@ or Anthropic when you set a key.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 This documentation is designed for:
@@ -116,6 +102,14 @@ This documentation is designed for:
   APM solutions to open-standard OpenTelemetry
 - **DevOps engineers**: deploying Java AI applications with production
   monitoring, cost alerting, and pipeline health tracking
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 
@@ -3004,16 +2998,15 @@ processors:
 
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*/health.*")'
-        - 'IsMatch(name, ".*/actuator.*")'
-        # HikariCP connection pool runs keepalive queries every ~30s on a
-        # housekeeper thread. The JDBC auto-instrumentation creates orphan
-        # single-span traces for these (no parent HTTP/pipeline context).
-        # Drop them to avoid polluting the trace store.
-        - 'attributes["thread.name"] != nil and
-          IsMatch(attributes["thread.name"], "HikariPool.*housekeeper")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*/health.*")'
+      - 'IsMatch(span.name, ".*/actuator.*")'
+      # HikariCP connection pool runs keepalive queries every ~30s on a
+      # housekeeper thread. The JDBC auto-instrumentation creates orphan
+      # single-span traces for these (no parent HTTP/pipeline context).
+      # Drop them to avoid polluting the trace store.
+      - 'span.attributes["thread.name"] != nil and
+        IsMatch(span.attributes["thread.name"], "HikariPool.*housekeeper")'
 
   batch:
     timeout: 10s
@@ -3688,6 +3681,8 @@ and `memory_limiter`.
 
 ## Related Guides
 
+- [GenAI metrics reference](/guides/ai-observability/opentelemetry-genai-metrics-reference)
+  \- Every GenAI and MCP metric, with units, attributes and buckets.
 - [LLM Observability](../llm-observability) - Python patterns for AI application
   tracing
 - [Rust LLM Observability](../rust-llm-observability) - Rust patterns with manual

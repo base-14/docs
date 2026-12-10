@@ -1,5 +1,5 @@
 ---
-title: RUM Network - API Response Times and Failures from the Client
+title: "RUM Network: API Response Times"
 sidebar_label: Network
 sidebar_position: 8
 description:

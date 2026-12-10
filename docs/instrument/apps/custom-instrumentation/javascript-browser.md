@@ -1,5 +1,5 @@
 ---
-title: OpenTelemetry JavaScript Browser Instrumentation - Manual Tracing Guide
+title: OpenTelemetry JavaScript Browser Instrumentation
 sidebar_label: Browser JavaScript
 sidebar_position: 0
 description:
@@ -19,7 +19,7 @@ keywords:
   ]
 ---
 
-# JavaScript Browser
+# Browser JavaScript custom instrumentation with OpenTelemetry
 
 This guide provides instructions for setting up **custom instrumentation** for
 JavaScript browser applications using the OpenTelemetry JavaScript SDK.
@@ -38,13 +38,6 @@ which spans are produced.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
-
 ## Overview
 
 This guide demonstrates how to:
@@ -56,9 +49,16 @@ This guide demonstrates how to:
 > **Note:** Auto instrumentation does not support metrics. To collect meaningful
 > metrics, you need to implement them manually.
 
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
+
 ## Prerequisites
 
-- Node.js 16+
+- Node.js 22.15 or later for the build (OpenTelemetry JS SDK 3 needs it)
 - JavaScript browser application setup
 - Scout Collector setup
 
@@ -68,25 +68,39 @@ Install the following packages:
 
 ```bash
 npm install @opentelemetry/api
-npm install @opentelemetry/sdk-trace-web
+npm install @opentelemetry/sdk-trace
 npm install @opentelemetry/sdk-metrics
 npm install @opentelemetry/sdk-logs
 npm install @opentelemetry/context-zone
+npm install @opentelemetry/core
 npm install @opentelemetry/exporter-trace-otlp-http
 npm install @opentelemetry/exporter-metrics-otlp-http
+npm install @opentelemetry/exporter-logs-otlp-http
 npm install @opentelemetry/resources
+npm install @opentelemetry/semantic-conventions
 ```
+
+These commands install OpenTelemetry JS SDK 3. It has no `WebTracerProvider`
+and no `register()`. You create a `TracerProvider` and set the global tracer
+provider, context manager and propagator yourself, as shown below.
 
 ## Custom Instrumentation Setup (`telemetry.js`)
 
 ```javascript
 // src/telemetry.js
-import { WebTracerProvider } from "@opentelemetry/sdk-trace-web";
+import { TracerProvider, BatchSpanProcessor } from "@opentelemetry/sdk-trace";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
-import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-base";
-import { Resource } from "@opentelemetry/resources";
-import { SemanticResourceAttributes } from "@opentelemetry/semantic-conventions";
+import { resourceFromAttributes } from "@opentelemetry/resources";
+import {
+  ATTR_SERVICE_NAME,
+  ATTR_SERVICE_VERSION,
+} from "@opentelemetry/semantic-conventions";
 import { ZoneContextManager } from "@opentelemetry/context-zone";
+import {
+  CompositePropagator,
+  W3CBaggagePropagator,
+  W3CTraceContextPropagator,
+} from "@opentelemetry/core";
 import {
   MeterProvider,
   PeriodicExportingMetricReader,
@@ -97,51 +111,78 @@ import {
   SimpleLogRecordProcessor,
 } from "@opentelemetry/sdk-logs";
 import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
-import * as logsAPI from "@opentelemetry/api-logs";
-import * as api from "@opentelemetry/api";
-import { ZoneContextManager } from "@opentelemetry/context-zone";
+import {
+  context,
+  logs,
+  metrics,
+  propagation,
+  trace,
+} from "@opentelemetry/api";
+
+const collectorUrl = "http://<scout-collector-endpoint>:4318";
 
 export const setupTelemetry = () => {
-  const resource = new Resource({
-    [SemanticResourceAttributes.SERVICE_NAME]: "react-service",
-    [SemanticResourceAttributes.SERVICE_VERSION]: "1.0.0",
+  const resource = resourceFromAttributes({
+    [ATTR_SERVICE_NAME]: "react-service",
+    [ATTR_SERVICE_VERSION]: "1.0.0",
   });
 
   // Trace setup
-  const traceExporter = new OTLPTraceExporter({
-    url: "http://<scout-collector-endpoint>:4318/v1/traces",
+  const tracerProvider = new TracerProvider({
+    resource,
+    spanProcessors: [
+      new BatchSpanProcessor({
+        exporter: new OTLPTraceExporter({ url: `${collectorUrl}/v1/traces` }),
+      }),
+    ],
   });
-  const traceProvider = new WebTracerProvider({ resource });
-  traceProvider.addSpanProcessor(new BatchSpanProcessor(traceExporter));
-  traceProvider.register({ contextManager: new ZoneContextManager() });
+  trace.setGlobalTracerProvider(tracerProvider);
+
+  // Keep the active span across setTimeout, promises and DOM events
+  const contextManager = new ZoneContextManager();
+  contextManager.enable();
+  context.setGlobalContextManager(contextManager);
+
+  // Send W3C traceparent and baggage headers on outgoing requests
+  propagation.setGlobalPropagator(
+    new CompositePropagator({
+      propagators: [
+        new W3CTraceContextPropagator(),
+        new W3CBaggagePropagator(),
+      ],
+    }),
+  );
 
   // Metric setup
-  const metricExporter = new OTLPMetricExporter({
-    url: "http://<scout-collector-endpoint>:4318/v1/metrics",
-  });
   const meterProvider = new MeterProvider({
     resource,
     readers: [
       new PeriodicExportingMetricReader({
-        exporter: metricExporter,
+        exporter: new OTLPMetricExporter({ url: `${collectorUrl}/v1/metrics` }),
         exportIntervalMillis: 10000,
       }),
     ],
   });
-
-  api.metrics.setGlobalMeterProvider(meterProvider);
+  metrics.setGlobalMeterProvider(meterProvider);
 
   // Log setup
-  const logExporter = new OTLPLogExporter({
-    url: "http://<scout-collector-endpoint>:4318/v1/logs",
-  });
   const loggerProvider = new LoggerProvider({
     resource,
-    processors: [new SimpleLogRecordProcessor(logExporter)],
+    processors: [
+      new SimpleLogRecordProcessor({
+        exporter: new OTLPLogExporter({ url: `${collectorUrl}/v1/logs` }),
+      }),
+    ],
   });
-  logsAPI.logs.setGlobalLoggerProvider(loggerProvider);
+  logs.setGlobalLoggerProvider(loggerProvider);
+
+  return { tracerProvider, meterProvider, loggerProvider };
 };
 ```
+
+The `ZoneContextManager` keeps the active span across `setTimeout`, promises
+and DOM events, so a span started in a callback gets the right parent. Replace
+`<scout-collector-endpoint>` with your collector host.
 
 ### Initialize in index.js
 

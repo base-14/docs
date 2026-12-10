@@ -1,5 +1,5 @@
 ---
-title: Android Instrumentation - Native Kotlin RUM with scout-android
+title: Android RUM with scout-android (Kotlin)
 sidebar_label: Android
 sidebar_position: 21
 description:
@@ -21,7 +21,7 @@ keywords:
   ]
 ---
 
-# Android
+# Android OpenTelemetry instrumentation
 
 `scout-android` is a native Kotlin SDK that ships **zero-config
 OpenTelemetry RUM** for Android. One `Scout.initialize(...)` call
@@ -43,13 +43,6 @@ That's the only code you write. Every tap, screen view, crash, ANR,
 frozen frame, and startup is gathered automatically — no manual
 `Scout.track(...)` calls anywhere in your app. HTTP tracking is the one
 opt-in (add one OkHttp interceptor — see below).
-
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
 
 ## What You Get
 
@@ -73,6 +66,13 @@ does. [Check out Scout RUM](https://base14.io/scout/rum).
 | Device / network context | `network.connection.type`, device attributes | `DynamicAttributes` + `DeviceResources` as resource attributes (always on) |
 | Logs | OTLP logs | `Scout.log*()` |
 | Anonymous user id | `user.anonymous_id` on every span | UUID minted on first launch, persisted |
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
 
 ## Prerequisites
 

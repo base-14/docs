@@ -1,5 +1,5 @@
 ---
-title: Flutter Instrumentation - Mobile + Web RUM with scout_flutter
+title: Flutter RUM for mobile and web with scout_flutter
 sidebar_label: Flutter
 sidebar_position: 25
 description:
@@ -22,7 +22,7 @@ keywords:
   ]
 ---
 
-# Flutter
+# Flutter OpenTelemetry instrumentation
 
 `scout_flutter` is a single Dart package that ships **zero-config
 OpenTelemetry RUM** for Flutter on iOS, Android, macOS, and web. Auto-
@@ -43,13 +43,6 @@ runApp(const MyApp());
 That's all the code you write. Every tap, navigation, HTTP request,
 error, crash, scroll, and frame metric is gathered automatically — no
 manual `Scout.track(...)` calls anywhere in your app.
-
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
 
 ## What You Get
 
@@ -81,6 +74,13 @@ does. [Check out Scout RUM](https://base14.io/scout/rum).
 | Logs | OTLP logs | `ScoutFlutter.log*()` and (opt-in) `print` / `debugPrint` capture |
 | Anonymous user id | `user.anonymous_id` on every span | UUID v4 minted on first launch, persisted to temp dir |
 | WebView bridge | Embedded web pages adopt the native `session.id` + `user.anonymous_id`; their spans flow back as `span.source = "webview"` | `ScoutWebViewBridge.attach()` + `injectShim()` on every page finish |
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
 
 ## Prerequisites
 

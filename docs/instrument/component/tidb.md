@@ -1,7 +1,5 @@
 ---
-title: >
-  TiDB OpenTelemetry Monitoring - Store Liveness, Region Replication,
-  and Collector Setup
+title: "TiDB OpenTelemetry Monitoring: Store Liveness"
 sidebar_label: TiDB
 id: collecting-tidb-telemetry
 sidebar_position: 54
@@ -20,7 +18,7 @@ keywords:
   - tidb telemetry collection
 ---
 
-# TiDB
+# TiDB monitoring with OpenTelemetry
 
 TiDB is a distributed, MySQL-wire-compatible SQL database: the SQL layer
 speaks the MySQL protocol on port `4000`, so if you already run the

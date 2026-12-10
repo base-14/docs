@@ -1,7 +1,5 @@
 ---
-title: >
-  SNMP OpenTelemetry Monitoring - Routers, UPSes, Linux Hosts, and
-  Collector Setup
+title: "SNMP OpenTelemetry Monitoring: Routers and UPSes"
 sidebar_label: SNMP
 id: collecting-snmp-telemetry
 sidebar_position: 43
@@ -21,7 +19,7 @@ keywords:
   - iot monitoring snmp
 ---
 
-# SNMP
+# SNMP monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `snmpreceiver` polls SNMP-speaking
 devices over UDP, converts enterprise and standard MIB OIDs to named

@@ -1,7 +1,5 @@
 ---
-title: >
-  Kubernetes Cluster OpenTelemetry Monitoring - Deployment, Pod, Node
-  State, Events, and Collector Setup
+title: Kubernetes Cluster OpenTelemetry Monitoring
 sidebar_label: K8s Cluster
 id: collecting-k8s-cluster-telemetry
 sidebar_position: 47
@@ -20,7 +18,7 @@ keywords:
   - kubernetes observability
 ---
 
-# K8s Cluster
+# Kubernetes cluster monitoring with OpenTelemetry
 
 The Collector's `k8s_cluster` receiver watches the API server and turns
 object state into metrics: replicas available against desired, pod phases,

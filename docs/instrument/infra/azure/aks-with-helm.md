@@ -1,13 +1,12 @@
 ---
 date: 2026-05-06
 id: collecting-azure-aks-telemetry-with-helm
-title: Azure Kubernetes Service Monitoring with OpenTelemetry Helm Releases
+title: AKS monitoring with OpenTelemetry and Helm
 sidebar_label: Azure Kubernetes Service (Helm)
 sidebar_position: 2
 description:
-  Collect AKS pod, container, node, and cluster-state metrics with the
-  OpenTelemetry Collector and ship them to base14 Scout. Vendor-neutral
-  alternative to Container Insights, Managed Prometheus, and Managed Grafana.
+  "AKS monitoring with the OpenTelemetry Collector and Helm: pod, container,
+  node and cluster metrics in base14 Scout, instead of Container Insights."
 keywords:
   [
     azure kubernetes service monitoring,

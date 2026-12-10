@@ -21,13 +21,6 @@ pgX is a powerful PostgreSQL monitoring and optimization Grafana app built into
 Base14 Scout. It provides deep visibility into every aspect of your PostgreSQL
 clusters.
 
-:::note Running this in production
-
-pgX is the PostgreSQL monitoring app in base14 Scout.
-[Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
-
 ## What is pgX?
 
 pgX gives you complete visibility into your PostgreSQL infrastructure:
@@ -40,6 +33,13 @@ pgX gives you complete visibility into your PostgreSQL infrastructure:
 | **Connection Management**  | Track pool utilization, idle connections, and connection patterns       |
 | **Replication Monitoring** | Monitor lag, standby health, and WAL generation                         |
 | **Lock Analysis**          | Detect deadlocks, blocking sessions, and wait events                    |
+
+:::note Running this in production
+
+pgX is the PostgreSQL monitoring app in base14 Scout.
+[Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## Prerequisites
 

@@ -1,5 +1,5 @@
 ---
-title: Getting Started with k8X - Clusters, Filters, and Thresholds
+title: "Getting Started with k8X: Clusters and Filters"
 sidebar_label: Getting Started
 sidebar_position: 1
 description:
@@ -187,13 +187,12 @@ pipeline drops them before they leave the cluster:
 processors:
   filter/k8s-events-warning:
     error_mode: ignore
-    logs:
-      log_record:
-        # `mode: watch` writes the envelope; `mode: pull` writes the object.
-        - 'IsMap(body) and body["object"]["kind"] == "Event"
-           and body["object"]["type"] != "Warning"'
-        - 'IsMap(body) and body["kind"] == "Event"
-           and body["type"] != "Warning"'
+    log_conditions:
+      # `mode: watch` writes the envelope; `mode: pull` writes the object.
+      - 'IsMap(log.body) and log.body["object"]["kind"] == "Event"
+         and log.body["object"]["type"] != "Warning"'
+      - 'IsMap(log.body) and log.body["kind"] == "Event"
+         and log.body["type"] != "Warning"'
 ```
 
 Place it before `batch` in the pipeline carrying `k8sobjects`. Both conditions

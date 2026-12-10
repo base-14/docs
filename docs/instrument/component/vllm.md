@@ -1,7 +1,5 @@
 ---
-title: >
-  vLLM OpenTelemetry Monitoring - KV-Cache Usage, Request Queueing,
-  and Collector Setup
+title: "vLLM OpenTelemetry Monitoring: KV-Cache Usage"
 sidebar_label: vLLM
 id: collecting-vllm-telemetry
 sidebar_position: 57
@@ -21,7 +19,7 @@ keywords:
   - vllm telemetry collection
 ---
 
-# vLLM
+# vLLM monitoring with OpenTelemetry
 
 vLLM's OpenAI-compatible server serves Prometheus text at `/metrics` on
 its API port (`8000`). The OpenTelemetry Collector scrapes it with the

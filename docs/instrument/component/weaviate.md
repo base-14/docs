@@ -1,7 +1,5 @@
 ---
-title: >
-  Weaviate OpenTelemetry Monitoring - Request Latency, Vector Index
-  Queue, and Collector Setup
+title: Weaviate OpenTelemetry Monitoring
 sidebar_label: Weaviate
 id: collecting-weaviate-telemetry
 sidebar_position: 63
@@ -20,7 +18,7 @@ keywords:
   - weaviate telemetry collection
 ---
 
-# Weaviate
+# Weaviate monitoring with OpenTelemetry
 
 Weaviate serves Prometheus text on port `2112` once
 `PROMETHEUS_MONITORING_ENABLED` is set. The endpoint is off by default, and

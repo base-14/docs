@@ -1,5 +1,5 @@
 ---
-title: React OpenTelemetry Instrumentation - Browser Tracing & Web Vitals
+title: React OpenTelemetry Instrumentation
 sidebar_label: React
 sidebar_position: 17
 description:
@@ -24,7 +24,7 @@ keywords:
   ]
 ---
 
-# React (web)
+# React OpenTelemetry instrumentation for the browser
 
 `@base-14/scout-react` ships **zero-config Real User Monitoring** for React
 web apps. One npm install, one `Scout.initialize()` call, and every click,
@@ -44,13 +44,6 @@ The same SDK package targets React Native. See the
 [React Native + React Web instrumentation guide](../../mobile/react-native.md)
 for the full reference including native crash capture, ANR detection,
 session-context persistence, and Expo integration.
-:::
-
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
 :::
 
 ## What you get
@@ -74,6 +67,13 @@ does. [Check out Scout RUM](https://base14.io/scout/rum).
 | Identity + session attrs | `user.id` + `user.*` (from `setUser`), `account.id` (from `setAccount`), `feature_flag.*` (from `setFeatureFlag`), arbitrary session bag (from `setSessionAttributes`) | In-memory; merged into every span via `commonAttributes()` |
 | Retry with jitter | Exponential backoff with full jitter on 5xx / 408 / 429 / network errors; configurable max retries | `wrapWithRetry` exporter wrapper |
 | Offline buffer | Retry-exhausted batches persisted to `localStorage`; replayed on `Scout.initialize()` + `visibilitychange=visible` + `online` events | Per-signal FIFO item caps |
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
 
 ## Prerequisites
 
@@ -357,6 +357,8 @@ mutate the attributes object to redact specific fields such as
   for manual span / metric / log emission
 - [Query your RUM data in Scout](../../../operate/rum/getting-started.md) once
   sessions, errors, and Core Web Vitals are flowing
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## References
 

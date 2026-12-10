@@ -1,6 +1,5 @@
 ---
-title:
-  Slim Framework OpenTelemetry Instrumentation - Complete APM Setup Guide
+title: Slim Framework OpenTelemetry Instrumentation
 sidebar_label: Slim
 sidebar_position: 30
 description:
@@ -29,7 +28,7 @@ keywords:
   ]
 ---
 
-# Slim Framework
+# Slim Framework OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for Slim Framework applications to
 enable distributed tracing, metrics, and log correlation. This guide covers both
@@ -73,13 +72,6 @@ created manually. If you are starting a new project, use Slim 4.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Prerequisites
 
 ### Compatibility Matrix
@@ -101,6 +93,13 @@ You also need:
   local development
 - **Build tools** for compiling the OpenTelemetry PHP extension (gcc, make,
   autoconf)
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Installation
 

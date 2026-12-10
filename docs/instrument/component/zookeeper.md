@@ -1,7 +1,5 @@
 ---
-title: >
-  ZooKeeper OpenTelemetry Monitoring - Health, Request Latency,
-  and Collector Setup
+title: ZooKeeper OpenTelemetry Monitoring
 sidebar_label: ZooKeeper
 id: collecting-zookeeper-telemetry
 sidebar_position: 13
@@ -20,7 +18,7 @@ keywords:
   - zookeeper telemetry collection
 ---
 
-# ZooKeeper
+# ZooKeeper monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `zookeeperreceiver` collects 16 metrics from
 ZooKeeper 3.5+, spanning active connections, request latency, znode counts,

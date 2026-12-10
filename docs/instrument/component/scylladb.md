@@ -1,7 +1,5 @@
 ---
-title: >
-  ScyllaDB OpenTelemetry Monitoring - CQL Throughput, Coordinator
-  Latency, and Collector Setup
+title: ScyllaDB OpenTelemetry Monitoring
 sidebar_label: ScyllaDB
 id: collecting-scylladb-telemetry
 sidebar_position: 55
@@ -20,7 +18,7 @@ keywords:
   - scylladb telemetry collection
 ---
 
-# ScyllaDB
+# ScyllaDB monitoring with OpenTelemetry
 
 ScyllaDB is a C++/seastar rewrite of Cassandra: same CQL wire protocol and
 data model, different engine. If you already run Cassandra, the query side

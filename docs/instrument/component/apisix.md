@@ -1,7 +1,5 @@
 ---
-title: >
-  Apache APISIX OpenTelemetry Monitoring - Route Status, Upstream Health,
-  and AI Token Metrics
+title: Apache APISIX OpenTelemetry Monitoring
 sidebar_label: Apache APISIX
 id: collecting-apisix-telemetry
 sidebar_position: 79
@@ -20,7 +18,7 @@ keywords:
   - apisix ai gateway token monitoring
 ---
 
-# Apache APISIX
+# Apache APISIX monitoring with OpenTelemetry
 
 Apache APISIX exposes metrics through its bundled `prometheus` plugin, on
 port `9091` at `/apisix/prometheus/metrics`, in Prometheus text format.

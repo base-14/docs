@@ -1,7 +1,7 @@
 ---
 date: 2025-11-19
 id: collecting-aws-cloudwatch-metrics-firehose-s3-lambda
-title: CloudWatch Metric Streams to OpenTelemetry - Complete Setup Guide
+title: CloudWatch Metric Streams to OpenTelemetry
 sidebar_label: CloudWatch Metrics Stream
 sidebar_position: 3
 description:

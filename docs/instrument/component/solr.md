@@ -1,7 +1,5 @@
 ---
-title: >
-  Solr OpenTelemetry Monitoring - Request Latency, Cache Hit Ratio,
-  and Collector Setup
+title: "Solr OpenTelemetry Monitoring: Request Latency"
 sidebar_label: Solr
 id: collecting-solr-telemetry
 sidebar_position: 17
@@ -20,7 +18,7 @@ keywords:
   - solr telemetry collection
 ---
 
-# Solr
+# Solr monitoring with OpenTelemetry
 
 Solr exposes Prometheus-format metrics natively at
 `/solr/admin/metrics?wt=prometheus`, so no exporter sidecar is needed.

@@ -1,7 +1,5 @@
 ---
-title: >
-  Tyk Gateway OpenTelemetry Monitoring - Request Outcomes, Latency, and
-  Traces
+title: Tyk Gateway OpenTelemetry Monitoring
 sidebar_label: Tyk Gateway
 id: collecting-tyk-telemetry
 sidebar_position: 80
@@ -20,7 +18,7 @@ keywords:
   - tyk gateway tracing
 ---
 
-# Tyk Gateway
+# Tyk Gateway monitoring with OpenTelemetry
 
 Tyk Gateway sends metrics and traces over OTLP to the OpenTelemetry
 Collector's `otlp` receiver. There is no Prometheus endpoint

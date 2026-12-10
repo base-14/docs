@@ -1,5 +1,5 @@
 ---
-title: k8X Overview - Fleet Health, Pod Phases, and Warning Events
+title: "k8X overview: fleet health, pod phases and events"
 sidebar_label: Overview
 sidebar_position: 2
 description:
@@ -29,6 +29,9 @@ keywords:
 # k8X Overview
 
 import ThemedImage from '@theme/ThemedImage';
+
+k8X is the Kubernetes view in base14 Scout: clusters, nodes, workloads, pods
+and events in one place, linked to the logs, metrics and traces your pods emit.
 
 The **Overview** tab is the first screen k8X opens on: the state of your whole
 fleet in one page. Every stat card is a link into the tab that explains it,

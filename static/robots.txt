@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /search
 Sitemap: https://docs.base14.io/sitemap.xml

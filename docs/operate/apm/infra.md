@@ -1,5 +1,5 @@
 ---
-title: APM Infra - Host and Node Health Beside Your Services
+title: "APM Infra: host and node health"
 sidebar_label: Infra
 sidebar_position: 9
 description:

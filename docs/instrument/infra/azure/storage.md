@@ -1,15 +1,12 @@
 ---
 date: 2026-05-06
 id: collecting-azure-storage-telemetry
-title: Azure Storage Monitoring with OpenTelemetry - Multi-Service Wiring for SREs
+title: Azure Storage Monitoring with OpenTelemetry
 sidebar_label: Azure Storage
 sidebar_position: 8
 description:
-  Wire Azure Storage metrics (Blob, Queue, Table, File) into your existing
-  OpenTelemetry Collector and ship to base14 Scout. Production-shaped guidance
-  on the multi-namespace receiver shape, sub-service granularity, the PT1H
-  capacity-metric gap, dimension cardinality, alert tuning, and the migration
-  path from Application Insights.
+  "Azure Storage monitoring with OpenTelemetry: Blob, Queue, Table and File
+  metrics in base14 Scout, with the hourly capacity-metric gap explained."
 keywords:
   - azure storage monitoring
   - azure blob queue table file opentelemetry

@@ -42,13 +42,6 @@ keywords:
   ]
 ---
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
 Flask is a lightweight WSGI web application framework designed to make getting
@@ -81,6 +74,13 @@ Initialize `FlaskInstrumentor` inside your `create_app()` factory, then
 instrument SQLAlchemy and Celery separately after each extension is initialized.
 Use the OTLP exporter to send spans to base14 Scout with no changes to your
 route logic.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 
@@ -2060,3 +2060,5 @@ production configurations is available at:
   \- Manual spans and advanced patterns
 - [Docker Compose Setup](../../collector-setup/docker-compose-example.md) - Set
   up the collector for local development
+- [Kubernetes Helm Setup](../../collector-setup/kubernetes-helm-setup.md) -
+  Production collector deployment

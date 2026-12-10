@@ -1,7 +1,5 @@
 ---
-title: >
-  MariaDB OpenTelemetry Monitoring - Query Throughput, Connections,
-  and Collector Setup
+title: MariaDB OpenTelemetry Monitoring
 sidebar_label: MariaDB
 id: collecting-mariadb-telemetry
 sidebar_position: 38
@@ -20,7 +18,7 @@ keywords:
   - mariadb telemetry collection
 ---
 
-# MariaDB
+# MariaDB monitoring with OpenTelemetry
 
 MariaDB speaks the MySQL wire protocol, so the OpenTelemetry Collector's
 `mysql` receiver monitors it without a separate exporter. It connects over

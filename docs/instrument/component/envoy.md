@@ -1,7 +1,5 @@
 ---
-title: >
-  Envoy OpenTelemetry Monitoring - Downstream Requests, Upstream Health,
-  and Collector Setup
+title: Envoy OpenTelemetry Monitoring
 sidebar_label: Envoy
 id: collecting-envoy-telemetry
 sidebar_position: 25
@@ -20,7 +18,7 @@ keywords:
   - envoy telemetry collection
 ---
 
-# Envoy
+# Envoy monitoring with OpenTelemetry
 
 Envoy exposes Prometheus-format metrics at its admin interface
 `/stats/prometheus` (default `:9901`) when the `admin` block is configured in

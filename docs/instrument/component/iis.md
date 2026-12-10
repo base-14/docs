@@ -1,7 +1,5 @@
 ---
-title: >
-  IIS OpenTelemetry Monitoring - Request Rates, W3C Access Logs,
-  and HTTP Semantic Conventions
+title: "IIS OpenTelemetry monitoring: requests and logs"
 sidebar_label: IIS (Windows)
 id: collecting-iis-telemetry
 sidebar_position: 45
@@ -20,7 +18,7 @@ keywords:
   - windows web server monitoring
 ---
 
-# IIS (Windows)
+# IIS monitoring with OpenTelemetry on Windows
 
 The OpenTelemetry Collector's `iisreceiver` collects 12 metrics from
 IIS 10+ on Windows Server 2016+, including request counts, connection

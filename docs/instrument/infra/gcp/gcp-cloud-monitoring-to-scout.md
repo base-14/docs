@@ -1,13 +1,12 @@
 ---
 date: 2026-08-18
 id: gcp-cloud-monitoring-to-scout
-title: Sending GCP Managed Service Metrics to Scout with OpenTelemetry
+title: GCP Cloud Monitoring metrics to Scout
 sidebar_label: GCP Cloud Monitoring
 sidebar_position: 2
-description: >
-  Collect metrics for GCP managed services — Cloud SQL, Memorystore,
-  Pub/Sub, Cloud Run, BigQuery, Compute Engine — into base14 Scout
-  using the OpenTelemetry googlecloudmonitoring receiver.
+description:
+  Collect Cloud Monitoring metrics for Cloud SQL, Memorystore, Pub/Sub, Cloud
+  Run, BigQuery and Compute Engine into base14 Scout with OpenTelemetry.
 keywords:
   - gcp cloud monitoring
   - google cloud monitoring receiver
@@ -28,13 +27,6 @@ If you also want GCP **logs**, that is a separate mechanism:
 see [GCP Cloud Logging](./gcp-cloud-logging-to-scout.md). For the
 architecture behind both, and the resource attributes every GCP pipeline
 should set, start at the [GCP Monitoring overview](./overview.md).
-
-:::note Running this in production
-
-Storing and querying these metrics at production volume is what base14 Scout
-does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
 
 ## How it works
 
@@ -63,6 +55,13 @@ role and a list of metrics.
 Metrics are pulled on a schedule, not streamed. If the collector is down
 for a period, that window is not backfilled — unlike the logs path,
 where Pub/Sub retains a backlog.
+:::
+
+:::note Running this in production
+
+Storing and querying these metrics at production volume is what base14 Scout
+does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
 :::
 
 ## Prerequisites

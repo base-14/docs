@@ -1,7 +1,5 @@
 ---
-title: >
-  Varnish OpenTelemetry Monitoring - Cache Hit Ratio, Backend Health,
-  and Collector Setup
+title: Varnish OpenTelemetry Monitoring
 sidebar_label: Varnish
 id: collecting-varnish-telemetry
 sidebar_position: 42
@@ -20,7 +18,7 @@ keywords:
   - varnish telemetry collection
 ---
 
-# Varnish
+# Varnish monitoring with OpenTelemetry
 
 The OpenTelemetry Collector scrapes a `prometheus_varnish_exporter`
 sidecar to collect 190+ Varnish metrics - cache hit/miss ratios, backend

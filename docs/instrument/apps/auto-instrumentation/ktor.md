@@ -1,7 +1,5 @@
 ---
-title:
-  Ktor OpenTelemetry Instrumentation - Java Agent, Exposed ORM & Netty
-  Tracing
+title: Ktor OpenTelemetry Instrumentation
 sidebar_label: Ktor
 sidebar_position: 22
 description:
@@ -76,13 +74,6 @@ coroutines.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Who This Guide Is For
 
 This documentation is designed for:
@@ -96,6 +87,13 @@ This documentation is designed for:
   commercial APM solutions
 - **Platform teams**: standardizing observability across JVM services
   (Ktor, Micronaut, Spring Boot)
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Overview
 
@@ -1079,9 +1077,8 @@ Reduces network bandwidth by 70-80%.
 processors:
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*health.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*health.*")'
 ```
 
 #### 4. Disable Unused Instrumentation

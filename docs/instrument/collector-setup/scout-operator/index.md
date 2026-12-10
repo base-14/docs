@@ -213,6 +213,15 @@ release and install with `--set crds.create=false`.
 
 ## FAQ
 
+### Does uninstalling the operator delete my collectors?
+
+Yes, unless you manage the CRDs yourself. The chart owns the
+`ScoutInstallation`, `ScoutCollector` and `ScoutInstrumentation` CRDs, so
+`helm uninstall` removes them, and Kubernetes then deletes every collector they
+run. Delete your resources first while the operator is still running, or
+install with `--set crds.create=false` and manage the CRDs outside the release.
+See [Uninstall](#uninstall).
+
 ### What happens to my collectors if the operator stops?
 
 Your collectors keep running. The operator only reconciles Kubernetes

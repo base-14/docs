@@ -1,11 +1,10 @@
 ---
 id: aws-monitoring-overview
-title: AWS Monitoring with base14 Scout - Metrics, Logs, and Traces
+title: AWS Monitoring with base14 Scout
 sidebar_label: Overview
 description:
-  Send AWS telemetry to base14 Scout with OpenTelemetry. CloudWatch metrics
-  ingestion, per-service guides for RDS, ALB, ElastiCache, and Amazon MQ,
-  Lambda instrumentation, and VPC flow logs.
+  "Send AWS telemetry to base14 Scout with OpenTelemetry: CloudWatch metrics,
+  guides for RDS, ALB, ElastiCache and Amazon MQ, Lambda and VPC flow logs."
 keywords:
   [
     aws monitoring,

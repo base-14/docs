@@ -1,5 +1,5 @@
 ---
-title: BullMQ OpenTelemetry Instrumentation - Job & Queue Tracing
+title: BullMQ OpenTelemetry Instrumentation
 sidebar_label: BullMQ
 sidebar_position: 33
 description:
@@ -35,14 +35,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# BullMQ
-
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
+# BullMQ OpenTelemetry instrumentation
 
 ## Overview
 
@@ -79,6 +72,13 @@ queue depth with OpenTelemetry observable gauges reading BullMQ's
 
 :::
 
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
+
 ## Who This Guide Is For
 
 This documentation is designed for:
@@ -98,8 +98,9 @@ This documentation is designed for:
 
 Before starting, ensure you have:
 
-- **Node.js 18.x or later** (20.x LTS recommended for production)
-- **BullMQ 5.x** (`bullmq`)
+- **Node.js 22.15 or later** (22.x or 24.x LTS recommended for production)
+- **BullMQ 5.x** (`bullmq@5`). BullMQ 6 no longer installs ioredis for you,
+  so add `ioredis` next to it if you use 6.x.
 - **Redis 6.2 or later** (BullMQ requires Redis; 7.x recommended)
 - **Scout Collector** configured and reachable
   - See [Docker Compose Setup](../../collector-setup/docker-compose-example.md)
@@ -113,12 +114,12 @@ Before starting, ensure you have:
 
 | Component                                  | Minimum Version | Recommended Version |
 | ------------------------------------------ | --------------- | ------------------- |
-| Node.js                                    | 18.0.0          | 20.x LTS            |
+| Node.js                                    | 22.15.0         | 22.x or 24.x LTS    |
 | BullMQ                                      | 5.0.0           | 5.x                 |
 | Redis                                       | 6.2.0           | 7.x                 |
-| @opentelemetry/sdk-node                    | 0.45.0          | 0.54+               |
-| @opentelemetry/instrumentation-ioredis     | 0.40.0          | 0.45+               |
-| @opentelemetry/api                         | 1.7.0           | 1.9+                |
+| @opentelemetry/sdk-node                    | 0.300.0         | 0.302+              |
+| @opentelemetry/instrumentation-ioredis     | 0.72.0          | 0.74+               |
+| @opentelemetry/api                         | 1.10.0          | 1.10+               |
 
 ### What Gets Instrumented
 
@@ -155,6 +156,7 @@ npm install --save \
   @opentelemetry/instrumentation-http \
   @opentelemetry/instrumentation-ioredis \
   @opentelemetry/resources \
+  @opentelemetry/sdk-trace \
   @opentelemetry/semantic-conventions
 ```
 
@@ -173,6 +175,7 @@ yarn add \
   @opentelemetry/instrumentation-http \
   @opentelemetry/instrumentation-ioredis \
   @opentelemetry/resources \
+  @opentelemetry/sdk-trace \
   @opentelemetry/semantic-conventions
 ```
 
@@ -191,6 +194,7 @@ pnpm add \
   @opentelemetry/instrumentation-http \
   @opentelemetry/instrumentation-ioredis \
   @opentelemetry/resources \
+  @opentelemetry/sdk-trace \
   @opentelemetry/semantic-conventions
 ```
 
@@ -198,6 +202,9 @@ pnpm add \
 </TabItem>
 </Tabs>
 ```
+
+These commands install OpenTelemetry JS SDK 3, which needs Node.js 22.15 or
+later. In SDK 3, `@opentelemetry/sdk-trace` replaces `sdk-trace-base`.
 
 ## Configuration
 
@@ -478,12 +485,14 @@ import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 
 // inside new NodeSDK({ ... })
-metricReader: new PeriodicExportingMetricReader({
-  exporter: new OTLPMetricExporter({
-    url: `${otlpEndpoint}/v1/metrics`,
+metricReaders: [
+  new PeriodicExportingMetricReader({
+    exporter: new OTLPMetricExporter({
+      url: `${otlpEndpoint}/v1/metrics`,
+    }),
+    exportIntervalMillis: 15000,
   }),
-  exportIntervalMillis: 15000,
-}),
+],
 ```
 
 ### Queue-Depth Gauges
@@ -541,7 +550,7 @@ become the bottleneck.
 
 ```typescript showLineNumbers title="src/instrumentation.ts"
 import { NodeSDK } from '@opentelemetry/sdk-node';
-import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { BatchSpanProcessor } from '@opentelemetry/sdk-trace';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { IORedisInstrumentation } from '@opentelemetry/instrumentation-ioredis';
 import { resourceFromAttributes } from '@opentelemetry/resources';
@@ -557,16 +566,14 @@ const sdk = new NodeSDK({
     'environment': process.env.NODE_ENV || 'development',
   }),
   spanProcessors: [
-    new BatchSpanProcessor(
-      new OTLPTraceExporter({
+    new BatchSpanProcessor({
+      exporter: new OTLPTraceExporter({
         url: `${process.env.OTEL_EXPORTER_OTLP_ENDPOINT}/v1/traces`,
       }),
-      {
-        maxQueueSize: 2048,
-        maxExportBatchSize: 512,
-        scheduledDelayMillis: 5000,
-      },
-    ),
+      maxQueueSize: 2048,
+      maxExportBatchSize: 512,
+      scheduledDelayMillis: 5000,
+    }),
   ],
   instrumentations: [new IORedisInstrumentation()],
 });
@@ -575,7 +582,7 @@ sdk.start();
 ```
 
 ```dockerfile showLineNumbers title="Dockerfile"
-FROM node:20-alpine
+FROM node:22-alpine
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
@@ -951,3 +958,5 @@ npm run start:dev
   \- Manual spans and advanced patterns
 - [Docker Compose Setup](../../collector-setup/docker-compose-example.md) - Set
   up the collector for local development
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

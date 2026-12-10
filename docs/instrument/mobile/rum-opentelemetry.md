@@ -1,5 +1,5 @@
 ---
-title: Sending RUM Data to base14 - OpenTelemetry Integration Guide
+title: Sending RUM data to base14 with OpenTelemetry
 sidebar_label: Sending RUM Data (OTel)
 sidebar_position: 30
 description:
@@ -38,13 +38,6 @@ the corresponding view populates automatically.
 
 ---
 
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
-
 ## Transport
 
 | Setting | Value |
@@ -54,6 +47,13 @@ does. [Check out Scout RUM](https://base14.io/scout/rum).
 | **Auth** | `Authorization: Bearer <token>` header (base14 provisions the token) |
 
 ---
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
 
 ## Identity and Attribute Placement
 

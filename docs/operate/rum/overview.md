@@ -1,5 +1,5 @@
 ---
-title: RUM Overview - Crash-Free Rate, Sessions, and App Startup
+title: "RUM Overview: Crash-Free Rate and Sessions"
 sidebar_label: Overview
 sidebar_position: 2
 description:

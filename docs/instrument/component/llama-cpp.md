@@ -1,7 +1,5 @@
 ---
-title: >
-  llama.cpp OpenTelemetry Monitoring - Slot Occupancy, Token Throughput,
-  and Collector Setup
+title: llama.cpp llama-server metrics with OpenTelemetry
 sidebar_label: llama.cpp
 id: collecting-llama-cpp-telemetry
 sidebar_position: 59
@@ -20,7 +18,7 @@ keywords:
   - llama.cpp telemetry collection
 ---
 
-# llama.cpp
+# llama.cpp monitoring with OpenTelemetry
 
 llama.cpp's `llama-server` serves Prometheus text at `/metrics` on its
 API port (`8080`) when started with `--metrics`. The OpenTelemetry

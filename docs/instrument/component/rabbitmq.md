@@ -1,7 +1,5 @@
 ---
-title: >
-  RabbitMQ OpenTelemetry Monitoring - Queue Depth, Message Rates,
-  and Consumer Metrics
+title: RabbitMQ OpenTelemetry Monitoring
 sidebar_label: RabbitMQ
 id: collecting-rabbitmq-telemetry
 sidebar_position: 6
@@ -20,7 +18,7 @@ keywords:
   - rabbitmq telemetry collection
 ---
 
-# RabbitMQ
+# RabbitMQ monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `rabbitmqreceiver` collects 70+ metrics
 (74 node-level plus 5 queue-level) from RabbitMQ 3.x and 4.x via the

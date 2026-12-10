@@ -1,7 +1,5 @@
 ---
-title: >
-  MongoDB OpenTelemetry Monitoring - Operation Latency, Cache Pressure,
-  and Collector Setup
+title: MongoDB OpenTelemetry Monitoring
 sidebar_label: MongoDB
 id: collecting-mongodb-telemetry
 sidebar_position: 4
@@ -20,7 +18,7 @@ keywords:
   - mongodb telemetry collection
 ---
 
-# MongoDB
+# MongoDB monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `mongodbreceiver` connects directly to
 MongoDB 4.0+ and reads `serverStatus`, `dbStats`, and `$indexStats` to

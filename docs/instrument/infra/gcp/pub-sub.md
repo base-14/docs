@@ -1,13 +1,12 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-pubsub-telemetry
-title: Google Cloud Pub/Sub Monitoring with OpenTelemetry - Backlog and Delivery
+title: Google Cloud Pub/Sub Monitoring with OpenTelemetry
 sidebar_label: Pub/Sub
 sidebar_position: 8
-description: >
-  Collect Pub/Sub topic and subscription metrics into base14 Scout with
-  the OpenTelemetry googlecloudmonitoring receiver — backlog age,
-  undelivered messages, dead lettering and ack deadline expiry.
+description:
+  "Google Cloud Pub/Sub monitoring with OpenTelemetry: backlog age, undelivered
+  messages, dead lettering and ack deadline expiry in base14 Scout."
 keywords:
   - pubsub monitoring opentelemetry
   - gcp pubsub metrics scout
@@ -37,13 +36,6 @@ unrelated setups, and you can run either without the other.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these metrics at production volume is what base14
-Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
-
 ## Overview
 
 Pub/Sub metrics split across two monitored resources, and the split
@@ -57,6 +49,13 @@ matters because they answer different questions:
 Almost all operational value is on the subscription side. A topic is
 healthy or it is not; a subscription can be failing in half a dozen
 distinguishable ways.
+
+:::note Running this in production
+
+Storing and querying these metrics at production volume is what base14
+Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
+:::
 
 ## Pub/Sub at a glance
 
@@ -221,9 +220,8 @@ do that, filter to the subscriptions you actually operate:
 processors:
   filter/pubsub:
     error_mode: ignore
-    metrics:
-      datapoint:
-        - 'not IsMatch(resource.attributes["subscription_id"], "^(orders|payments|notifications)-")'
+    metric_conditions:
+      - 'not IsMatch(resource.attributes["subscription_id"], "^(orders|payments|notifications)-")'
 ```
 
 ---

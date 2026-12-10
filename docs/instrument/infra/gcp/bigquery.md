@@ -1,14 +1,12 @@
 ---
 date: 2026-10-15
 id: collecting-gcp-bigquery-telemetry
-title: BigQuery Monitoring with OpenTelemetry - Audit Logs, Metrics & Alerts
+title: BigQuery Monitoring with OpenTelemetry
 sidebar_label: BigQuery
 sidebar_position: 11
-description: >
-  Monitor BigQuery in base14 Scout with OpenTelemetry. Collect slot usage,
-  query counts and bytes billed with the googlecloudmonitoring receiver, and
-  stream BigQuery Admin Activity and Data Access audit logs for per-job cost,
-  user attribution and table access through Pub/Sub.
+description:
+  "BigQuery monitoring with OpenTelemetry: slot usage, queries and bytes billed
+  in base14 Scout, plus audit logs for per-job cost and user attribution."
 keywords:
   - bigquery monitoring
   - bigquery audit logs
@@ -35,13 +33,6 @@ This page covers only what is specific to BigQuery. The generic GCP
 setup lives in two other guides, and the steps below assume you have
 completed them.
 
-:::note Running this in production
-
-Storing and querying these logs at production volume is what base14 Scout
-does. [Check out Scout Logs](https://base14.io/scout/logs).
-
-:::
-
 ## Prerequisites
 
 Complete these before configuring anything on this page:
@@ -61,6 +52,13 @@ Complete these before configuring anything on this page:
    can be skipped.
 
 If you only want BigQuery metrics, the first guide is enough.
+
+:::note Running this in production
+
+Storing and querying these logs at production volume is what base14 Scout
+does. [Check out Scout Logs](https://base14.io/scout/logs).
+
+:::
 
 ## Overview
 

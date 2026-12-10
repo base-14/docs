@@ -1,7 +1,5 @@
 ---
-title: >
-  Qdrant OpenTelemetry Monitoring - Search Latency, Collection Points,
-  and Collector Setup
+title: Qdrant OpenTelemetry Monitoring
 sidebar_label: Qdrant
 id: collecting-qdrant-telemetry
 sidebar_position: 61
@@ -20,7 +18,7 @@ keywords:
   - qdrant telemetry collection
 ---
 
-# Qdrant
+# Qdrant monitoring with OpenTelemetry
 
 Qdrant serves Prometheus text at `/metrics` on its REST port (`6333`) with
 no flag to enable it. The OpenTelemetry Collector scrapes it with the

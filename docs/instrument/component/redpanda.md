@@ -1,7 +1,5 @@
 ---
-title: >
-  Redpanda OpenTelemetry Monitoring - Kafka Throughput, Partition
-  Health, and Collector Setup
+title: Redpanda OpenTelemetry Monitoring
 sidebar_label: Redpanda
 id: collecting-redpanda-telemetry
 sidebar_position: 67
@@ -20,7 +18,7 @@ keywords:
   - redpanda telemetry collection
 ---
 
-# Redpanda
+# Redpanda monitoring with OpenTelemetry
 
 Redpanda serves Prometheus text at `/public_metrics` on the admin port
 `:9644` with no plugin and no sidecar. The OpenTelemetry Collector's

@@ -1,12 +1,11 @@
 ---
 date: 2026-05-15
 id: collecting-azure-logic-apps-telemetry
-title: Azure Logic Apps Monitoring with OpenTelemetry - Run Health, Billable Executions & Workflow Logs
+title: Azure Logic Apps Monitoring with OpenTelemetry
 sidebar_label: Logic Apps
 description:
-  Azure Logic Apps (Consumption) observability with OpenTelemetry -
-  run / action / trigger lifecycle and billable-execution metrics via
-  azure_monitor, plus per-action WorkflowRuntime logs via azure_event_hub.
+  "Azure Logic Apps monitoring with OpenTelemetry: run, action and trigger
+  metrics and billable executions, plus per-action logs, in base14 Scout."
 keywords:
   - azure logic apps monitoring
   - logic apps opentelemetry

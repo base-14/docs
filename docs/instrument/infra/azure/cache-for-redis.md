@@ -1,14 +1,12 @@
 ---
 date: 2026-05-08
 id: collecting-azure-cache-for-redis-telemetry
-title: Azure Cache for Redis Monitoring with OpenTelemetry - Hit Rate, Memory Pressure, and Connection Saturation
+title: Azure Cache for Redis Monitoring with OpenTelemetry
 sidebar_label: Azure Cache for Redis
 sidebar_position: 13
 description:
-  Wire Azure Cache for Redis metrics into your existing OpenTelemetry
-  Collector and ship to base14 Scout. Covers tier choice (Basic to
-  Enterprise), hit-rate and memory-pressure SLIs, server-load saturation,
-  the SKU connection cap, and the Premium-tier diagnostic logs handoff.
+  "Azure Cache for Redis monitoring with OpenTelemetry: hit rate, memory
+  pressure, server load and connection limits by tier, in base14 Scout."
 keywords:
   - azure cache for redis monitoring
   - azure redis opentelemetry

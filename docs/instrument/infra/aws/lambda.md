@@ -1,5 +1,5 @@
 ---
-title: AWS Lambda OpenTelemetry Instrumentation - Traces, Metrics & Logs
+title: AWS Lambda OpenTelemetry Instrumentation
 sidebar_label: AWS Lambda
 description:
   AWS Lambda OpenTelemetry instrumentation for traces, metrics, and logs.

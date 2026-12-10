@@ -1,16 +1,12 @@
 ---
 date: 2026-05-10
 id: collecting-azure-compute-telemetry
-title: Azure Compute Monitoring with OpenTelemetry - VMs, VM Scale Sets, and Managed Disks
+title: Azure Compute Monitoring with OpenTelemetry
 sidebar_label: Azure Compute
 sidebar_position: 15
 description:
-  Wire Azure VM, Virtual Machine Scale Set, and Managed Disk telemetry
-  into your existing OpenTelemetry Collector and ship to base14 Scout.
-  Covers Percentage CPU, Network bytes, Disk IOPS and bytes,
-  Available Memory Bytes, and the subscription-scope Activity Log path
-  for control-plane audit (who restarted, resized, scaled, or detached
-  resources) that resource-level metrics cannot provide.
+  "Azure VM monitoring with OpenTelemetry: CPU, network, disk and memory for
+  VMs, scale sets and managed disks, plus Activity Log audit, in base14 Scout."
 keywords:
   - azure compute monitoring
   - azure vm opentelemetry
@@ -556,10 +552,9 @@ receivers:
 processors:
   filter/computeonly:
     error_mode: ignore
-    logs:
-      log_record:
-        - 'resource.attributes["cloud.resource_id"] == nil'
-        - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Cc][Oo][Mm][Pp][Uu][Tt][Ee]/.*")'
+    log_conditions:
+      - 'resource.attributes["cloud.resource_id"] == nil'
+      - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Cc][Oo][Mm][Pp][Uu][Tt][Ee]/.*")'
 
   resource/computelogs:
     attributes:
@@ -703,12 +698,11 @@ rule on `attributes["azure.operation.name"]`:
 ```yaml
 filter/computeonly:
   error_mode: ignore
-  logs:
-    log_record:
-      - 'resource.attributes["cloud.resource_id"] == nil'
-      - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Cc][Oo][Mm][Pp][Uu][Tt][Ee]/.*")'
-      # Drop everything except VM lifecycle ops
-      - 'not IsMatch(attributes["azure.operation.name"], ".*(?i:write|delete|restart|deallocate|start|powerOff)$")'
+  log_conditions:
+    - 'resource.attributes["cloud.resource_id"] == nil'
+    - 'not IsMatch(resource.attributes["cloud.resource_id"], ".*/[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]\\.[Cc][Oo][Mm][Pp][Uu][Tt][Ee]/.*")'
+    # Drop everything except VM lifecycle ops
+    - 'not IsMatch(log.attributes["azure.operation.name"], ".*(?i:write|delete|restart|deallocate|start|powerOff)$")'
 ```
 
 A multi-resource subscription typically sees 70-95% of subscription

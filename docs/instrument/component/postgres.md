@@ -1,7 +1,5 @@
 ---
-title: >
-  PostgreSQL OpenTelemetry Monitoring - Connections, Transactions,
-  and Collector Setup
+title: PostgreSQL OpenTelemetry Monitoring
 sidebar_label: PostgreSQL Basic
 id: collecting-postgres-telemetry
 sidebar_position: 1
@@ -20,7 +18,7 @@ keywords:
   - postgresql telemetry collection
 ---
 
-# PostgreSQL Basic
+# PostgreSQL monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's PostgreSQL receiver collects 23 metrics from
 PostgreSQL, including backend connections, transaction commit and
@@ -31,13 +29,6 @@ sets up a read-only monitoring user, and ships metrics to base14 Scout.
 > For advanced monitoring with query statistics, per-table I/O, and
 > replication details, see
 > [PostgreSQL Advanced Monitoring](./postgres-advanced.md).
-
-:::note Running this in production
-
-pgX adds query, lock, and connection analysis on top of these metrics.
-[Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
 
 ## Prerequisites
 
@@ -56,6 +47,13 @@ Before starting:
 - A Scout account and OTLP endpoint.
 - OTel Collector installed - see
   [Docker Compose Setup](../collector-setup/docker-compose-example.md).
+
+:::note Running this in production
+
+pgX adds query, lock, and connection analysis on top of these metrics.
+[Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## What You'll Monitor
 

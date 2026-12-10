@@ -1,7 +1,5 @@
 ---
-title: >
-  Memcached OpenTelemetry Monitoring - Hit Ratio, Evictions,
-  and Collector Setup
+title: Memcached OpenTelemetry Monitoring
 sidebar_label: Memcached
 id: collecting-memcached-telemetry
 sidebar_position: 9
@@ -20,7 +18,7 @@ keywords:
   - memcached telemetry collection
 ---
 
-# Memcached
+# Memcached monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `memcachedreceiver` collects 11 metrics
 from Memcached 1.6+ - cache byte usage and item counts, the operation

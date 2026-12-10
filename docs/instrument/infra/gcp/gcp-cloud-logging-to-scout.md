@@ -1,13 +1,12 @@
 ---
 date: 2026-05-27
 id: gcp-cloud-logging-to-scout
-title: Sending Google Cloud Logging Logs to Scout via Pub/Sub and OpenTelemetry
+title: Google Cloud Logging to Scout via Pub/Sub
 sidebar_label: GCP Cloud Logging
 sidebar_position: 3
-description: >
-  Stream Google Cloud Logging logs to base14 Scout using Pub/Sub and
-  the OpenTelemetry googlecloudpubsub receiver. Covers Log Router
-  sinks, service account authentication, and collector configuration.
+description:
+  "Stream Google Cloud Logging to base14 Scout through Pub/Sub and the
+  OpenTelemetry googlecloudpubsub receiver: Log Router sinks, auth and config."
 keywords:
   - gcp cloud logging
   - google cloud logging
@@ -28,13 +27,6 @@ Pub/Sub subscription and the OpenTelemetry
 The same pattern works for any Cloud Logging log
 source: change the inclusion filter. Throughout this guide
 we use **Load Balancer access logs** as the worked example.
-
-:::note Running this in production
-
-Storing and querying these logs at production volume is what base14 Scout
-does. [Check out Scout Logs](https://base14.io/scout/logs).
-
-:::
 
 ## How it works
 
@@ -62,6 +54,13 @@ Log source (e.g. Load Balancer)
 Pub/Sub retains undelivered messages (7 days by default),
 so the collector picks up a backlog on startup as well as
 new logs.
+
+:::note Running this in production
+
+Storing and querying these logs at production volume is what base14 Scout
+does. [Check out Scout Logs](https://base14.io/scout/logs).
+
+:::
 
 ## Prerequisites
 

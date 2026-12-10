@@ -1,6 +1,5 @@
 ---
-title:
-  OpenAI Agents SDK OpenTelemetry - Agent, Model and Tool Spans
+title: OpenAI Agents SDK OpenTelemetry
 sidebar_label: OpenAI Agents SDK
 sidebar_position: 7.9
 description:
@@ -28,7 +27,7 @@ keywords:
   ]
 ---
 
-# OpenAI Agents SDK
+# OpenAI Agents SDK OpenTelemetry instrumentation
 
 The OpenAI Agents SDK has a tracing system of its own, which sends traces to
 OpenAI by default. The OpenTelemetry contrib instrumentation turns that
@@ -53,14 +52,6 @@ content. Setting it to `true` records no content. Pass
 > [Strands Agents](./strands-agents.md), [Google ADK](./google-adk.md) and
 > [Microsoft Agent Framework](./microsoft-agent-framework.md).
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - Python developers running the OpenAI Agents SDK who want traces and metrics
@@ -70,6 +61,14 @@ does.
   `/v1` endpoint, who need to keep traces off OpenAI.
 - Teams nesting one agent inside another with `as_tool`, who want one trace
   per request across both.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 
@@ -775,6 +774,8 @@ Attach the inner agent with `as_tool`. It runs inside the outer agent's
   failed runs or budget stops.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   tokens by model and runs by outcome.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

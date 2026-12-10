@@ -1,7 +1,5 @@
 ---
-title: >
-  Aerospike OpenTelemetry Monitoring - Connections, Transactions,
-  and Collector Setup
+title: Aerospike OpenTelemetry Monitoring
 sidebar_label: Aerospike
 id: collecting-aerospike-telemetry
 sidebar_position: 15
@@ -20,7 +18,7 @@ keywords:
   - aerospike telemetry collection
 ---
 
-# Aerospike
+# Aerospike monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's Aerospike receiver talks the native info
 protocol to an Aerospike node on port 3000 and collects 9 metrics across

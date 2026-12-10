@@ -1,5 +1,5 @@
 ---
-title: Angular OpenTelemetry - Browser Traces, Metrics, Logs
+title: "Angular OpenTelemetry: Browser Traces and Metrics"
 sidebar_label: Angular
 sidebar_position: 14
 description:
@@ -35,14 +35,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# Angular
-
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
+# Angular OpenTelemetry instrumentation
 
 ## Introduction
 
@@ -80,6 +73,13 @@ document-load, fetch, XHR, and interaction spans, set
 `propagateTraceHeaderCorsUrls` to your API origin so the `traceparent` header
 links the browser trace to your backend, record Core Web Vitals as metric
 histograms, and emit uncaught errors as ERROR logs.
+
+:::
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
 
 :::
 
@@ -167,6 +167,10 @@ A complete, runnable version of everything in this guide lives in
 Install the browser SDK for all three signals, the web auto-instrumentations,
 the OTLP/HTTP exporters, and the Web Vitals library.
 
+The versions match the tested matrix above. This is SDK 2, and its trace
+packages need `@opentelemetry/api` below 1.10, so keep api on 1.9.x. In SDK 3,
+`@opentelemetry/sdk-trace` replaces `sdk-trace-web`.
+
 ```mdx-code-block
 <Tabs>
 <TabItem value="npm" label="npm (Recommended)" default>
@@ -174,19 +178,19 @@ the OTLP/HTTP exporters, and the Web Vitals library.
 
 ```bash
 npm install \
-  @opentelemetry/api \
-  @opentelemetry/api-logs \
-  @opentelemetry/sdk-trace-web \
-  @opentelemetry/sdk-metrics \
-  @opentelemetry/sdk-logs \
-  @opentelemetry/exporter-trace-otlp-http \
-  @opentelemetry/exporter-metrics-otlp-http \
-  @opentelemetry/exporter-logs-otlp-http \
-  @opentelemetry/resources \
-  @opentelemetry/semantic-conventions \
-  @opentelemetry/instrumentation \
-  @opentelemetry/auto-instrumentations-web \
-  web-vitals
+  @opentelemetry/api@1.9.1 \
+  @opentelemetry/api-logs@0.219.0 \
+  @opentelemetry/sdk-trace-web@2.8.0 \
+  @opentelemetry/sdk-metrics@2.8.0 \
+  @opentelemetry/sdk-logs@0.219.0 \
+  @opentelemetry/exporter-trace-otlp-http@0.219.0 \
+  @opentelemetry/exporter-metrics-otlp-http@0.219.0 \
+  @opentelemetry/exporter-logs-otlp-http@0.219.0 \
+  @opentelemetry/resources@2.8.0 \
+  @opentelemetry/semantic-conventions@1.45.0 \
+  @opentelemetry/instrumentation@0.219.0 \
+  @opentelemetry/auto-instrumentations-web@0.64.0 \
+  web-vitals@5.3.0
 ```
 
 ```mdx-code-block
@@ -196,19 +200,19 @@ npm install \
 
 ```bash
 yarn add \
-  @opentelemetry/api \
-  @opentelemetry/api-logs \
-  @opentelemetry/sdk-trace-web \
-  @opentelemetry/sdk-metrics \
-  @opentelemetry/sdk-logs \
-  @opentelemetry/exporter-trace-otlp-http \
-  @opentelemetry/exporter-metrics-otlp-http \
-  @opentelemetry/exporter-logs-otlp-http \
-  @opentelemetry/resources \
-  @opentelemetry/semantic-conventions \
-  @opentelemetry/instrumentation \
-  @opentelemetry/auto-instrumentations-web \
-  web-vitals
+  @opentelemetry/api@1.9.1 \
+  @opentelemetry/api-logs@0.219.0 \
+  @opentelemetry/sdk-trace-web@2.8.0 \
+  @opentelemetry/sdk-metrics@2.8.0 \
+  @opentelemetry/sdk-logs@0.219.0 \
+  @opentelemetry/exporter-trace-otlp-http@0.219.0 \
+  @opentelemetry/exporter-metrics-otlp-http@0.219.0 \
+  @opentelemetry/exporter-logs-otlp-http@0.219.0 \
+  @opentelemetry/resources@2.8.0 \
+  @opentelemetry/semantic-conventions@1.45.0 \
+  @opentelemetry/instrumentation@0.219.0 \
+  @opentelemetry/auto-instrumentations-web@0.64.0 \
+  web-vitals@5.3.0
 ```
 
 ```mdx-code-block
@@ -218,19 +222,19 @@ yarn add \
 
 ```bash
 pnpm add \
-  @opentelemetry/api \
-  @opentelemetry/api-logs \
-  @opentelemetry/sdk-trace-web \
-  @opentelemetry/sdk-metrics \
-  @opentelemetry/sdk-logs \
-  @opentelemetry/exporter-trace-otlp-http \
-  @opentelemetry/exporter-metrics-otlp-http \
-  @opentelemetry/exporter-logs-otlp-http \
-  @opentelemetry/resources \
-  @opentelemetry/semantic-conventions \
-  @opentelemetry/instrumentation \
-  @opentelemetry/auto-instrumentations-web \
-  web-vitals
+  @opentelemetry/api@1.9.1 \
+  @opentelemetry/api-logs@0.219.0 \
+  @opentelemetry/sdk-trace-web@2.8.0 \
+  @opentelemetry/sdk-metrics@2.8.0 \
+  @opentelemetry/sdk-logs@0.219.0 \
+  @opentelemetry/exporter-trace-otlp-http@0.219.0 \
+  @opentelemetry/exporter-metrics-otlp-http@0.219.0 \
+  @opentelemetry/exporter-logs-otlp-http@0.219.0 \
+  @opentelemetry/resources@2.8.0 \
+  @opentelemetry/semantic-conventions@1.45.0 \
+  @opentelemetry/instrumentation@0.219.0 \
+  @opentelemetry/auto-instrumentations-web@0.64.0 \
+  web-vitals@5.3.0
 ```
 
 ```mdx-code-block
@@ -669,7 +673,7 @@ async work it triggers. This is **not** part of the zoneless example - it is the
 three-line delta for a zone-based app. Metrics and logs are unchanged.
 
 ```bash
-npm install @opentelemetry/context-zone zone.js
+npm install @opentelemetry/context-zone@2.8.0 zone.js
 ```
 
 ```typescript title="src/app/telemetry/browser-telemetry.ts (zone-based delta)"
@@ -995,6 +999,23 @@ the browser and API tell one story:
   auto-instrumentations, with `trace_id` and `span_id` injected, so a backend
   log line links to the exact request span.
 
+The backend runs on Node, so it uses OpenTelemetry JS SDK 3 (Node 22.15 or
+later) while the browser stays on SDK 2. They are separate installs and never
+share packages:
+
+```bash showLineNumbers
+npm install @opentelemetry/api@^1.10.0 \
+  @opentelemetry/sdk-node@^0.302.0 \
+  @opentelemetry/auto-instrumentations-node@^0.84.1 \
+  @opentelemetry/exporter-trace-otlp-proto@^0.302.0 \
+  @opentelemetry/exporter-metrics-otlp-proto@^0.302.0 \
+  @opentelemetry/exporter-logs-otlp-proto@^0.302.0 \
+  @opentelemetry/sdk-metrics@^3.1.2 \
+  @opentelemetry/sdk-logs@^3.1.2 \
+  @opentelemetry/resources@^3.1.2 \
+  @opentelemetry/semantic-conventions
+```
+
 ```typescript title="backend/src/instrumentation.ts" showLineNumbers
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
@@ -1026,7 +1047,9 @@ const sdk = new NodeSDK({
     }),
   ],
   logRecordProcessors: [
-    new BatchLogRecordProcessor(new OTLPLogExporter({ url: `${base}/v1/logs` })),
+    new BatchLogRecordProcessor({
+      exporter: new OTLPLogExporter({ url: `${base}/v1/logs` }),
+    }),
   ],
   instrumentations: [
     getNodeAutoInstrumentations({
@@ -1395,3 +1418,5 @@ without locking you into a single vendor's agent.
   propagated trace context.
 - [Node.js instrumentation](./nodejs.md) - the Node SDK behind the backend in
   this guide.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

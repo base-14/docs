@@ -83,14 +83,16 @@ spans.
 
 **Example**:
 
+OTTL has no `delete()` function, so dropping spans is done with the same
+conditions in the filter processor:
+
 ```yaml
 processors:
-  transform:
-    trace_statements:
-      - context: span
-        statements:
-          - delete() where name == "healthcheck"
-          - delete() where attributes["http.target"] == "/metrics"
+  filter/drop_spans:
+    error_mode: ignore
+    trace_conditions:
+      - span.name == "healthcheck"
+      - span.attributes["url.path"] == "/metrics"
 ```
 
 ## Best Practices

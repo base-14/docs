@@ -1,6 +1,5 @@
 ---
-title:
-  Vercel AI SDK OpenTelemetry Instrumentation - AI SDK 7 Agents and Middleware
+title: Vercel AI SDK OpenTelemetry Instrumentation
 sidebar_label: Vercel AI SDK
 sidebar_position: 8
 description:
@@ -29,7 +28,7 @@ keywords:
   ]
 ---
 
-# Vercel AI SDK
+# Vercel AI SDK OpenTelemetry instrumentation
 
 AI SDK 7 emits OpenTelemetry spans through `@ai-sdk/otel`. You register it,
 then add what it cannot know: the run a span belongs to, the run's cost and the
@@ -59,6 +58,12 @@ cost, and the collector to derive the token histograms.
 > [OpenAI Agents SDK](./openai-agents-sdk.md), [LangGraph](./langgraph.md) and
 > [LlamaIndex](./llamaindex.md).
 
+## Who This Guide Is For
+
+- Node.js developers running agents on the Vercel AI SDK.
+- Teams with a lead agent and subagents who want the fan-out in one trace.
+- Teams who instrument model calls with their own middleware.
+
 :::note Running this in production
 
 Storing and querying these traces at production volume is what base14 Scout
@@ -66,12 +71,6 @@ does.
 [Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
 
 :::
-
-## Who This Guide Is For
-
-- Node.js developers running agents on the Vercel AI SDK.
-- Teams with a lead agent and subagents who want the fan-out in one trace.
-- Teams who instrument model calls with their own middleware.
 
 ## Overview
 
@@ -796,10 +795,9 @@ has no route:
 ```yaml showLineNumbers title="config/otel-collector.yaml"
 filter/noisy:
   error_mode: ignore
-  traces:
-    span:
-      - 'attributes["url.path"] == "/health"'
-      - 'attributes["url.path"] == "/alive"'
+  trace_conditions:
+    - 'span.attributes["url.path"] == "/health"'
+    - 'span.attributes["url.path"] == "/alive"'
 ```
 
 ### Docker Compose
@@ -1205,6 +1203,8 @@ and [Express](./express.md).
   run cost, failure rate or duration.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   cost, fan-out and tool definition tokens.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

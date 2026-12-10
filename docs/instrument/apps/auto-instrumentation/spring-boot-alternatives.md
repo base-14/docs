@@ -1,5 +1,5 @@
 ---
-title: Spring Boot OpenTelemetry Alternatives - Micrometer, SDK & Agent Compared
+title: Spring Boot OpenTelemetry Alternatives
 sidebar_label: Spring Boot Alternatives
 sidebar_position: 21
 description:
@@ -23,10 +23,16 @@ keywords:
   ]
 ---
 
-# Spring Boot Alternatives
+# Spring Boot OpenTelemetry alternatives
 
-This guide covers alternative approaches to Spring Boot OpenTelemetry
-instrumentation beyond the recommended OpenTelemetry SDK Integration approach.
+There are two main alternatives to wiring the OpenTelemetry SDK into a Spring
+Boot app yourself: the **OpenTelemetry Java agent**, which instruments 150+
+libraries with no code changes, and Spring Boot 4's own
+**`spring-boot-starter-opentelemetry`**, which exports through Micrometer.
+This guide sets up both and explains when each one fits.
+
+Looking for alternatives to OpenTelemetry itself? See
+[OpenTelemetry alternatives](/opentelemetry-alternatives).
 
 > 📌 **Looking for the recommended approach?**
 >
@@ -42,13 +48,6 @@ libraries - no dependency changes needed. On Spring Boot 4, the native
 `spring-boot-starter-opentelemetry` starter offers Spring-managed OTel via
 Micrometer. For production, the recommended path
 remains the OpenTelemetry SDK Integration.
-
-:::
-
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
 
 :::
 
@@ -87,6 +86,13 @@ alternative approaches may be more suitable:
 - Full OpenTelemetry API access for custom instrumentation
 - Advanced use cases (custom exporters and processors)
 - Multi-framework observability (using OpenTelemetry across Java, Node.js, etc.)
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Prerequisites
 
@@ -906,3 +912,5 @@ The following topics are covered in the SDK Integration guide:
   Local development collector setup
 - [Kubernetes Deployment](../../collector-setup/kubernetes-helm-setup.md) -
   Production collector deployment
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

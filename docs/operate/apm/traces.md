@@ -1,5 +1,5 @@
 ---
-title: APM Traces - Drill from Aggregate Metrics to One Request
+title: "APM Traces: from metrics to one request"
 sidebar_label: Traces
 sidebar_position: 5
 description:

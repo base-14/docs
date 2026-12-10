@@ -1,7 +1,5 @@
 ---
-title: >
-  kube-state-metrics OpenTelemetry Monitoring - Pod Phases, Restarts,
-  Replica Health, and Collector Setup
+title: "kube-state-metrics with OpenTelemetry: pod restarts"
 sidebar_label: kube-state-metrics
 id: collecting-kube-state-metrics-telemetry
 sidebar_position: 49
@@ -20,7 +18,7 @@ keywords:
   - kubernetes observability
 ---
 
-# kube-state-metrics
+# kube-state-metrics monitoring with OpenTelemetry
 
 kube-state-metrics serves Prometheus-format metrics for the state of
 Kubernetes objects: pods, containers, deployments, nodes, jobs,

@@ -1,5 +1,5 @@
 ---
-title: WordPress OpenTelemetry Instrumentation - Self-Hosted
+title: WordPress OpenTelemetry Instrumentation
 sidebar_label: WordPress
 sidebar_position: 30.5
 description:
@@ -34,14 +34,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# WordPress
-
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
+# WordPress OpenTelemetry instrumentation
 
 ## Introduction
 
@@ -80,6 +73,13 @@ anything routed through the front controller, `GET /wp-login.php` for a direct
 script hit), `WP.*` spans for the request lifecycle, and a `mysqli_query` span
 carrying `db.query.text` under every `wpdb.query`. Configure the SDK with the
 standard `OTEL_*` environment variables and export OTLP to a collector.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 
@@ -709,11 +709,10 @@ processors:
   # url.path and user_agent.original before relying on this.
   filter/noise:
     error_mode: ignore
-    traces:
-      span:
-        - 'attributes["url.path"] == "/health"'
-        - 'IsMatch(attributes["user_agent.original"], "^(kube-probe|ELB-HealthChecker|Blackbox).*")'
-        - 'IsMatch(attributes["url.path"], ".*\\.(css|js|png|jpe?g|gif|svg|woff2?|ico)$")'
+    trace_conditions:
+      - 'span.attributes["url.path"] == "/health"'
+      - 'IsMatch(span.attributes["user_agent.original"], "^(kube-probe|ELB-HealthChecker|Blackbox).*")'
+      - 'IsMatch(span.attributes["url.path"], ".*\\.(css|js|png|jpe?g|gif|svg|woff2?|ico)$")'
   batch:
     send_batch_size: 1024
     timeout: 5s
@@ -1409,3 +1408,5 @@ alongside the rest of your services.
   reporting under the same conventions.
 - [Symfony](./symfony.md) - the same for Symfony.
 - [Slim](./slim.md) - for smaller PHP services alongside the WordPress site.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

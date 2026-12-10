@@ -1,5 +1,5 @@
 ---
-title: Java OpenTelemetry Custom Instrumentation - Spans & Metrics Guide
+title: Java OpenTelemetry Custom Instrumentation
 sidebar_label: Java
 sidebar_position: 3
 description:
@@ -28,13 +28,6 @@ Quarkus, servlets, and custom frameworks.
 > OpenTelemetry documentation. For complete information, please consult the
 > [official OpenTelemetry Java documentation](https://opentelemetry.io/docs/languages/java/).
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Overview
 
 This guide demonstrates how to:
@@ -45,6 +38,13 @@ This guide demonstrates how to:
 - Implement metrics collection
 - Propagate context across service boundaries
 - Instrument common Java patterns and frameworks
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Prerequisites
 

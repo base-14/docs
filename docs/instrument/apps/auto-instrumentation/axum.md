@@ -1,6 +1,5 @@
 ---
-title:
-  Axum OpenTelemetry Instrumentation - Complete APM Setup Guide
+title: Axum OpenTelemetry Instrumentation
 sidebar_label: Axum
 sidebar_position: 27
 description:
@@ -29,13 +28,14 @@ keywords:
   ]
 ---
 
-# Axum
+# Axum OpenTelemetry instrumentation
 
-Implement OpenTelemetry instrumentation for Rust Axum applications to enable
-comprehensive application performance monitoring (APM), distributed tracing, and
-observability. This guide shows you how to instrument your Axum application to
-collect traces, metrics, and logs from HTTP requests, database queries,
-background jobs, and custom business logic using the OpenTelemetry Rust SDK.
+To add OpenTelemetry to an Axum app, wrap the router in `tower-http`'s
+`TraceLayer` and bridge the `tracing` crate to OpenTelemetry with
+`tracing-opentelemetry`. Every request then becomes a span, SQLx queries and
+your own `#[instrument]` functions become child spans, and the OTLP exporter
+sends traces, metrics and logs to a Collector. This guide uses Axum 0.8 and
+the OpenTelemetry Rust crates at 0.33.
 
 Axum is a Tokio-based async Rust web framework. [Actix Web](./actix-web.md) is
 the other widely used Rust option.
@@ -65,13 +65,6 @@ via the OpenTelemetry Collector.
 > please consult the
 > [official OpenTelemetry Rust documentation](https://opentelemetry.io/docs/languages/rust/).
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Who This Guide Is For
 
 This documentation is designed for:
@@ -84,6 +77,13 @@ This documentation is designed for:
 - **Developers:** debugging performance issues, slow database queries, or async
   runtime problems
 - **Platform teams:** standardizing observability across multiple Rust services
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Overview
 

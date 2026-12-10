@@ -30,7 +30,7 @@ keywords:
   ]
 ---
 
-# Ruby on Rails
+# Ruby on Rails OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for Ruby on Rails applications to enable
 comprehensive application performance monitoring (APM), distributed tracing, and
@@ -67,13 +67,6 @@ exporter to point at your Scout collector with no additional code changes.
 official OpenTelemetry documentation. For complete Ruby language information,
 please consult the [official OpenTelemetry Ruby documentation](https://opentelemetry.io/docs/languages/ruby/instrumentation).
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Who This Guide Is For
 
 This documentation is designed for:
@@ -89,6 +82,13 @@ This documentation is designed for:
   applications
 - **Platform teams:**
   standardizing observability across multiple Rails services
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Overview
 

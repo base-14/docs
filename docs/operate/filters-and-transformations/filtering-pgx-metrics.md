@@ -14,13 +14,6 @@ keywords:
   ]
 ---
 
-:::note Running this in production
-
-pgX is the PostgreSQL monitoring app in base14 Scout.
-[Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
-
 ## Problem Statement
 
 pgX collects 60+ PostgreSQL metrics covering tables, indexes, replication,
@@ -35,6 +28,13 @@ Common filtering needs include:
 2. **Filtering by attributes** - Drop metrics for specific databases, schemas,
    or tables
 3. **Filtering by regex** - Drop groups of related metrics matching a pattern
+
+:::note Running this in production
+
+pgX is the PostgreSQL monitoring app in base14 Scout.
+[Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## Solution
 
@@ -74,8 +74,8 @@ which metrics to filter. See the full
 
 ### Drop Metrics by Name
 
-Use the `metrics.metric` context to drop entire metrics by exact name. This
-removes all datapoints for the matched metric.
+Write conditions on `metric.*` paths under `metric_conditions` to drop entire
+metrics by exact name. This removes all datapoints for the matched metric.
 
 **Drop table and index metrics:**
 
@@ -83,14 +83,13 @@ removes all datapoints for the matched metric.
 processors:
   filter/drop_table_index:
     error_mode: ignore
-    metrics:
-      metric:
-        - 'name == "pg_table_stats"'
-        - 'name == "pg_table_info"'
-        - 'name == "pg_index_stats"'
-        - 'name == "pg_index_info"'
-        - 'name == "pg_index_extended_info"'
-        - 'name == "pg_column_stats"'
+    metric_conditions:
+      - 'metric.name == "pg_table_stats"'
+      - 'metric.name == "pg_table_info"'
+      - 'metric.name == "pg_index_stats"'
+      - 'metric.name == "pg_index_info"'
+      - 'metric.name == "pg_index_extended_info"'
+      - 'metric.name == "pg_column_stats"'
 ```
 
 > **Tip:** If you want to drop an entire metric category (e.g., all table or
@@ -110,11 +109,10 @@ processors:
 processors:
   filter/drop_functions:
     error_mode: ignore
-    metrics:
-      metric:
-        - 'name == "pg_function_stats"'
-        - 'name == "pg_function_gauge_stats"'
-        - 'name == "pg_sequence_stats"'
+    metric_conditions:
+      - 'metric.name == "pg_function_stats"'
+      - 'metric.name == "pg_function_gauge_stats"'
+      - 'metric.name == "pg_sequence_stats"'
 ```
 
 Add the filter processor to your metrics pipeline:
@@ -134,8 +132,8 @@ pgdashex exposes Prometheus metrics with labels like `database`, `schema`,
 `table`, `index`, and others. When scraped by the Prometheus receiver, these
 labels become datapoint `attributes` in OpenTelemetry.
 
-Use the `metrics.datapoint` context to drop individual datapoints based on
-attribute values. If all datapoints for a metric are dropped, the metric itself
+Use `datapoint.*` paths to drop individual datapoints based on attribute
+values. If all datapoints for a metric are dropped, the metric itself
 is also dropped.
 
 **Drop metrics for a specific database:**
@@ -144,9 +142,8 @@ is also dropped.
 processors:
   filter/drop_test_db:
     error_mode: ignore
-    metrics:
-      datapoint:
-        - 'attributes["database"] == "test_db"'
+    metric_conditions:
+      - 'datapoint.attributes["database"] == "test_db"'
 ```
 
 **Drop metrics for a specific schema:**
@@ -155,9 +152,8 @@ processors:
 processors:
   filter/drop_schema:
     error_mode: ignore
-    metrics:
-      datapoint:
-        - 'attributes["schema"] == "pg_catalog"'
+    metric_conditions:
+      - 'datapoint.attributes["schema"] == "pg_catalog"'
 ```
 
 **Drop metrics for a specific table:**
@@ -166,9 +162,8 @@ processors:
 processors:
   filter/drop_table:
     error_mode: ignore
-    metrics:
-      datapoint:
-        - 'attributes["table"] == "audit_logs"'
+    metric_conditions:
+      - 'datapoint.attributes["table"] == "audit_logs"'
 ```
 
 **Combine name and attribute filtering** to drop table stats only for a specific
@@ -178,32 +173,28 @@ database:
 processors:
   filter/drop_staging_tables:
     error_mode: ignore
-    metrics:
-      datapoint:
-        - 'name == "pg_table_stats" and attributes["database"] == "staging"'
+    metric_conditions:
+      - 'metric.name == "pg_table_stats" and datapoint.attributes["database"] == "staging"'
 ```
 
 **Filter by resource attributes** to drop all pgX metrics from a specific source
 (e.g., a Kubernetes pod or environment). Resource attributes describe the
-telemetry source and are available in both `metrics.metric` and
-`metrics.datapoint` contexts:
+telemetry source and are available in both the metric and datapoint contexts:
 
 ```yaml
 processors:
   filter/drop_by_pod:
     error_mode: ignore
-    metrics:
-      metric:
-        - 'resource.attributes["k8s.pod.name"] == "test-pod"'
+    metric_conditions:
+      - 'resource.attributes["k8s.pod.name"] == "test-pod"'
 ```
 
 ```yaml
 processors:
   filter/drop_by_environment:
     error_mode: ignore
-    metrics:
-      metric:
-        - 'resource.attributes["environment"] == "staging"'
+    metric_conditions:
+      - 'resource.attributes["environment"] == "staging"'
 ```
 
 ### Filter by Regex
@@ -220,10 +211,9 @@ and lookbehind are not supported.
 processors:
   filter/drop_replication:
     error_mode: ignore
-    metrics:
-      metric:
-        - 'IsMatch(name, "pg_replication_.*")'
-        - 'IsMatch(name, "pg_system_.*")'
+    metric_conditions:
+      - 'IsMatch(metric.name, "pg_replication_.*")'
+      - 'IsMatch(metric.name, "pg_system_.*")'
 ```
 
 **Drop datapoints by attribute pattern** - e.g., drop all metrics from databases
@@ -233,9 +223,8 @@ matching `test_*` or `dev_*`:
 processors:
   filter/drop_test_dbs:
     error_mode: ignore
-    metrics:
-      datapoint:
-        - 'IsMatch(attributes["database"], "test_.*|dev_.*")'
+    metric_conditions:
+      - 'IsMatch(datapoint.attributes["database"], "test_.*|dev_.*")'
 ```
 
 **Drop by resource attribute pattern** - e.g., drop all metrics from
@@ -245,9 +234,8 @@ non-production Kubernetes namespaces:
 processors:
   filter/drop_dev_namespaces:
     error_mode: ignore
-    metrics:
-      metric:
-        - 'IsMatch(resource.attributes["k8s.namespace.name"], "dev-.*|staging-.*")'
+    metric_conditions:
+      - 'IsMatch(resource.attributes["k8s.namespace.name"], "dev-.*|staging-.*")'
 ```
 
 **Drop multiple categories at once:**
@@ -256,12 +244,11 @@ processors:
 processors:
   filter/drop_bulk:
     error_mode: ignore
-    metrics:
-      metric:
-        - 'IsMatch(name, "pg_replication_.*")'
-        - 'IsMatch(name, "pg_system_.*")'
-        - 'IsMatch(name, "pg_lock.*")'
-        - 'IsMatch(name, "pg_vacuum_.*|pg_analyze_.*|pg_cluster_.*|pg_create_index_.*")'
+    metric_conditions:
+      - 'IsMatch(metric.name, "pg_replication_.*")'
+      - 'IsMatch(metric.name, "pg_system_.*")'
+      - 'IsMatch(metric.name, "pg_lock.*")'
+      - 'IsMatch(metric.name, "pg_vacuum_.*|pg_analyze_.*|pg_cluster_.*|pg_create_index_.*")'
 ```
 
 ### Full Configuration Example
@@ -283,30 +270,27 @@ processors:
   # Drop table and index metrics to reduce volume
   filter/drop_table_index:
     error_mode: ignore
-    metrics:
-      metric:
-        - 'name == "pg_table_stats"'
-        - 'name == "pg_table_info"'
-        - 'name == "pg_index_stats"'
-        - 'name == "pg_index_info"'
-        - 'name == "pg_index_extended_info"'
-        - 'name == "pg_column_stats"'
+    metric_conditions:
+      - 'metric.name == "pg_table_stats"'
+      - 'metric.name == "pg_table_info"'
+      - 'metric.name == "pg_index_stats"'
+      - 'metric.name == "pg_index_info"'
+      - 'metric.name == "pg_index_extended_info"'
+      - 'metric.name == "pg_column_stats"'
 
   # Drop metrics for non-production databases
   filter/drop_test_databases:
     error_mode: ignore
-    metrics:
-      datapoint:
-        - 'attributes["database"] == "test_db"'
-        - 'attributes["database"] == "dev_db"'
+    metric_conditions:
+      - 'datapoint.attributes["database"] == "test_db"'
+      - 'datapoint.attributes["database"] == "dev_db"'
 
   # Drop progress and system metric families
   filter/drop_progress_system:
     error_mode: ignore
-    metrics:
-      metric:
-        - 'IsMatch(name, "pg_system_.*")'
-        - 'IsMatch(name, "pg_vacuum_progress|pg_analyze_progress|pg_cluster_progress|pg_create_index_progress")'
+    metric_conditions:
+      - 'IsMatch(metric.name, "pg_system_.*")'
+      - 'IsMatch(metric.name, "pg_vacuum_progress|pg_analyze_progress|pg_cluster_progress|pg_create_index_progress")'
 
   batch:
     timeout: 10s
@@ -369,21 +353,28 @@ Resource (resource.attributes: pod, service, environment...)
        └─ ...
 ```
 
-- **`metrics.metric` context** - Iterates over metrics one at a time. Each
-  iteration sees one metric as a whole unit. The decision is all-or-nothing:
-  drop or keep the entire metric with all its datapoints. Available fields
-  include `name` and `resource.attributes`. Datapoint `attributes` are **not**
-  available here because a single metric contains many datapoints with different
-  attribute values - there's no single value to check.
-- **`metrics.datapoint` context** - Iterates over individual datapoints one at a
-  time. Each iteration sees exactly one datapoint, so `attributes["database"]`
-  always refers to a single unambiguous value. This is the only context where
-  you can surgically drop some datapoints while keeping others. If all
-  datapoints for a metric are dropped, the metric is also removed.
+- **Metric context (`metric.*` paths)** - Iterates over metrics one at a time.
+  Each iteration sees one metric as a whole unit. The decision is
+  all-or-nothing: drop or keep the entire metric with all its datapoints.
+  Available fields include `metric.name` and `resource.attributes`. Datapoint
+  attributes are **not** available here because a single metric contains many
+  datapoints with different attribute values - there's no single value to
+  check.
+- **Datapoint context (`datapoint.*` paths)** - Iterates over individual
+  datapoints one at a time. Each iteration sees exactly one datapoint, so
+  `datapoint.attributes["database"]` always refers to a single unambiguous
+  value. A condition that also reads `metric.name` still runs here. This is
+  the only context where you can surgically drop some datapoints while keeping
+  others. If all datapoints for a metric are dropped, the metric is also
+  removed.
 - **`resource.attributes`** - Available in **both** contexts. A resource
   describes the telemetry source (a pod, a service) and has a 1:1 relationship
   with each metric, so it's always unambiguous regardless of which level you're
   at.
+- **Which context runs** - The filter processor picks the context from the
+  path prefixes in each condition, using the most specific one. The older
+  `metrics.metric` and `metrics.datapoint` keys still load in Collector 0.166.0
+  but are deprecated, and the processor README says they will be removed.
 
 ### Other Key Concepts
 

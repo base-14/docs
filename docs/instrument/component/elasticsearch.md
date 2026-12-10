@@ -1,7 +1,5 @@
 ---
-title: >
-  Elasticsearch OpenTelemetry Monitoring - Cluster Health, Heap Pressure,
-  and Collector Setup
+title: Elasticsearch OpenTelemetry Monitoring
 sidebar_label: Elasticsearch
 id: collecting-elasticsearch-telemetry
 sidebar_position: 8
@@ -20,7 +18,7 @@ keywords:
   - elasticsearch telemetry collection
 ---
 
-# Elasticsearch
+# Elasticsearch monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `elasticsearchreceiver` connects to the
 Elasticsearch HTTP API and collects 90+ metrics across cluster health,

@@ -1,5 +1,5 @@
 ---
-title: Getting Started with APM - Scope, Filters, and Trace Limits
+title: "Getting Started with APM: Scope and Filters"
 sidebar_label: Getting Started
 sidebar_position: 1
 description:

@@ -41,14 +41,7 @@ keywords:
   ]
 ---
 
-# NestJS
-
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
+# NestJS OpenTelemetry instrumentation
 
 ## Overview
 
@@ -83,6 +76,13 @@ Add a `TracingModule` that initializes the OpenTelemetry Node.js SDK and import
 it first in your `AppModule` - controllers, TypeORM queries, and HTTP calls are
 then traced automatically. Use `trace.getTracer()` directly in guards,
 interceptors, and BullMQ processors for custom span coverage.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 
@@ -1451,3 +1451,5 @@ Complete working example:
 - [Hono Instrumentation](./hono.md) - Lightweight Node.js web framework
 - [BullMQ Instrumentation](./bullmq.md) - Trace the background jobs NestJS
   enqueues
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

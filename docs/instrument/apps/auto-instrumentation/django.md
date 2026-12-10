@@ -1,5 +1,5 @@
 ---
-title: Django OpenTelemetry Instrumentation - ORM, Celery & DRF Tracing
+title: "Django OpenTelemetry instrumentation: ORM, Celery"
 sidebar_label: Django
 sidebar_position: 3
 description:
@@ -42,20 +42,14 @@ keywords:
   ]
 ---
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
-Django is a high-level Python web framework that encourages rapid development
-and clean, pragmatic design. As one of the most popular web frameworks for
-building data-driven applications, Django applications often handle complex
-business logic, database interactions, and background tasks—making observability
-critical for maintaining performance and reliability at scale.
+To add OpenTelemetry tracing to a Django application, install
+`opentelemetry-instrumentation-django` with the SDK and an OTLP exporter, then
+call `DjangoInstrumentor().instrument()` in `manage.py` and in your WSGI or
+ASGI entry point. Each request becomes a span, and the psycopg, Redis and
+Celery instrumentors add database, cache and task spans. Tested with Django 5.2
+LTS.
 
 Django is a batteries-included Python framework. For lighter or async-first
 options see [Flask](./flask.md), [FastAPI](./fast-api.md), and
@@ -84,6 +78,13 @@ Install `opentelemetry-instrumentation-django` and
 `DjangoInstrumentor().instrument()`. Django's ORM queries, views, middleware,
 and Celery tasks are traced automatically with no per-view code changes
 required.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 
@@ -2074,6 +2075,15 @@ OTEL_SDK_DISABLED=true python manage.py test
 
 ## FAQ
 
+### How do I add OpenTelemetry tracing to a Django application?
+
+Install `opentelemetry-sdk`, `opentelemetry-exporter-otlp` and
+`opentelemetry-instrumentation-django`, then call
+`DjangoInstrumentor().instrument()` before Django handles its first request:
+in `manage.py` for the development server, and in `wsgi.py` or `asgi.py` in
+production. Set `OTEL_SERVICE_NAME` and `OTEL_EXPORTER_OTLP_ENDPOINT`, and
+every request shows up as a span named after its route.
+
 ### Do I need to manually instrument Django views with OpenTelemetry?
 
 **No.** Django's auto-instrumentation automatically traces all views (function-based
@@ -2401,3 +2411,5 @@ from a single pane.
   \- Manual spans and advanced patterns
 - [Docker Compose Setup](../../collector-setup/docker-compose-example.md) - Set
   up the collector for local development
+- [Kubernetes Helm Setup](../../collector-setup/kubernetes-helm-setup.md) -
+  Production collector deployment

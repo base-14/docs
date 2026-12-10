@@ -1,6 +1,5 @@
 ---
-title:
-  LLM Observability with OpenTelemetry - Unified AI Application Tracing Guide
+title: LLM Observability with OpenTelemetry
 sidebar_label: LLM Observability
 sidebar_position: 8
 description:
@@ -28,7 +27,13 @@ keywords:
   ]
 ---
 
-# LLM Observability
+# LLM observability with OpenTelemetry
+
+LLM observability means recording what each model call did: which model
+answered, how many tokens it used, what it cost, how long it took and
+whether it failed, linked to the request and agent step that made the call.
+With OpenTelemetry, that data lives in the same traces as the rest of your
+application.
 
 Trace every layer of a Python AI application, from the HTTP request through
 the agent pipeline to each model call and database query, in one
@@ -60,13 +65,23 @@ retry, fallback and cost counters in your client. Keep content capture at
 
 :::
 
-:::note Running this in production
+## What is LLM observability?
 
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+LLM observability is the practice of recording enough about every model call
+to explain what happened on any single request: which model answered, the
+prompt and parameters it got, the tokens it used and what they cost, how long
+it took, whether it retried or failed, and which request, agent step or tool
+call triggered it. With OpenTelemetry, each call is a span with `gen_ai.*`
+attributes in the same trace as your HTTP handlers and database queries, and
+token usage and latency are also recorded as
+[GenAI metrics](./opentelemetry-genai-metrics-reference.md).
 
-:::
+**LLM monitoring vs LLM observability.** Monitoring watches numbers you
+already know to track, such as error rate, p95 latency, tokens per minute and
+daily spend, and alerts when they cross a line. Observability is what you use
+after the alert: it lets you open one slow or expensive request and see the
+agent step, retries and model calls behind it, without having planned that
+question in advance. You need both, and both come from the same telemetry.
 
 ## Overview
 
@@ -77,6 +92,14 @@ does.
 - Record retry, fallback, error and cost metrics, with one span per attempt.
 - Trace the agent pipeline and record evaluation results.
 - Deploy with Docker Compose and a collector that exports to base14 Scout.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Who This Guide Is For
 
@@ -628,9 +651,8 @@ processors:
     spike_limit_mib: 128
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*/health.*")'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*/health.*")'
   batch:
     timeout: 10s
     send_batch_size: 1024
@@ -766,6 +788,12 @@ first; only a call that returned a response carries token counts.
 
 ## FAQ
 
+### What is LLM observability?
+
+Recording each model call's model, tokens, cost, latency and errors, linked
+to the request and agent step that made it, so you can explain any single
+request. See [What is LLM observability?](#what-is-llm-observability).
+
 ### Is there an official OpenTelemetry instrumentation for the OpenAI Python SDK?
 
 Yes. `opentelemetry-instrumentation-genai-openai`, from the OpenTelemetry
@@ -813,6 +841,8 @@ pages under [Agent Pipeline Spans](#agent-pipeline-spans).
 
 ### Advanced Topics
 
+- [GenAI metrics reference](/guides/ai-observability/opentelemetry-genai-metrics-reference)
+  \- Every GenAI and MCP metric, with units, attributes and buckets.
 - [LangGraph Instrumentation](../../instrument/apps/auto-instrumentation/langgraph.md)
   \- Node spans for a graph of plain functions.
 - [AI Agent Observability](./agent-observability.md) - Agent timelines,

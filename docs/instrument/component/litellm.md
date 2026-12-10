@@ -1,7 +1,5 @@
 ---
-title: >
-  LiteLLM Gateway OpenTelemetry Monitoring - Deployment Health, Token Spend,
-  and Collector Setup
+title: LiteLLM Gateway OpenTelemetry Monitoring
 sidebar_label: LiteLLM Gateway
 id: collecting-litellm-telemetry
 sidebar_position: 58
@@ -21,7 +19,7 @@ keywords:
   - litellm telemetry collection
 ---
 
-# LiteLLM Gateway
+# LiteLLM Gateway monitoring with OpenTelemetry
 
 The LiteLLM proxy serves Prometheus text at `/metrics/` on its API port
 (`4000`) once the `prometheus` callback is enabled. The endpoint sits

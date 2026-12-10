@@ -20,7 +20,15 @@
       "dataIngestPerGb": 0.4,
       "dataPlusPerGb": 0.6,
       "freeIngestGb": 100,
-      "defaultRetentionDays": 8
+      "defaultRetentionDays": 8,
+      "fullPlatformPayAsYouGo": 418.8,
+      "standardFirstUser": 10,
+      "standardAdditionalUser": 99,
+      "standardMaxFullUsers": 5,
+      "euSurchargePerGb": 0.05,
+      "extendedRetentionPerGbPer30Days": 0.05,
+      "freeSyntheticChecks": 500,
+      "verifiedOn": "2026-12-10"
     },
     "datadog": {
       "infraPerHost": 23,
@@ -72,7 +80,8 @@
         "src/pages/gcp-alternative.mdx",
         "src/pages/new-relic-alternative.mdx",
         "src/pages/llm-observability-cost.mdx",
-        "src/pages/observability-cost-optimization.mdx"
+        "src/pages/observability-cost-optimization.mdx",
+        "src/pages/new-relic-pricing.mdx"
       ]
     },
     {
@@ -110,7 +119,41 @@
       ],
       "monthly": 19245,
       "annual": 230940,
-      "files": ["src/pages/new-relic-alternative.mdx"]
+      "annualFiles": ["src/pages/new-relic-alternative.mdx"],
+      "files": ["src/pages/new-relic-alternative.mdx", "src/pages/new-relic-pricing.mdx"]
+    },
+    {
+      "id": "newrelic-standard-3",
+      "description": "New Relic Standard: 3 Full Platform users, 300 GB/month. Example on the New Relic pricing page.",
+      "components": [
+        { "label": "first full platform user", "amount": 10 },
+        { "label": "additional full platform users", "units": 2, "rate": 99 },
+        { "label": "data ingest beyond free tier", "units": 200, "rate": 0.4 }
+      ],
+      "monthly": 288,
+      "files": ["src/pages/new-relic-pricing.mdx"]
+    },
+    {
+      "id": "newrelic-pro-20",
+      "description": "New Relic Pro: 10 Full Platform (annual) + 10 Core users, 2,100 GB/month.",
+      "components": [
+        { "label": "full platform seats", "units": 10, "rate": 349 },
+        { "label": "core seats", "units": 10, "rate": 49 },
+        { "label": "data ingest beyond free tier", "units": 2000, "rate": 0.4 }
+      ],
+      "monthly": 4780,
+      "files": ["src/pages/new-relic-pricing.mdx"]
+    },
+    {
+      "id": "newrelic-pro-20-dataplus",
+      "description": "Same team as newrelic-pro-20 on Data Plus.",
+      "components": [
+        { "label": "full platform seats", "units": 10, "rate": 349 },
+        { "label": "core seats", "units": 10, "rate": 49 },
+        { "label": "data plus ingest beyond free tier", "units": 2000, "rate": 0.6 }
+      ],
+      "monthly": 5180,
+      "files": ["src/pages/new-relic-pricing.mdx"]
     },
     {
       "id": "cloudwatch-70-host",

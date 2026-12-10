@@ -1,7 +1,5 @@
 ---
-title: >
-  HAProxy OpenTelemetry Monitoring - Request Rates, Backend Health,
-  and Collector Setup
+title: HAProxy OpenTelemetry Monitoring
 sidebar_label: HAProxy
 id: collecting-haproxy-telemetry
 sidebar_position: 12
@@ -20,7 +18,7 @@ keywords:
   - haproxy telemetry collection
 ---
 
-# HAProxy
+# HAProxy monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `haproxyreceiver` collects 33 metrics from
 HAProxy - request rates, sessions, connection errors, backend health,

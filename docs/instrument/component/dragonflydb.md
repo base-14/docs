@@ -1,7 +1,5 @@
 ---
-title: >
-  DragonflyDB OpenTelemetry Monitoring - Command Throughput, Cache Hit
-  Ratio, and Collector Setup
+title: DragonflyDB OpenTelemetry Monitoring
 sidebar_label: DragonflyDB
 id: collecting-dragonflydb-telemetry
 sidebar_position: 56
@@ -20,7 +18,7 @@ keywords:
   - dragonflydb telemetry collection
 ---
 
-# DragonflyDB
+# DragonflyDB monitoring with OpenTelemetry
 
 DragonflyDB is a Redis-compatible in-memory data store: same Redis wire
 protocol and cache model, different engine. If you already run Redis, the

@@ -1,6 +1,5 @@
 ---
-title:
-  Mastra OpenTelemetry Instrumentation - Agent, Model and Tool Spans
+title: Mastra OpenTelemetry Instrumentation
 sidebar_label: Mastra
 sidebar_position: 7.97
 description:
@@ -32,7 +31,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# Mastra
+# Mastra OpenTelemetry instrumentation
 
 Mastra has its own tracing, and the `@mastra/otel-bridge` package turns it
 into OpenTelemetry spans. With the bridge, Mastra creates its spans on the
@@ -63,14 +62,6 @@ Start the OpenTelemetry Node SDK before your app, then give `Mastra` an
 > For the same agents on the Vercel AI SDK, see
 > [Vercel AI SDK](./vercel-ai-sdk.md).
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - TypeScript developers running Mastra agents who want their traces in an
@@ -79,6 +70,14 @@ does.
   spans in the same trace as the HTTP request.
 - Teams calling one agent from another's tool, who want one trace per request
   across both.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 
@@ -788,6 +787,8 @@ too small for an agent with tools.
   failed runs.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   tokens by agent and runs by outcome.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

@@ -1,13 +1,12 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-load-balancing-telemetry
-title: Google Cloud Load Balancing Monitoring with OpenTelemetry
+title: Google Cloud Load Balancing OpenTelemetry metrics
 sidebar_label: Cloud Load Balancing
 sidebar_position: 6
-description: >
-  Collect Cloud Load Balancing request rates, latency distributions and
-  access logs into base14 Scout using the OpenTelemetry
-  googlecloudmonitoring and googlecloudpubsub receivers.
+description:
+  "Google Cloud Load Balancing monitoring with OpenTelemetry: request rates,
+  latency distributions and access logs in base14 Scout."
 keywords:
   - cloud load balancing monitoring opentelemetry
   - gcp load balancer metrics scout
@@ -29,13 +28,6 @@ conventions.
 Read [GCP Monitoring overview](./overview.md) first — it covers the
 collector image, IAM, and resource attributes this guide assumes.
 
-:::note Running this in production
-
-Storing and querying this telemetry at production volume is what base14
-Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
-
 ## Overview
 
 Cloud Load Balancing metrics are organized by load balancer family, and
@@ -54,6 +46,13 @@ one matching what you actually run:
 The Application LB families carry HTTP semantics — status codes, routes,
 cache results. The Network LB families are connection and byte counters
 only, with no HTTP dimension at all.
+
+:::note Running this in production
+
+Storing and querying this telemetry at production volume is what base14
+Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
+:::
 
 ## What each signal tells you
 

@@ -1,5 +1,5 @@
 ---
-title: Rust OpenTelemetry Custom Instrumentation - Spans & Metrics Guide
+title: Rust OpenTelemetry Custom Instrumentation
 sidebar_label: Rust
 sidebar_position: 8
 description:
@@ -20,7 +20,7 @@ keywords:
   ]
 ---
 
-# Rust
+# Rust custom instrumentation with OpenTelemetry
 
 Implement OpenTelemetry custom instrumentation for Rust applications to collect
 traces, metrics, and logs using the tracing ecosystem and OpenTelemetry SDK.
@@ -30,13 +30,6 @@ Axum, Actix-web, Rocket, and custom frameworks.
 > **Note:** This guide provides a practical overview based on the official
 > OpenTelemetry documentation. For complete information, please consult the
 > [official OpenTelemetry Rust documentation](https://opentelemetry.io/docs/languages/rust/).
-
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
 
 ## Overview
 
@@ -52,6 +45,13 @@ This guide demonstrates how to:
 > **Complete Working Examples**: This guide includes code snippets for learning.
 > For full implementations, see the
 > [Complete Examples](#complete-examples) section.
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Prerequisites
 

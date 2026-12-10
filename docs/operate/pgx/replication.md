@@ -28,13 +28,6 @@ troubleshoot replication issues.
 
 ---
 
-:::note Running this in production
-
-pgX is the PostgreSQL monitoring app in base14 Scout.
-[Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
-
 ## Sections
 
 The Replication tab is organized into four sections:
@@ -45,6 +38,13 @@ The Replication tab is organized into four sections:
 4. **Replication Debugging** - Detailed troubleshooting data
 
 ---
+
+:::note Running this in production
+
+pgX is the PostgreSQL monitoring app in base14 Scout.
+[Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## Overview Section
 

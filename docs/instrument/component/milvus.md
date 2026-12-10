@@ -1,7 +1,5 @@
 ---
-title: >
-  Milvus OpenTelemetry Monitoring - Search Latency, Ingestion Lag,
-  and Collector Setup
+title: Milvus OpenTelemetry Monitoring
 sidebar_label: Milvus
 id: collecting-milvus-telemetry
 sidebar_position: 62
@@ -20,7 +18,7 @@ keywords:
   - milvus telemetry collection
 ---
 
-# Milvus
+# Milvus monitoring with OpenTelemetry
 
 Milvus serves Prometheus text at `/metrics` on port `9091` with no flag to
 enable it, and can push OTLP traces to the Collector once tracing is turned

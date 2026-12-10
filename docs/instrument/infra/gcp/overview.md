@@ -1,14 +1,13 @@
 ---
 date: 2026-09-02
 id: gcp-monitoring-overview
-title: GCP Monitoring with OpenTelemetry - Architecture for base14 Scout
+title: GCP Monitoring with OpenTelemetry
 sidebar_label: Overview
 sidebar_position: 1
-description: >
-  How base14 Scout consumes Google Cloud telemetry through the
-  OpenTelemetry Collector — Cloud Monitoring pull, Cloud Logging push via
-  Pub/Sub, and direct receivers — with the IAM, resource attributes, and
-  metric temporality rules every GCP guide depends on.
+description:
+  "How base14 Scout collects Google Cloud telemetry with the OpenTelemetry
+  Collector: Cloud Monitoring pull, Pub/Sub log push, IAM and temporality
+  rules."
 keywords:
   - gcp monitoring opentelemetry
   - google cloud observability architecture
@@ -27,13 +26,6 @@ Collector**. It covers the three paths telemetry can take out of GCP,
 the IAM each one needs, and the resource attributes every per-service
 guide sets. Read it once, then jump to the guide for the surface you
 are instrumenting.
-
-:::note Running this in production
-
-Storing and querying this telemetry at production volume is what base14
-Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
-
-:::
 
 ## The three paths
 
@@ -88,6 +80,13 @@ The first two are documented once, as mechanism guides:
 
 The per-service guides below assume you have read whichever of those two
 applies, and cover only what is specific to their surface.
+
+:::note Running this in production
+
+Storing and querying this telemetry at production volume is what base14
+Scout does. [Check out Scout Metrics](https://base14.io/scout/metrics).
+
+:::
 
 ## What about traces?
 

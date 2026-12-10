@@ -1,7 +1,5 @@
 ---
-title: >
-  InfluxDB OpenTelemetry Monitoring - Write Throughput, Query Latency,
-  and Series Cardinality
+title: InfluxDB OpenTelemetry Monitoring
 sidebar_label: InfluxDB
 id: collecting-influxdb-telemetry
 sidebar_position: 40
@@ -20,7 +18,7 @@ keywords:
   - influxdb telemetry collection
 ---
 
-# InfluxDB
+# InfluxDB monitoring with OpenTelemetry
 
 InfluxDB serves Prometheus text at `/metrics` on the API port `8086`. In
 InfluxDB 2.x this endpoint is public - no token, unlike the token-gated

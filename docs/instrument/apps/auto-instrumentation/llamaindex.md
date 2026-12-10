@@ -1,6 +1,5 @@
 ---
-title:
-  LlamaIndex OpenTelemetry Instrumentation - GenAI SDK Tracing for LLM Calls
+title: LlamaIndex OpenTelemetry Instrumentation
 sidebar_label: LlamaIndex
 sidebar_position: 7
 description:
@@ -26,7 +25,7 @@ keywords:
   ]
 ---
 
-# LlamaIndex
+# LlamaIndex OpenTelemetry instrumentation
 
 Trace a LlamaIndex application's model calls with OpenTelemetry. There is no
 official LlamaIndex instrumentation, but LlamaIndex's OpenAI, OpenAI-compatible,
@@ -55,14 +54,6 @@ span processor and exporter, and keep content capture at `no_content`.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - **AI/ML engineers** building on LlamaIndex who need model, tokens, cost and
@@ -71,6 +62,14 @@ does.
   across HTTP and model calls.
 - **Teams on local models** who want Ollama calls traced like hosted ones.
 - **Teams comparing OpenLLMetry or OpenInference** with the official packages.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 
@@ -549,6 +548,8 @@ request. Count them per request to see how often the model misses the schema.
 
 - [Docker Compose Setup](../../collector-setup/docker-compose-example.md) -
   Local development with the OpenTelemetry Collector.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

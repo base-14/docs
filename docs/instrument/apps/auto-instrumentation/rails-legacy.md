@@ -1,6 +1,5 @@
 ---
-title:
-  Rails Legacy OpenTelemetry Instrumentation - Rails 5 & 6 Setup Guide
+title: Rails Legacy OpenTelemetry Instrumentation
 sidebar_label: Ruby on Rails (Legacy)
 sidebar_position: 25
 description:
@@ -22,7 +21,7 @@ keywords:
   ]
 ---
 
-# Ruby on Rails (Legacy)
+# Ruby on Rails OpenTelemetry instrumentation for older versions
 
 > This guide covers Ruby 3.0 (EOL: March 2024), Ruby 2.7 (EOL: March 2023),
 > Rails 6.1 (EOL: April 2024), and Rails 5.2 (EOL: June 2022)
@@ -49,13 +48,6 @@ to `SimpleSpanProcessor` to avoid threading issues.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Supported Legacy Versions
 
 This guide covers:
@@ -67,6 +59,13 @@ This guide covers:
 
 **Not covered**: Ruby 2.6 or earlier, Rails 5.1 or earlier (no OpenTelemetry
 support)
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Ruby 3.0 / Rails 6.1
 

@@ -7,6 +7,7 @@ npm run start        # Dev server
 npm run build        # Production build
 npm run check        # Typecheck + markdownlint + content checks + build
 npm run check:content # Fact consistency on src/pages
+npm run check:seo     # Title and description length gate
 npm run markdownlint # Lint markdown with auto-fix
 ```
 
@@ -21,6 +22,14 @@ npm run markdownlint # Lint markdown with auto-fix
 
 When a vendor changes a price, edit `marketing-facts.json` first and let the
 checker point at the pages that need updating.
+
+`npm run check:seo` (last step of `npm run check`) runs
+`scripts/seo/check-seo.mjs`: frontmatter `title` at most 51 characters (the
+" | base14" suffix brings it to 60), `description` 110-160 characters, and
+every built `<title>` at most 60. Pages that broke a rule when the gate
+landed are listed with their exact text in `scripts/seo/seo-baseline.json`
+and only warn; once you edit one, it must pass. New pages must pass. After
+fixing pages, rerun with `--write-baseline` so the list shrinks.
 
 ## Structured Data
 

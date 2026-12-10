@@ -1,7 +1,5 @@
 ---
-title: >
-  CouchDB OpenTelemetry Monitoring - Request Latency, Database Operations,
-  and Collector Setup
+title: CouchDB OpenTelemetry Monitoring
 sidebar_label: CouchDB
 id: collecting-couchdb-telemetry
 sidebar_position: 10
@@ -20,7 +18,7 @@ keywords:
   - couchdb telemetry collection
 ---
 
-# CouchDB
+# CouchDB monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's CouchDB receiver collects 8 metrics from
 CouchDB 3.x across request latency, HTTP request and response counts,

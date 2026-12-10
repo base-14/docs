@@ -1,7 +1,5 @@
 ---
-title: >
-  Jenkins OpenTelemetry Monitoring - Build Results, Executor Usage,
-  and Queue Depth
+title: Jenkins OpenTelemetry Monitoring
 sidebar_label: Jenkins
 id: collecting-jenkins-telemetry
 sidebar_position: 39
@@ -20,7 +18,7 @@ keywords:
   - jenkins telemetry collection
 ---
 
-# Jenkins
+# Jenkins monitoring with OpenTelemetry
 
 Jenkins exposes Prometheus text at `/prometheus/` (trailing slash) on the
 web port `:8080` when the Prometheus Metrics plugin is installed. The

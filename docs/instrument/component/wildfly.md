@@ -1,7 +1,5 @@
 ---
-title: >
-  WildFly OpenTelemetry Monitoring - Undertow Requests, Datasource Pools,
-  and Collector Setup
+title: WildFly OpenTelemetry Monitoring
 sidebar_label: WildFly
 id: collecting-wildfly-telemetry
 sidebar_position: 37
@@ -22,7 +20,7 @@ keywords:
   - wildfly telemetry collection
 ---
 
-# WildFly
+# WildFly monitoring with OpenTelemetry
 
 The OpenTelemetry JMX Scraper collects 14 WildFly-specific metrics and 19
 JVM metrics from WildFly 26+ - Undertow request throughput, 5xx error

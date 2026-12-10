@@ -1,6 +1,5 @@
 ---
-title:
-  ASP.NET Core OpenTelemetry Instrumentation - Complete APM Setup Guide
+title: ASP.NET Core OpenTelemetry Instrumentation
 sidebar_label: ASP.NET Core
 sidebar_position: 31
 description:
@@ -29,7 +28,7 @@ keywords:
   ]
 ---
 
-# ASP.NET Core
+# ASP.NET Core OpenTelemetry instrumentation
 
 Implement OpenTelemetry instrumentation for .NET ASP.NET Core applications to
 enable comprehensive application performance monitoring (APM), distributed
@@ -70,13 +69,6 @@ other, not both.
 > information, please consult the
 > [official OpenTelemetry .NET documentation](https://opentelemetry.io/docs/languages/net/).
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Who This Guide Is For
 
 This documentation is designed for:
@@ -90,6 +82,13 @@ This documentation is designed for:
 - **Developers:** debugging performance issues, slow database queries, or N+1
   problems in .NET applications
 - **Platform teams:** standardizing observability across multiple .NET services
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Overview
 

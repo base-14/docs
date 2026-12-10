@@ -1,7 +1,5 @@
 ---
-title: >
-  RKE2 OpenTelemetry Monitoring - API Server, Kubelet, Supervisor,
-  Certificates, etcd, and Collector Setup
+title: "RKE2 OpenTelemetry monitoring: API server and etcd"
 sidebar_label: RKE2
 id: collecting-rke2-telemetry
 sidebar_position: 77
@@ -20,7 +18,7 @@ keywords:
   - rke2 observability
 ---
 
-# RKE2
+# RKE2 monitoring with OpenTelemetry
 
 RKE2 runs the API server, controller-manager, scheduler, etcd and
 kube-proxy as static pods under its own containerd, and the kubelet as a

@@ -1,5 +1,5 @@
 ---
-title: Quarkus OpenTelemetry Instrumentation - Native Image & REST Tracing
+title: Quarkus OpenTelemetry Instrumentation
 sidebar_label: Quarkus
 sidebar_position: 18
 description:
@@ -43,21 +43,14 @@ keywords:
   ]
 ---
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
-Quarkus is a Kubernetes-native Java framework optimized for GraalVM and
-HotSpot, designed for cloud-native applications with supersonic startup times
-and incredibly low memory footprint. Unlike traditional Java frameworks,
-Quarkus provides **built-in OpenTelemetry support** through its extension
-ecosystem, making instrumentation significantly simpler than manual
-configuration.
+Quarkus has OpenTelemetry built in through the `quarkus-opentelemetry`
+extension. Add the extension, set `quarkus.otel.exporter.otlp.endpoint` to
+your Collector, and REST endpoints and Hibernate Panache queries are traced
+without code changes, in JVM mode and in GraalVM native images. You don't
+need the OpenTelemetry Java agent, and it can't attach to a native image
+anyway.
 
 Quarkus is a Kubernetes-native JVM framework that competes with
 [Spring Boot](./spring-boot.md). [Micronaut](./micronaut.md) and
@@ -86,6 +79,13 @@ then set `quarkus.otel.exporter.otlp.endpoint` in `application.properties`.
 REST endpoints, Hibernate Panache queries, and reactive Mutiny pipelines are
 traced automatically - no Java agent needed, and native GraalVM images are
 fully supported.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

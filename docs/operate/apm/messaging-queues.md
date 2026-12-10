@@ -1,5 +1,5 @@
 ---
-title: APM Messaging Queues - Throughput, Latency, and Slow Messages
+title: "APM Messaging Queues: Throughput and Latency"
 sidebar_label: Messaging Queues
 sidebar_position: 8
 description:

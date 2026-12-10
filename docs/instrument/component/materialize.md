@@ -1,7 +1,5 @@
 ---
-title: >
-  Materialize OpenTelemetry Monitoring - Dataflow Freshness, Replica
-  Memory, and Collector Setup
+title: Materialize OpenTelemetry Monitoring
 sidebar_label: Materialize
 id: collecting-materialize-telemetry
 sidebar_position: 68
@@ -20,7 +18,7 @@ keywords:
   - materialize telemetry collection
 ---
 
-# Materialize
+# Materialize monitoring with OpenTelemetry
 
 Materialize serves Prometheus text at `/metrics/public` on its HTTP
 listener with no exporter and no sidecar. The OpenTelemetry Collector's

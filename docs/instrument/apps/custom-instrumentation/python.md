@@ -1,5 +1,5 @@
 ---
-title: Python OpenTelemetry Custom Instrumentation - Spans & Metrics
+title: Python OpenTelemetry Custom Instrumentation
 sidebar_label: Python
 sidebar_position: 6
 description:
@@ -16,7 +16,7 @@ keywords:
   ]
 ---
 
-# Python
+# Python custom instrumentation with OpenTelemetry
 
 Implement OpenTelemetry custom instrumentation for `Python` applications to
 collect logs, metrics, and traces using the Python OTel SDK.
@@ -24,13 +24,6 @@ collect logs, metrics, and traces using the Python OTel SDK.
 > **Note:** This guide provides a concise overview based on the official
 > OpenTelemetry documentation. For complete information, please consult the
 > [official OpenTelemetry documentation](https://opentelemetry.io/docs/languages/python/).
-
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
 
 ## Overview
 
@@ -41,6 +34,13 @@ This guide demonstrates how to:
 - Create and manage custom metrics
 - Add semantic attributes and events
 - Export telemetry data to Scout Collector
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Prerequisites
 

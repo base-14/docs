@@ -1,15 +1,12 @@
 ---
 date: 2026-05-06
 id: collecting-azure-application-gateway-telemetry
-title: Azure Application Gateway Monitoring with OpenTelemetry - Production Wiring for SREs
+title: Azure Application Gateway OpenTelemetry monitoring
 sidebar_label: Azure Application Gateway
 sidebar_position: 7
-description: >-
-  Add Azure Application Gateway Standard_v2 metrics to your existing
-  OpenTelemetry Collector and ship them to base14 Scout. Production-shaped
-  guidance on receiver config, TLS termination at the gateway, backend health
-  probes, capacity-unit sizing, alert recipes, and the Front Door vs.
-  Application Gateway decision.
+description:
+  "Azure Application Gateway monitoring with OpenTelemetry: throughput, backend
+  health, capacity units and alert recipes for Standard_v2, in base14 Scout."
 keywords:
   - azure application gateway monitoring
   - application gateway opentelemetry

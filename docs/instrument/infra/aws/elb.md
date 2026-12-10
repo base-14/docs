@@ -1,7 +1,7 @@
 ---
 date: 2025-11-19
 id: collecting-aws-elb-telemetry
-title: AWS ALB Monitoring with OpenTelemetry - Application Load Balancer Metrics
+title: AWS ALB Monitoring with OpenTelemetry
 sidebar_label: AWS ALB
 sidebar_position: 3
 description:

@@ -1,7 +1,7 @@
 ---
 date: 2026-10-09
 id: streaming-auth0-logs
-title: Stream Auth0 Logs to base14 Scout with a Custom Webhook Log Stream
+title: Stream Auth0 logs to base14 Scout
 sidebar_label: Auth0
 description:
   Stream Auth0 tenant logs into base14 Scout with an Auth0 Custom Webhook log

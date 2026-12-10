@@ -1,7 +1,5 @@
 ---
-title: >
-  OpenClaw OpenTelemetry Monitoring - Agent Traces, Token Metrics, and
-  Gateway Logs
+title: OpenClaw OpenTelemetry Monitoring
 sidebar_label: OpenClaw
 id: collecting-openclaw-telemetry
 sidebar_position: 74
@@ -20,7 +18,7 @@ keywords:
   - openclaw token usage monitoring
 ---
 
-# OpenClaw
+# OpenClaw monitoring with OpenTelemetry
 
 Enable the bundled `diagnostics-otel` plugin in the OpenClaw gateway config
 and point it at an OpenTelemetry Collector on port `4318`. The plugin is off

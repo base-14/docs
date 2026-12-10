@@ -1,7 +1,5 @@
 ---
-title: >
-  Redis OpenTelemetry Monitoring - Memory, Keyspace,
-  and Latency Metrics
+title: Redis OpenTelemetry Monitoring
 sidebar_label: Redis
 id: collecting-redis-telemetry
 sidebar_position: 5
@@ -20,7 +18,7 @@ keywords:
   - redis telemetry collection
 ---
 
-# Redis
+# Redis monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's Redis receiver collects 33 metrics from
 Redis 6.0+ over a single TCP connection, including command throughput,

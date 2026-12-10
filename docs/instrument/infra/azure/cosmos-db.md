@@ -1,15 +1,13 @@
 ---
 date: 2026-05-06
 id: collecting-azure-cosmosdb-telemetry
-title: Azure Cosmos DB Monitoring with OpenTelemetry - Request Unit (RU) Consumption & Latency
+title: Azure Cosmos DB Monitoring with OpenTelemetry
 sidebar_label: Azure Cosmos DB
 sidebar_position: 3
 description:
-  Monitor Azure Cosmos DB (SQL / NoSQL API) with the OpenTelemetry
-  Collector's azure_monitor receiver. Stream Total Requests,
-  Request Units, server-side latency, document count, and storage
-  metrics to base14 Scout. Vendor-neutral alternative to Application
-  Insights and Azure Monitor dashboards.
+  "Azure Cosmos DB monitoring with the OpenTelemetry azure_monitor receiver:
+  requests, Request Units, latency, document count and storage in base14
+  Scout."
 keywords:
   - azure cosmos db monitoring
   - cosmosdb opentelemetry

@@ -1,5 +1,5 @@
 ---
-title: APM Errors - Grouped Exceptions, Stack Traces, and Alerts
+title: "APM Errors: Grouped Exceptions and Stack Traces"
 sidebar_label: Errors
 sidebar_position: 6
 description:

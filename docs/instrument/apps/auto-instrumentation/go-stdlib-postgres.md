@@ -1,5 +1,5 @@
 ---
-title: Go stdlib OpenTelemetry Instrumentation - net/http + pgx
+title: Go stdlib OpenTelemetry Instrumentation
 sidebar_label: Go stdlib + Postgres
 sidebar_position: 23.5
 description:
@@ -30,19 +30,12 @@ keywords:
   ]
 ---
 
-# Go stdlib + Postgres
+# Go stdlib + Postgres OpenTelemetry instrumentation
 
 ```mdx-code-block
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
-
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
 
 ## Introduction
 
@@ -82,6 +75,13 @@ install `propagation.TraceContext` as the global propagator. Initialize a
 defer their `Shutdown` calls, and point `OTEL_EXPORTER_OTLP_ENDPOINT` at
 your collector. You now have HTTP, database, and log telemetry without any
 framework dependency.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 
@@ -1075,11 +1075,10 @@ traces pipeline so they never reach Scout:
 processors:
   filter/noisy:
     error_mode: ignore
-    traces:
-      span:
-        - 'IsMatch(name, ".*health.*")'
-        - 'name == "pool.acquire" and instrumentation_scope.name == "github.com/exaring/otelpgx"'
-        - 'name == "connect" and instrumentation_scope.name == "github.com/exaring/otelpgx"'
+    trace_conditions:
+      - 'IsMatch(span.name, ".*health.*")'
+      - 'span.name == "pool.acquire" and scope.name == "github.com/exaring/otelpgx"'
+      - 'span.name == "connect" and scope.name == "github.com/exaring/otelpgx"'
 ```
 
 That cuts the trace volume by 60-80% on a typical microservice.

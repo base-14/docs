@@ -1,7 +1,5 @@
 ---
-title:
-  AI Agent Observability with OpenTelemetry - Tracing Multi-Agent Systems and
-  Tool Calls
+title: AI Agent Observability with OpenTelemetry
 sidebar_label: AI Agent Observability
 sidebar_position: 7
 description:
@@ -63,14 +61,6 @@ run spent time and where it failed.
 
 :::
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## AI Agent Observability Overview
 
 This guide shows you how to:
@@ -87,6 +77,14 @@ This guide shows you how to:
   swim lane
 - Record agent metrics and evaluation results for cost, latency, and quality
 - Handle content capture, PII, and the experimental semantic-convention opt-in
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Who This Guide Is For
 

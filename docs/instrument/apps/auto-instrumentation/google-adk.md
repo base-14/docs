@@ -1,6 +1,5 @@
 ---
-title:
-  Google ADK OpenTelemetry - Agent, Model and Tool Spans
+title: "Google ADK OpenTelemetry: agent and tool spans"
 sidebar_label: Google ADK
 sidebar_position: 7.8
 description:
@@ -29,7 +28,7 @@ keywords:
   ]
 ---
 
-# Google ADK
+# Google ADK OpenTelemetry instrumentation
 
 Google's Agent Development Kit (ADK) has OpenTelemetry tracing and metrics
 built in. It writes to the global tracer, meter and logger providers, so once
@@ -55,14 +54,6 @@ with a span processor.
 > [Microsoft Agent Framework](./microsoft-agent-framework.md) and
 > [OpenAI Agents SDK](./openai-agents-sdk.md).
 
-:::note Running this in production
-
-Storing and querying these traces at production volume is what base14 Scout
-does.
-[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
-
-:::
-
 ## Who This Guide Is For
 
 - Python developers running ADK agents who want traces, metrics and logs in
@@ -71,6 +62,14 @@ does.
   local Ollama model.
 - Teams nesting one agent inside another with `AgentTool`, who want one trace
   per request across both.
+
+:::note Running this in production
+
+Storing and querying these traces at production volume is what base14 Scout
+does.
+[Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
+
+:::
 
 ## Overview
 
@@ -879,6 +878,8 @@ Attach the inner agent with `AgentTool`. It runs inside the outer agent's
   failed runs or budget stops.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   tokens by model and runs by outcome.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 

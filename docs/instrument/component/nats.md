@@ -1,7 +1,5 @@
 ---
-title: >
-  NATS OpenTelemetry Monitoring - Message Throughput, Slow Consumers,
-  and Collector Setup
+title: "NATS OpenTelemetry Monitoring: Message Throughput"
 sidebar_label: NATS
 id: collecting-nats-telemetry
 sidebar_position: 23
@@ -20,7 +18,7 @@ keywords:
   - nats telemetry collection
 ---
 
-# NATS
+# NATS monitoring with OpenTelemetry
 
 NATS serves JSON monitoring data at its HTTP port (`:8222`). The
 `prometheus-nats-exporter` sidecar converts that into Prometheus text on

@@ -1,7 +1,5 @@
 ---
-title: >
-  OpenSearch OpenTelemetry Monitoring - Cluster Health, Search Latency,
-  and JVM Heap
+title: OpenSearch OpenTelemetry Monitoring
 sidebar_label: OpenSearch
 id: collecting-opensearch-telemetry
 sidebar_position: 27
@@ -20,7 +18,7 @@ keywords:
   - opensearch telemetry collection
 ---
 
-# OpenSearch
+# OpenSearch monitoring with OpenTelemetry
 
 OpenSearch serves Prometheus-format metrics at `/_prometheus/metrics` on
 the HTTP port (`:9200`) once the

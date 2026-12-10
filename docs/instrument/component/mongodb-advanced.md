@@ -1,7 +1,5 @@
 ---
-title: >
-  MongoDB Advanced OpenTelemetry Monitoring with mongoX - Query Shapes,
-  Indexes, Sharding, and Housekeeping
+title: Advanced MongoDB monitoring with mongoX
 sidebar_label: MongoDB Advanced
 id: collecting-mongodb-advanced-telemetry
 sidebar_position: 5
@@ -21,7 +19,7 @@ keywords:
   - mongodb opentelemetry collector
 ---
 
-# MongoDB Advanced
+# Advanced MongoDB monitoring with OpenTelemetry
 
 The mongoX collector is the Scout uplink distribution
 (`scout-otel-uplink`) run beside every mongod and mongos, one instance per

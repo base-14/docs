@@ -1,13 +1,12 @@
 ---
 date: 2026-09-02
 id: collecting-gcp-vpc-telemetry
-title: Google Cloud VPC Monitoring with OpenTelemetry - Flow Logs and Cloud NAT
+title: Google Cloud VPC Monitoring with OpenTelemetry
 sidebar_label: VPC
 sidebar_position: 10
-description: >
-  Collect VPC Flow Logs, Cloud NAT metrics and network telemetry into
-  base14 Scout with the OpenTelemetry googlecloudpubsub receiver and the
-  Cloud Logging encoding extension.
+description:
+  "Google Cloud VPC monitoring with OpenTelemetry: VPC Flow Logs, Cloud NAT
+  metrics and network telemetry in base14 Scout through Pub/Sub."
 keywords:
   - vpc flow logs opentelemetry
   - gcp vpc monitoring scout
@@ -26,13 +25,6 @@ them matters more than how you collect them.
 
 Read [GCP Cloud Logging](./gcp-cloud-logging-to-scout.md) first — this
 guide builds directly on the sink and subscription it sets up.
-
-:::note Running this in production
-
-Storing and querying these logs at production volume is what base14
-Scout does. [Check out Scout Logs](https://base14.io/scout/logs).
-
-:::
 
 ## Overview
 
@@ -58,6 +50,13 @@ per network, sample below 1.0, and filter in the collector. The
 :::
 
 ---
+
+:::note Running this in production
+
+Storing and querying these logs at production volume is what base14
+Scout does. [Check out Scout Logs](https://base14.io/scout/logs).
+
+:::
 
 ## Enabling flow logs
 
@@ -124,10 +123,9 @@ processors:
 
   filter/vpc:
     error_mode: ignore
-    logs:
-      log_record:
-        # Drop health check chatter from the GCP probe ranges
-        - 'attributes["source.address"] != nil and (IsMatch(attributes["source.address"], "^35\\.191\\.") or IsMatch(attributes["source.address"], "^130\\.211\\."))'
+    log_conditions:
+      # Drop health check chatter from the GCP probe ranges
+      - 'log.attributes["source.address"] != nil and (IsMatch(log.attributes["source.address"], "^35\\.191\\.") or IsMatch(log.attributes["source.address"], "^130\\.211\\."))'
 
   memory_limiter:
     limit_mib: 1024

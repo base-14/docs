@@ -1,5 +1,5 @@
 ---
-title: Next.js Full-Stack OpenTelemetry - Browser and Server
+title: Next.js Full-Stack OpenTelemetry
 sidebar_label: Next.js (Full-Stack)
 sidebar_position: 12.5
 description:
@@ -35,14 +35,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 ```
 
-# Next.js (Full-Stack)
-
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
+# Full-stack Next.js OpenTelemetry instrumentation
 
 :::info Server side only?
 
@@ -90,6 +83,13 @@ the collector - this makes browser telemetry same-origin and removes collector
 CORS entirely. Set `propagateTraceHeaderCorsUrls` so `traceparent` links browser
 spans to API route spans, and wrap `console.*` after `sdk.start()` so Next.js
 internal SSR errors reach your logs pipeline.
+
+:::
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 
@@ -1539,3 +1539,5 @@ correlates them for
   side of this guide.
 - [Custom JavaScript browser instrumentation](../custom-instrumentation/javascript-browser.md):
   manual browser spans and metrics beyond the auto-instrumentations.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language

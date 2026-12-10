@@ -1,7 +1,5 @@
 ---
-title: >
-  Ray OpenTelemetry Monitoring - Task State, Cluster Resources,
-  and Collector Setup
+title: "Ray OpenTelemetry Monitoring: Task State"
 sidebar_label: Ray
 id: collecting-ray-telemetry
 sidebar_position: 60
@@ -21,7 +19,7 @@ keywords:
   - ray telemetry collection
 ---
 
-# Ray
+# Ray monitoring with OpenTelemetry
 
 Ray's head node serves Prometheus text on the port passed to
 `--metrics-export-port`; the OpenTelemetry Collector's Prometheus receiver

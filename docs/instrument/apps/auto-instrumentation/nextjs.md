@@ -1,5 +1,5 @@
 ---
-title: Next.js OpenTelemetry Instrumentation - Collector-Based App Router Setup
+title: Next.js OpenTelemetry Instrumentation
 sidebar_label: Next.js (Collector)
 sidebar_position: 12.7
 description:
@@ -39,7 +39,7 @@ keywords:
   ]
 ---
 
-# Next.js (Collector)
+# Next.js OpenTelemetry instrumentation with a collector
 
 :::info Sending to a collector you run
 
@@ -52,43 +52,18 @@ redaction, routing, or host and container metrics alongside app telemetry.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Introduction
 
-Implement OpenTelemetry instrumentation for Next.js applications to enable
-comprehensive application performance monitoring (APM), distributed tracing, and
-observability across your full-stack React applications. This guide shows you
-how to auto-instrument Next.js API routes, server components, middleware,
-MongoDB queries, Redis operations, and BullMQ background jobs using the
-OpenTelemetry Node.js SDK with the built-in Next.js instrumentation hook.
+To add OpenTelemetry to Next.js, create `instrumentation.ts` in the project
+root and start the OpenTelemetry SDK from its `register()` function. Next.js
+calls `register()` once before it serves any request, so API routes, server
+components, database calls and outbound requests are traced from the first
+request. `instrumentation.ts` is stable since Next.js 15. This guide uses the
+Node.js SDK with auto-instrumentations and covers MongoDB, Redis and BullMQ
+background jobs.
 
 Next.js is a full-stack React framework. For browser-side instrumentation, see
 the [React](./react.md) guide.
-
-Next.js applications benefit from automatic instrumentation of the framework
-itself, HTTP requests, database queries, and background job processing. The
-Next.js instrumentation file (`instrumentation.ts`) provides a clean integration
-point that initializes OpenTelemetry before your application code runs. With
-OpenTelemetry, you can trace requests through API routes, monitor server
-component rendering, debug slow database queries, track background job
-execution, and identify performance bottlenecks without significant code changes.
-The App Router architecture works seamlessly with OpenTelemetry's context
-propagation, ensuring accurate parent-child span relationships across async
-operations.
-
-Whether you're building REST APIs with Next.js, implementing server-side
-rendering with App Router, migrating from commercial APM solutions like DataDog
-or New Relic, or troubleshooting performance issues in production, this guide
-provides production-ready configurations and best practices for Next.js
-OpenTelemetry instrumentation with base14 Scout. You'll learn how to set up
-auto-instrumentation, configure custom spans for business logic, implement
-distributed tracing for background workers, and deploy with Docker.
 
 :::tip TL;DR
 
@@ -96,6 +71,32 @@ Create an `instrumentation.ts` file in your Next.js project root and initialize
 the OpenTelemetry Node.js SDK there - Next.js calls it automatically before your
 app starts. Add `@opentelemetry/auto-instrumentations-node` to capture HTTP,
 MongoDB, Redis, and database spans with no manual wrapping required.
+
+:::
+
+## @vercel/otel or the NodeSDK?
+
+| Option | Pick it when | Node runtime | Edge runtime |
+| --- | --- | --- | --- |
+| `@vercel/otel` 2.3 (`registerOTel`) | You want the setup the Next.js docs recommend, with the least code. It works self-hosted, not only on Vercel | Yes | Yes |
+| `NodeSDK` in `instrumentation.node.ts` (this guide) | You need Node auto-instrumentations for databases and Redis, metrics, gRPC export, or full control of the SDK | Yes | No |
+| Next.js built-in spans only | Never on its own: Next.js creates spans, but nothing is exported until one of the options above registers a tracer provider | | |
+
+`@vercel/otel` exports traces over OTLP HTTP and needs extra setup for
+metrics and logs. Load the `NodeSDK` only when
+`process.env.NEXT_RUNTIME === 'nodejs'`, as shown below. The Edge runtime is
+deprecated as of Next.js 16.3, so Edge support matters less than it did.
+
+OpenTelemetry JS SDK 3.0 shipped in October 2026. `@vercel/otel` 2.3 still
+requires the 2.x SDK packages, and this guide pins that line too (`sdk-node`
+0.2xx). Don't mix in unpinned `@opentelemetry/*` installs, or npm will pull
+3.x packages and report peer conflicts. Checked against Next.js 16.5.1 and
+`@vercel/otel` 2.3.0 on December 10, 2026.
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
 
 :::
 

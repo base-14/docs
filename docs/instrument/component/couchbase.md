@@ -1,7 +1,5 @@
 ---
-title: >
-  Couchbase OpenTelemetry Monitoring - Data Service, Cluster Health,
-  and Collector Setup
+title: Couchbase OpenTelemetry Monitoring
 sidebar_label: Couchbase
 id: collecting-couchbase-telemetry
 sidebar_position: 30
@@ -20,7 +18,7 @@ keywords:
   - couchbase telemetry collection
 ---
 
-# Couchbase
+# Couchbase monitoring with OpenTelemetry
 
 Couchbase Server 7.0+ serves Prometheus text at `/metrics` on the
 management port `:8091` (basic auth - any user with the

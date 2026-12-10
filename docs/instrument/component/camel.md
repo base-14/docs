@@ -1,7 +1,5 @@
 ---
-title: >
-  Apache Camel OpenTelemetry Monitoring - Exchange Throughput, Failure
-  Rate, and Collector Setup
+title: Apache Camel OpenTelemetry Monitoring
 sidebar_label: Apache Camel
 id: collecting-camel-telemetry
 sidebar_position: 52
@@ -20,7 +18,7 @@ keywords:
   - camel telemetry collection
 ---
 
-# Apache Camel
+# Apache Camel monitoring with OpenTelemetry
 
 The OpenTelemetry JMX Scraper reads Apache Camel's `org.apache.camel:*`
 JMX MBeans and emits 49 Camel metrics plus 19 metrics from the JVM the

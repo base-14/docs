@@ -1,5 +1,5 @@
 ---
-title: Send OpenTelemetry Signals Directly to Scout Backend
+title: Send OpenTelemetry data directly to Scout
 sidebar_label: Direct to Scout Backend
 description:
   Configure applications to send OpenTelemetry traces, logs, and metrics

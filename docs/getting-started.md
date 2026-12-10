@@ -1,6 +1,6 @@
 ---
 slug: /getting-started
-title: Getting Started with base14 Scout, OpenTelemetry Native Observability Platform
+title: Getting started with base14 Scout
 sidebar_label: Getting Started
 sidebar_position: 2
 description:

@@ -1,7 +1,5 @@
 ---
-title: >
-  PostgreSQL Advanced OpenTelemetry Monitoring with pgdashex - Query Stats,
-  Replication, and Table Metrics
+title: Advanced PostgreSQL monitoring with pgdashex
 sidebar_label: PostgreSQL Advanced
 id: collecting-postgres-advanced-telemetry
 sidebar_position: 2
@@ -20,7 +18,7 @@ keywords:
   - pgdashex prometheus
 ---
 
-# PostgreSQL Advanced
+# Advanced PostgreSQL monitoring with OpenTelemetry
 
 Pgdashex is a PostgreSQL monitoring agent that collects comprehensive
 database metrics across 17 metric groups - including query statistics,
@@ -28,13 +26,6 @@ table/index sizes, replication lag, lock activity, and background writer
 stats - and exposes them in Prometheus format. This guide deploys pgdashex,
 configures the OTel Collector to scrape its metrics, and ships them to
 base14 Scout.
-
-:::note Running this in production
-
-pgdashex metrics are read by pgX, the PostgreSQL monitoring app in base14
-Scout. [Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
 
 ## Prerequisites
 
@@ -51,6 +42,13 @@ Before starting:
 - Superuser access for initial monitoring user creation
 - OTel Collector installed - see
   [Docker Compose Setup](../collector-setup/docker-compose-example.md)
+
+:::note Running this in production
+
+pgdashex metrics are read by pgX, the PostgreSQL monitoring app in base14
+Scout. [Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## What You'll Monitor
 

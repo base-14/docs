@@ -1,5 +1,5 @@
 ---
-title: C# OpenTelemetry Custom Instrumentation - Spans & Metrics Guide
+title: C# OpenTelemetry Custom Instrumentation
 sidebar_label: C#
 sidebar_position: 1
 description:
@@ -20,7 +20,7 @@ keywords:
   ]
 ---
 
-# CSharp
+# C# custom instrumentation with OpenTelemetry
 
 Implement OpenTelemetry custom instrumentation for C# and .NET applications to
 collect traces, metrics, and logs using the .NET OpenTelemetry SDK. This guide
@@ -30,13 +30,6 @@ console apps, worker services, and custom frameworks.
 > **Note:** This guide provides a practical overview based on the official
 > OpenTelemetry documentation. For complete information, please consult the
 > [official OpenTelemetry .NET documentation](https://opentelemetry.io/docs/languages/net/).
-
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
 
 ## Overview
 
@@ -52,6 +45,13 @@ This guide demonstrates how to:
 > **Complete Working Examples**: This guide includes code snippets for learning.
 > For full implementations, see the
 > [Complete Examples](#complete-examples) section.
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Prerequisites
 

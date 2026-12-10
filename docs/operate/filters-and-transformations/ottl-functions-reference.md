@@ -1,5 +1,5 @@
 ---
-title: "OTTL Functions Reference — Editors, Converters & Examples"
+title: OTTL functions reference with examples
 sidebar_label: OTTL Functions Reference
 sidebar_position: 0
 description:
@@ -17,7 +17,7 @@ keywords:
   - ottl playground
 ---
 
-# OTTL Functions Reference
+# OTTL functions reference
 
 OTTL (OpenTelemetry Transformation Language) is the built-in language for
 modifying spans, metrics, and logs inside the OpenTelemetry Collector. OTTL
@@ -27,9 +27,67 @@ converters that return computed values.
 This reference covers every OTTL function with working Collector YAML
 configs — editors like `set`, `delete_key`, and `flatten`; converters like
 `ParseJSON`, `SHA256`, and `IsMatch`; plus ready-to-use recipes for PII
-redaction, span normalization, and noise filtering. It powers the
+redaction, span normalization, and noise filtering. OTTL powers the
 [transform processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor)
 and [filter processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/filterprocessor).
+To try a statement before you deploy it, paste it into the
+[OTTL Playground](#ottl-playground).
+
+_Verified against opentelemetry-collector-contrib v0.166.0 on December 10,
+2026._
+
+## What is OTTL?
+
+OTTL, the OpenTelemetry Transformation Language, is a small language for
+reading and changing telemetry while it passes through the OpenTelemetry
+Collector. You write one-line statements such as
+`set(span.attributes["env"], "prod") where span.name == "checkout"`, and
+the Collector runs them against every span, metric data point or log record
+in the pipeline. There is no separate script runtime to deploy: OTTL is
+parsed when the Collector starts, so a typo shows up as a startup error,
+not as bad data.
+
+A statement has up to three parts. An **editor** such as `set`,
+`delete_key` or `replace_pattern` changes the data. **Converters** such as
+`ParseJSON`, `SHA256` or `Concat` compute values for the editor to use.
+An optional **`where` clause** decides which records the statement applies
+to. A condition on its own, without an editor, is also valid OTTL, which is
+how the filter processor uses it.
+
+Four Collector components accept OTTL:
+
+- the **transform processor**, to modify data;
+- the **filter processor**, to drop data that matches a condition;
+- the **tail sampling processor**, to choose which traces to keep;
+- the **routing connector**, to send data to different pipelines.
+
+OTTL has no `delete()` function. To drop whole spans, logs or metrics,
+put the condition in the filter processor; see
+[Dropping records](#dropping-records-use-the-filter-processor).
+
+Since contrib v0.164.0, OTTL is **stable** for traces, metrics and logs. The
+standard functions on this page are frozen: their names and arguments won't
+change in a backward-incompatible way within OTTL 1.x. New functions start
+as experimental, outside that guarantee, and only parse when a feature gate
+is turned on. Profiles support is still in development.
+
+## OTTL stability by component
+
+Stability as declared in each component's metadata at contrib v0.166.0.
+
+| Component | Traces | Metrics | Logs | Profiles |
+| --- | --- | --- | --- | --- |
+| OTTL language (`pkg/ottl`) and standard functions | Stable | Stable | Stable | Development |
+| Transform processor | Beta | Beta | Beta | Development |
+| Filter processor | Alpha | Alpha | Alpha | Development |
+| [Lambda converters](#experimental-lambda-converters) (`All`, `Any`, `Filter`, `Find`, `MapEach`, `MapKeys`, `Reduce`, `When`) | Alpha | Alpha | Alpha | Not covered |
+
+The lambda converters only parse when the `ottl.functions.enableLambda`
+feature gate is on.
+
+The language being stable doesn't make every processor that uses it stable.
+The transform processor's config format can still change between releases,
+so read the release notes when you upgrade the Collector.
 
 ## How OTTL Functions Work
 
@@ -97,19 +155,37 @@ Assigns a value to a field. The most commonly used OTTL function.
 statements:
   - set(attributes["environment"], "production")
   - set(name, attributes["http.route"]) where attributes["http.route"] != nil
-  - set(severity_text, "ERROR") where severity_number >= 17
+  - set(status.code, STATUS_CODE_ERROR) where attributes["http.response.status_code"] >= 500
 ```
 
-### delete
+### Dropping records: use the filter processor
 
-Drops the current telemetry record entirely. Use with a `where` clause to
-filter out unwanted spans, logs, or datapoints.
+OTTL has no `delete()` editor, and a transform statement can't drop a whole
+span, log or data point. Write the same condition in the filter processor
+instead. A record is dropped when any condition in the list is true.
+
+```yaml
+processors:
+  filter/drop:
+    error_mode: ignore
+    trace_conditions:
+      - span.name == "healthcheck"
+      - span.attributes["url.path"] == "/metrics"
+    log_conditions:
+      - log.severity_number < SEVERITY_NUMBER_INFO
+```
+
+To remove a field instead of the whole record, use `delete_key` or
+`delete_matching_keys`, below.
+
+### clear
+
+Resets a field to its type's empty value: `""`, `0`, `false`, or an empty
+map or slice.
 
 ```yaml
 statements:
-  - delete() where name == "healthcheck"
-  - delete() where attributes["http.target"] == "/metrics"
-  - delete() where severity_number < 9
+  - clear(attributes["db.statement"])
 ```
 
 ### delete_key
@@ -234,6 +310,16 @@ statements:
   - truncate_all(attributes, 256)
 ```
 
+### stringify_all
+
+Converts every non-string value in a map to a string, which helps when a
+backend expects string attributes.
+
+```yaml
+statements:
+  - stringify_all(attributes)
+```
+
 ### append
 
 Adds values to a field, converting scalars to arrays if needed.
@@ -315,12 +401,14 @@ converter functions listed below.
 | `IsBool(value)` | Returns true if boolean |
 | `IsMap(value)` | Returns true if map |
 | `IsList(value)` | Returns true if list/slice |
+| `IsEmpty(value)` | True for nil, an empty map or slice, or a zero value such as `""`, `0` or `false` |
+| `Coalesce([values])` | First value in the list that isn't nil |
 
 ### Pattern Matching
 
 | Function | Description | Example |
 | -------- | ----------- | ------- |
-| `IsMatch(value, pattern)` | Glob pattern match | `IsMatch(name, "GET /api/*")` |
+| `IsMatch(value, pattern)` | Regular expression match | `IsMatch(name, "^GET /api/")` |
 | `IsRootSpan()` | True if span has no parent | Used in `where` clauses |
 
 ### Hashing
@@ -333,18 +421,21 @@ converter functions listed below.
 | `MD5(value)` | MD5 hex string |
 | `FNV(value)` | FNV-1a hash |
 | `Murmur3Hash(value)` | Murmur3 32-bit hash |
-| `XXH3(value)` | XXHash3 hash |
+| `XXH3(value)` | 64-bit xxHash (XXH3) |
+| `XXH128(value)` | 128-bit xxHash |
+| `Murmur3Hash128(value)` | Murmur3 128-bit hash |
 
 ### Time Functions
 
 | Function | Description | Example |
 | -------- | ----------- | ------- |
-| `Now()` | Current time (Unix nanoseconds) | `set(attributes["processed_at"], Now())` |
+| `Now()` | Current time, as a time value | `set(attributes["processed_at"], UnixMilli(Now()))` |
 | `Time(value, format)` | Parses a time string | `Time("2024-01-15", "2006-01-02")` |
 | `FormatTime(value, format)` | Formats time to string | `FormatTime(start_time, "2006-01-02")` |
 | `TruncateTime(value, duration)` | Rounds time down | `TruncateTime(start_time, Duration("1h"))` |
 | `Duration(value)` | Parses duration string | `Duration("5m30s")` |
-| `Unix(value)` | Time to Unix seconds | — |
+| `Unix(seconds, nanoseconds)` | Builds a time from Unix seconds (nanoseconds optional) | `Unix(1700000000)` |
+| `UnixSeconds(value)` | Time to Unix seconds | `UnixSeconds(Now())` |
 | `UnixMilli(value)` | Time to Unix milliseconds | — |
 | `UnixMicro(value)` | Time to Unix microseconds | — |
 | `UnixNano(value)` | Time to Unix nanoseconds | — |
@@ -363,9 +454,9 @@ Duration converters: `Hours`, `Minutes`, `Seconds`, `Milliseconds`,
 | `Values(map)` | Returns all values | `Values(attributes)` |
 | `Len(value)` | Length of string, map, or slice | `Len(attributes) > 50` |
 | `Index(slice, value)` | Find position in slice | — |
-| `Sort(slice)` | Returns sorted copy | `Sort(attributes["tags"])` |
+| `Sort(slice, order)` | Returns a sorted copy; `order` is `"asc"` (default) or `"desc"` | `Sort(attributes["tags"])` |
 | `SliceToMap(slice)` | Converts key-value pairs to map | — |
-| `ContainsValue(map, value)` | Checks if map contains value | Used in `where` clauses |
+| `ContainsValue(slice, value)` | True if the slice contains the value | `ContainsValue(attributes["tags"], "beta")` |
 | `ToKeyValueString(map, delim, assign)` | Map to `key=value` string | `ToKeyValueString(attributes, " ", "=")` |
 
 ### Identity
@@ -374,7 +465,8 @@ Duration converters: `Hours`, `Minutes`, `Seconds`, `Milliseconds`,
 | -------- | ----------- |
 | `TraceID(value)` | Converts hex string to TraceID |
 | `SpanID(value)` | Converts hex string to SpanID |
-| `UUID()` | Generates UUID v4 |
+| `UUID()` | Generates a version 4 UUID |
+| `UUIDv7()` | Generates a time-ordered version 7 UUID |
 
 ### Encoding
 
@@ -388,15 +480,30 @@ Duration converters: `Hours`, `Minutes`, `Seconds`, `Milliseconds`,
 
 | Function | Description |
 | -------- | ----------- |
-| `IsInCIDR(ip, cidr)` | Checks IP against CIDR range |
+| `IsInCIDR(ip, [cidrs])` | True if the IP is in any of the CIDR ranges |
 | `CommunityID(...)` | Generates network flow community ID |
 | `IsValidLuhn(value)` | Validates Luhn checksum (credit cards) |
 
-### Debugging
+### Math
 
 | Function | Description |
 | -------- | ----------- |
-| `Log(message)` | Outputs a debug message to Collector logs |
+| `Log(value)` | Natural logarithm of a number (it does not write to the Collector log) |
+
+### XML
+
+`GetXML`, `InsertXML`, `RemoveXML`, `ConvertTextToElementsXML` and
+`ConvertAttributesToElementsXML` read and edit XML strings using XPath, for
+logs whose body is XML.
+
+### Experimental lambda converters
+
+`All`, `Any`, `Filter`, `Find`, `MapEach`, `MapKeys`, `Reduce` and `When`
+take a lambda expression, written as `(key, value) => body`, and apply it to
+each element of a map or slice. They were added in contrib v0.157.0. They
+are experimental: they only parse when the Collector runs with
+`--feature-gates=ottl.functions.enableLambda`, and their names and
+arguments may still change. Don't rely on them in production configs yet.
 
 ---
 
@@ -466,21 +573,20 @@ Filter out health checks, internal traffic, and low-value spans. For
 regex-based log filtering, see
 [Filter Logs with Regex and JSON](filter-logs-regex-and-json.md).
 
+Dropping is the filter processor's job; OTTL has no `delete()`:
+
 ```yaml
 processors:
-  transform/drop_noise:
-    trace_statements:
-      - context: span
-        statements:
-          - delete() where name == "healthcheck"
-          - delete() where attributes["http.target"] == "/ready"
-          - delete() where attributes["http.target"] == "/metrics"
-          - delete() where IsMatch(name, "internal.*")
-    log_statements:
-      - context: log
-        statements:
-          - delete() where IsMatch(body, ".*healthcheck.*")
-          - delete() where severity_number < 9
+  filter/drop_noise:
+    error_mode: ignore
+    trace_conditions:
+      - span.name == "healthcheck"
+      - span.attributes["url.path"] == "/ready"
+      - span.attributes["url.path"] == "/metrics"
+      - IsMatch(span.name, "^internal")
+    log_conditions:
+      - IsMatch(log.body, "healthcheck")
+      - log.severity_number < SEVERITY_NUMBER_INFO
 ```
 
 ### Enrich Metrics with Resource Attributes
@@ -542,19 +648,19 @@ statements:
   - set(name, "auth-check") where attributes["http.route"] == "/auth"
 
   # Numeric comparison
-  - delete() where severity_number < 9
+  - set(attributes["slow"], true) where end_time_unix_nano - start_time_unix_nano > 1000000000
 
   # Nil check
   - set(attributes["http.method"], "UNKNOWN") where attributes["http.method"] == nil
 
-  # Pattern match
-  - delete() where IsMatch(name, "internal.*")
+  # Pattern match (regular expression)
+  - set(attributes["internal"], true) where IsMatch(name, "^internal")
 
   # Type check
-  - set(attributes["parsed"], ParseJSON(body)) where IsString(body)
+  - set(attributes["retry"], Int(attributes["retry"])) where IsString(attributes["retry"])
 
   # Combined conditions (AND)
-  - delete() where attributes["http.target"] == "/health" and kind.string == "Server"
+  - set(attributes["probe"], true) where attributes["url.path"] == "/health" and kind.string == "Server"
 
   # Combined conditions (OR)
   - set(attributes["tier"], "critical")
@@ -567,9 +673,9 @@ Set `error_mode` to control what happens when a statement fails:
 
 | Mode | Behavior |
 | ---- | -------- |
-| `propagate` | Fail the entire pipeline (default) |
-| `ignore` | Skip the failed statement, continue processing |
-| `silent` | Like ignore, but suppresses error logs |
+| `ignore` | Log the error, skip the statement, continue (the default, and the mode upstream recommends) |
+| `silent` | Like `ignore`, without logging the error |
+| `propagate` | Return the error up the pipeline, which drops the whole batch |
 
 ```yaml
 processors:
@@ -582,8 +688,9 @@ processors:
           - set(attributes["level"], ParseJSON(body)["level"])
 ```
 
-Use `ignore` when processing mixed-format data where some records won't
-match your statements.
+Leave it on `ignore` for mixed-format data where some records won't match
+your statements. Use `propagate` only when a failed statement should stop
+the data from being exported at all.
 
 ## OTTL Playground
 
@@ -596,10 +703,41 @@ patterns in `replace_pattern`, test `ParseJSON` against real log bodies,
 or experiment with `where` clause conditions before editing your Collector
 config.
 
+### Example: try this in the playground
+
+Paste a log record whose body is JSON, such as
+`{"level":"error","user_id":"u-42","msg":"payment declined"}`, choose the
+transform processor and log statements, and run:
+
+```yaml
+log_statements:
+  - merge_maps(log.attributes, ParseJSON(log.body), "upsert") where IsMatch(log.body, "^\\{")
+  - set(log.severity_text, log.attributes["level"]) where log.attributes["level"] != nil
+```
+
+The record comes out with the JSON fields as attributes and the level copied
+into the severity text. This is the output from Collector 0.166.0 for the
+same statements:
+
+```text
+SeverityText: error
+Body: Str({"level":"error","user_id":"u-42","msg":"payment declined"})
+Attributes:
+     -> user_id: Str(u-42)
+     -> msg: Str(payment declined)
+     -> level: Str(error)
+```
+
+The body is left as it was. Add `set(log.body, log.attributes["msg"])` if you
+want only the message kept there. `SeverityNumber` doesn't change; set it
+separately if your backend filters on it.
+
 ## OTTL Best Practices
 
-- **Test OTTL functions locally first.** Use `error_mode: ignore` during
-  development, then switch to `propagate` once statements are validated.
+- **Test OTTL functions locally first.** Paste them into the playground,
+  then run the Collector with the `debug` exporter on sample data. Keep
+  `error_mode: ignore` in production; `propagate` drops the whole batch
+  when one statement fails.
 - **Order matters.** Statements execute sequentially. A `delete_key` before
   a `set` referencing that key will cause the `set` to fail.
 - **Watch cardinality.** Functions like `flatten` can explode attribute
@@ -620,6 +758,19 @@ language for transforming telemetry inside the Collector. It runs in the
 transform processor and modifies spans, metrics, and logs through editor
 functions such as `set`, `delete_key`, and `replace_pattern`, and
 converter functions such as `ParseJSON`, `Concat`, `Int`, and `IsMatch`.
+
+### Is OTTL stable?
+
+Yes, for traces, metrics and logs, since opentelemetry-collector-contrib
+v0.164.0. The standard functions are frozen for OTTL 1.x. Profiles support,
+the lambda converters and other experimental functions are not covered.
+The transform processor itself is still beta, and the filter processor alpha.
+
+### Is there a delete function in OTTL?
+
+No. To drop whole spans, logs or data points, use conditions in the filter
+processor, such as `span.name == "healthcheck"`. To remove a single
+attribute, use the `delete_key` or `delete_matching_keys` editors.
 
 ### What is the difference between OTTL editors and converters?
 
@@ -667,11 +818,10 @@ except the keys you list.
 
 ### What is error_mode in the OTTL transform processor?
 
-`error_mode` decides what happens when a statement fails. `propagate`,
-the default, halts the pipeline. `ignore` skips the failed statement and
-continues. `silent` skips it without logging. Use `ignore` during
-development and when processing mixed-format data that some statements
-will not match.
+`error_mode` decides what happens when a statement fails. `ignore`, the
+default, logs the error and moves on to the next statement. `silent` does
+the same without logging. `propagate` returns the error, and the whole batch
+is dropped. Upstream recommends `ignore`.
 
 ## Related Guides
 

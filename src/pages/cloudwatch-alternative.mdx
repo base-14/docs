@@ -1,6 +1,6 @@
 ---
-title: "The CloudWatch alternative that doesn't stop at AWS"
-description: "AWS CloudWatch vs base14 Scout: one metrics price including custom metrics, logs, metrics and traces in one place, multi-cloud, 30-day retention."
+title: "CloudWatch alternative that doesn't stop at AWS"
+description: "Compare 8 CloudWatch alternatives side by side, then see how base14 Scout prices metrics, logs and traces across AWS and GCP, custom metrics included."
 keywords:
   - cloudwatch alternative
   - aws cloudwatch alternative
@@ -9,11 +9,15 @@ keywords:
   - aws monitoring beyond cloudwatch
   - cloudwatch limitations multi-cloud
   - aws observability without cloudwatch
+date_published: 2026-04-04
+last_update:
+  date: 2026-12-10
 ---
 
-# The CloudWatch alternative that doesn't stop at AWS
+# CloudWatch alternative that doesn't stop at AWS
 
-_Last verified against published pricing on September 27, 2026._
+_Cost figures last verified against published pricing on September 27, 2026.
+The comparison table was checked on December 10, 2026._
 
 > **TL;DR:** base14 Scout is an OpenTelemetry-native observability
 > platform with signal-based pricing ($250/month + $0.10/M metrics +
@@ -26,6 +30,10 @@ _Last verified against published pricing on September 27, 2026._
 > and GCP, CloudWatch costs ~$5,786/month for the AWS hosts alone.
 > Scout costs ~$3,838/month covering both clouds. Standard SQL
 > across logs, metrics and traces, no per-seat charges.
+
+Comparing tools? Jump to
+[CloudWatch alternatives compared](#cloudwatch-alternatives-compared) for 8
+options side by side.
 
 A platform team ran their payments API on AWS and their fraud
 detection service on GCP. When checkout latency spiked on a Friday
@@ -250,6 +258,36 @@ on-premises servers and Kubernetes clusters on any provider, with the
 same pricing and query surface for each. For teams adopting
 [multi-cloud architecture](/blog/multi-cloud-design), that keeps the
 observability layer independent of the cloud.
+
+## CloudWatch alternatives compared
+
+_Checked against each vendor's pricing page and OpenTelemetry docs on
+December 10, 2026._
+
+| Tool | How it charges | Free tier | OpenTelemetry (OTLP) ingest | Where it runs |
+| --- | --- | --- | --- | --- |
+| AWS CloudWatch | Separate meters: $0.50 per GB of logs, $0.30 per custom metric, $5 per million X-Ray traces, dashboards, alarms | 5 GB logs, 10 metrics, 3 dashboards, 10 alarms | OTLP metrics at $0.50 per GB | AWS |
+| Datadog | Per host per product ($15 per host for infrastructure, $31 per host for APM, annual), plus log and span volume | Up to 5 hosts, 1-day metric retention | Yes, direct or through the Datadog Agent | SaaS; BYOC for logs |
+| Grafana Cloud | $19 a month on Pro, then per active metric series and per GB of logs and traces | 10k metric series, 50 GB each of logs and traces | Yes | SaaS; self-hosted or BYOC on Enterprise |
+| New Relic | Per user ($49 Core, $349 Full Platform on Pro) plus $0.40 per GB | 100 GB a month, 1 full user | Yes, gRPC and HTTP | SaaS (US and EU) |
+| Elastic Observability | Per GB ingested and retained (Serverless) | Trial only | Yes | SaaS or self-managed |
+| Dynatrace | Hourly host rates and per-GiB logs and traces against an annual commitment | 15-day trial | Yes, HTTP only (no gRPC) | SaaS |
+| Honeycomb | Per event, no per-seat charge | 20M events a month | Yes, gRPC and HTTP | SaaS; private cloud on Enterprise |
+| base14 Scout | $250/month platform fee plus $0.10 per million metric points and $0.25 per million log records and spans | No | Yes, OpenTelemetry-native | SaaS or BYOC on AWS, GCP, Azure |
+
+A few notes on reading the table:
+
+- **CloudWatch** is the cheapest place to start if everything runs on AWS,
+  and it covers AWS services with no setup. The bill grows across many meters
+  at once, and anything outside AWS needs the agent and custom metrics.
+- **Datadog** has the broadest feature set. Per-host pricing on each product
+  adds up fast on Kubernetes, where nodes come and go.
+- **Grafana Cloud** has the most generous free tier and the option to run the
+  same open-source stack yourself.
+- **New Relic** is the simplest to price if your team is small, because cost
+  follows users more than hosts. See [New Relic pricing](/new-relic-pricing).
+- **Elastic, Dynatrace and Honeycomb** each accept OTLP natively. Dynatrace
+  needs an annual commitment, and Honeycomb prices by event rather than by GB.
 
 ## CloudWatch vs base14 Scout: detailed comparison
 

@@ -24,13 +24,6 @@ and troubleshoot wait events.
 
 ---
 
-:::note Running this in production
-
-pgX is the PostgreSQL monitoring app in base14 Scout.
-[Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
-
 ## Sections
 
 The Locks & Waits tab is organized into four sections:
@@ -41,6 +34,13 @@ The Locks & Waits tab is organized into four sections:
 4. **Wait Event Analysis** - PostgreSQL wait event distribution
 
 ---
+
+:::note Running this in production
+
+pgX is the PostgreSQL monitoring app in base14 Scout.
+[Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## Concurrency Overview Section
 

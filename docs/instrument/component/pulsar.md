@@ -1,7 +1,5 @@
 ---
-title: >
-  Pulsar OpenTelemetry Monitoring - Broker Throughput, Message Backlog,
-  and Collector Setup
+title: Pulsar OpenTelemetry Monitoring
 sidebar_label: Pulsar
 id: collecting-pulsar-telemetry
 sidebar_position: 31
@@ -20,7 +18,7 @@ keywords:
   - pulsar telemetry collection
 ---
 
-# Pulsar
+# Pulsar monitoring with OpenTelemetry
 
 Apache Pulsar serves Prometheus text at `/metrics` on its web port (`:8080`).
 A standalone process hosts the broker, the BookKeeper managed-ledger storage,

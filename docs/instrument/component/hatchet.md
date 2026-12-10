@@ -1,7 +1,5 @@
 ---
-title: >
-  Hatchet OpenTelemetry Monitoring - Task Outcomes, Queue Backlog,
-  and Collector Setup
+title: Hatchet OpenTelemetry Monitoring
 sidebar_label: Hatchet
 id: collecting-hatchet-telemetry
 sidebar_position: 64
@@ -21,7 +19,7 @@ keywords:
   - hatchet telemetry collection
 ---
 
-# Hatchet
+# Hatchet monitoring with OpenTelemetry
 
 Hatchet serves Prometheus text on port `9090` once
 `SERVER_PROMETHEUS_ENABLED` is set; the OpenTelemetry Collector's

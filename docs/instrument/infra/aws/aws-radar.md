@@ -1,12 +1,12 @@
 ---
 id: aws-radar
-title: Scout AWS Radar - resource inventory and cost metrics
+title: "Scout AWS Radar: resource inventory and cost"
 sidebar_label: AWS Radar
 sidebar_position: 8
 description:
-  Deploy AWS Radar to collect AWS resource counts and cost metrics across ~85
-  services and send them to base14 Scout. Helm install, the read-only IAM
-  policy it needs, and Cost Explorer and CUR 2.0 setup.
+  Deploy AWS Radar to send resource counts and cost metrics for about 85 AWS
+  services to base14 Scout. Helm install, read-only IAM policy and CUR 2.0
+  setup.
 keywords:
   [
     aws radar,

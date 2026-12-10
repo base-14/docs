@@ -1,7 +1,5 @@
 ---
-title: >
-  Jetty OpenTelemetry Monitoring - Thread Pools, JVM Health,
-  and Collector Setup
+title: Jetty OpenTelemetry Monitoring
 sidebar_label: Jetty
 id: collecting-jetty-telemetry
 sidebar_position: 36
@@ -21,7 +19,7 @@ keywords:
   - jetty telemetry collection
 ---
 
-# Jetty
+# Jetty monitoring with OpenTelemetry
 
 The OpenTelemetry JMX Scraper collects 6 Jetty-specific metrics and 19
 JVM metrics from Eclipse Jetty 9.4+ - thread-pool busy/idle/queue counts,

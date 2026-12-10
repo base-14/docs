@@ -1,5 +1,5 @@
 ---
-title: Ruby OpenTelemetry Custom Instrumentation - Spans & Metrics Guide
+title: Ruby OpenTelemetry Custom Instrumentation
 sidebar_label: Ruby
 sidebar_position: 7
 description:
@@ -18,19 +18,12 @@ keywords:
   ]
 ---
 
-# Ruby
+# Ruby custom instrumentation with OpenTelemetry
 
 Implement OpenTelemetry custom instrumentation for Ruby applications to collect
 traces, metrics, and logs using the Ruby OpenTelemetry SDK. This guide covers
 manual instrumentation for any Ruby application, including Sinatra, Hanami,
 plain Rack applications, and custom frameworks.
-
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
 
 ## Overview
 
@@ -42,6 +35,13 @@ This guide demonstrates how to:
 - Implement metrics collection
 - Propagate context across service boundaries
 - Instrument common Ruby patterns and frameworks
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Prerequisites
 

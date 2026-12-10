@@ -1,7 +1,5 @@
 ---
-title: >
-  MySQL OpenTelemetry Monitoring - Query Performance, Buffer Pool,
-  and Collector Setup
+title: MySQL OpenTelemetry Monitoring
 sidebar_label: MySQL
 id: collecting-mysql-telemetry
 sidebar_position: 3
@@ -20,7 +18,7 @@ keywords:
   - mysql telemetry collection
 ---
 
-# MySQL
+# MySQL monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `mysqlreceiver` connects directly to MySQL
 and reads `SHOW GLOBAL STATUS`, global variables, and

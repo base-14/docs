@@ -1,7 +1,5 @@
 ---
-title: >
-  Docker OpenTelemetry Monitoring - Container CPU, Memory, Network,
-  and Collector Setup
+title: Docker OpenTelemetry Monitoring
 sidebar_label: Docker Engine
 id: collecting-docker-telemetry
 sidebar_position: 32
@@ -20,7 +18,7 @@ keywords:
   - docker telemetry collection
 ---
 
-# Docker Engine
+# Docker Engine monitoring with OpenTelemetry
 
 The OpenTelemetry Collector's `docker_stats` receiver reads the Docker
 Engine API over the mounted socket and emits 24 metrics per running

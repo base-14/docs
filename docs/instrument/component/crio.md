@@ -1,7 +1,5 @@
 ---
-title: >
-  CRI-O OpenTelemetry Monitoring - CRI Errors, Image Pulls, OOM Kills,
-  Traces, and Collector Setup
+title: CRI-O OpenTelemetry Monitoring
 sidebar_label: CRI-O
 id: collecting-crio-telemetry
 sidebar_position: 78
@@ -21,7 +19,7 @@ keywords:
   - cri-o observability
 ---
 
-# CRI-O
+# CRI-O monitoring with OpenTelemetry
 
 CRI-O serves Prometheus metrics from its own HTTP listener, with no
 exporter to install. The listener is off by default. Turn it on in a

@@ -1,5 +1,5 @@
 ---
-title: k8X Clusters - Capacity and Node Readiness Across Clusters
+title: "k8X Clusters: capacity and node readiness"
 sidebar_label: Clusters
 sidebar_position: 3
 description:

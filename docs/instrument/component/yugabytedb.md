@@ -1,7 +1,5 @@
 ---
-title: >
-  YugabyteDB OpenTelemetry Monitoring - Tablet-Server Liveness, Clock Skew,
-  and Collector Setup
+title: YugabyteDB OpenTelemetry Monitoring
 sidebar_label: YugabyteDB
 id: collecting-yugabytedb-telemetry
 sidebar_position: 53
@@ -20,7 +18,7 @@ keywords:
   - yugabytedb telemetry collection
 ---
 
-# YugabyteDB
+# YugabyteDB monitoring with OpenTelemetry
 
 YugabyteDB is distributed SQL whose YSQL API speaks the PostgreSQL wire
 protocol, so if you already run the [PostgreSQL receiver](./postgres.md) you

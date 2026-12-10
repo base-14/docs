@@ -1,7 +1,5 @@
 ---
-title: >
-  containerd OpenTelemetry Monitoring - CRI Errors, Image Pulls,
-  Container Resources, and Collector Setup
+title: containerd OpenTelemetry Monitoring
 sidebar_label: containerd
 id: collecting-containerd-telemetry
 sidebar_position: 72
@@ -21,7 +19,7 @@ keywords:
   - containerd tracing
 ---
 
-# containerd
+# containerd monitoring with OpenTelemetry
 
 containerd serves Prometheus metrics from its own HTTP listener, with no
 exporter to install. The listener is off by default. Turn it on in
@@ -337,11 +335,10 @@ service except the two CRI services, and leaves every other metric alone:
 processors:
   filter/grpc_cri_only:
     error_mode: ignore
-    metrics:
-      datapoint:
-        - >-
-          IsMatch(metric.name, "^grpc_server_")
-          and not IsMatch(attributes["grpc_service"], "^runtime\\.v1\\.")
+    metric_conditions:
+      - >-
+        IsMatch(metric.name, "^grpc_server_")
+        and not IsMatch(datapoint.attributes["grpc_service"], "^runtime\\.v1\\.")
 
 service:
   pipelines:

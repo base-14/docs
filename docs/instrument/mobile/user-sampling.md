@@ -1,5 +1,5 @@
 ---
-title: Per-user Sampling - decide which users Scout RUM records
+title: Per-user sampling in Scout RUM
 sidebar_label: Per-user Sampling
 sidebar_position: 28
 description:
@@ -36,13 +36,6 @@ user instead, typically from its own remote config or feature-flag service:
 pass `true` to record all of a user's sessions, `false` to stop recording
 them, or `null` to keep the default per-session roll.
 
-:::note Running this in production
-
-Storing and querying these sessions at production volume is what base14 Scout
-does. [Check out Scout RUM](https://base14.io/scout/rum).
-
-:::
-
 ## Requirements
 
 | SDK | Minimum version |
@@ -52,6 +45,13 @@ does. [Check out Scout RUM](https://base14.io/scout/rum).
 | Kotlin Multiplatform | `io.base14:scout-kmp:0.1.14` |
 | Flutter | `scout_flutter` `0.4.0` |
 | React Native and React web | `@base-14/scout-react` `0.1.22` |
+
+:::note Running this in production
+
+Storing and querying these sessions at production volume is what base14 Scout
+does. [Check out Scout RUM](https://base14.io/scout/rum).
+
+:::
 
 ## What each value does
 

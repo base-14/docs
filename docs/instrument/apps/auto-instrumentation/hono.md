@@ -1,5 +1,5 @@
 ---
-title: Hono OpenTelemetry Instrumentation - HTTP, Database & Redis Tracing
+title: Hono OpenTelemetry instrumentation with @hono/otel
 sidebar_label: Hono
 sidebar_position: 10
 description:
@@ -30,14 +30,15 @@ keywords:
   ]
 ---
 
-# Hono
+# Hono OpenTelemetry instrumentation
 
-Implement OpenTelemetry instrumentation for Hono applications to enable
-comprehensive application performance monitoring (APM), distributed tracing,
-and observability. This guide shows you how to auto-instrument your Hono
-application to collect traces and metrics from HTTP requests, database queries,
-Redis operations, background jobs, and custom business logic using the
-OpenTelemetry Node.js SDK with minimal code changes.
+To add OpenTelemetry to Hono on Node.js, start the OpenTelemetry Node.js SDK
+with `getNodeAutoInstrumentations()` before your app loads, then add
+`app.use('*', httpInstrumentationMiddleware())` from `@hono/otel` for spans
+named after each route. Database, Redis and BullMQ calls come from the
+auto-instrumentations. Tested with Hono 4.13.24 and Node.js 24, on the
+OpenTelemetry JS SDK 2.x line. The same setup also ran on Hono 5.0.1 with
+`@hono/node-server` 2.1.11 and `@hono/otel` 1.4.1, with route spans intact.
 
 Hono applications benefit from automatic instrumentation of HTTP and database
 layers, combined with the `@hono/otel` middleware for framework-specific span
@@ -68,13 +69,6 @@ instrumentation code.
 
 :::
 
-:::note Running this in production
-
-Storing and querying this data at production volume is what base14 Scout does.
-[Check out Scout APM](https://base14.io/scout/apm).
-
-:::
-
 ## Overview
 
 This guide demonstrates how to:
@@ -89,6 +83,13 @@ This guide demonstrates how to:
 - Validate request input with Zod via `@hono/zod-validator`
 - Export telemetry data to base14 Scout via OTLP HTTP
 - Deploy instrumented applications with Docker and Docker Compose
+
+:::note Running this in production
+
+Storing and querying this data at production volume is what base14 Scout does.
+[See APM in base14 Scout](https://base14.io/scout/apm).
+
+:::
 
 ## Who This Guide Is For
 
@@ -124,9 +125,9 @@ Before starting, ensure you have:
 | Component                 | Minimum Version | Recommended Version | Notes                         |
 | ------------------------- | --------------- | ------------------- | ----------------------------- |
 | **Node.js**               | 24.0.0          | 24.x LTS            | Latest LTS with ESM support   |
-| **Hono**                  | 4.0.0           | 4.11.9+             | Latest v4 with middleware     |
+| **Hono**                  | 4.0.0           | 4.13.24+ or 5.0.1   | Both tested with `@hono/otel` |
 | **TypeScript** (optional) | 5.0.0           | 5.9.3+              | For type safety               |
-| **OpenTelemetry SDK**     | 0.200.0         | 0.212+              | Core SDK for traces/metrics   |
+| **OpenTelemetry SDK**     | 0.200.0         | 0.223.x (SDK 2)     | Core SDK for traces/metrics   |
 | **PostgreSQL** (optional) | 15.0            | 18.x                | For database instrumentation  |
 | **Redis** (optional)      | 7.0             | 8.x                 | For IORedis instrumentation   |
 | **Drizzle ORM** (optional)| 0.40.0          | 0.45.1+             | Type-safe SQL builder         |
@@ -149,14 +150,19 @@ OpenTelemetry automatically instruments these commonly used libraries:
 Install the required OpenTelemetry packages for Hono instrumentation:
 
 ```bash showLineNumbers
-npm install @opentelemetry/api
-npm install @opentelemetry/sdk-node
-npm install @opentelemetry/auto-instrumentations-node
-npm install @opentelemetry/exporter-trace-otlp-http
-npm install @opentelemetry/exporter-metrics-otlp-http
-npm install @opentelemetry/resources
+npm install @opentelemetry/api@~1.9.0
+npm install @opentelemetry/sdk-node@^0.223.2
+npm install @opentelemetry/sdk-metrics@^2.12.1
+npm install @opentelemetry/auto-instrumentations-node@^0.81.2
+npm install @opentelemetry/exporter-trace-otlp-http@^0.223.2
+npm install @opentelemetry/exporter-metrics-otlp-http@^0.223.2
+npm install @opentelemetry/resources@^2.12.1
 npm install @opentelemetry/semantic-conventions
 ```
+
+These pins keep you on the SDK 2 line used in this guide. Unpinned installs
+now pull SDK 3, which needs `@opentelemetry/api` 1.10 and Node.js 22.15 or
+later. On Node.js 20 they fail with `ERESOLVE`.
 
 ### Hono-Specific Packages
 
@@ -170,9 +176,9 @@ npm install @hono/zod-validator
 
 ```bash showLineNumbers
 # Logs export
-npm install @opentelemetry/api-logs
-npm install @opentelemetry/sdk-logs
-npm install @opentelemetry/exporter-logs-otlp-http
+npm install @opentelemetry/api-logs@^0.223.2
+npm install @opentelemetry/sdk-logs@^0.223.2
+npm install @opentelemetry/exporter-logs-otlp-http@^0.223.2
 
 # Pino trace correlation
 npm install pino pino-opentelemetry-transport
@@ -240,11 +246,11 @@ const sdk = new NodeSDK({
     }),
     exportIntervalMillis: 60000,
   }),
-  logRecordProcessor: new BatchLogRecordProcessor(
-    new OTLPLogExporter({
+  logRecordProcessor: new BatchLogRecordProcessor({
+    exporter: new OTLPLogExporter({
       url: `${otlpEndpoint}/v1/logs`,
-    })
-  ),
+    }),
+  }),
   instrumentations: [
     getNodeAutoInstrumentations({
       '@opentelemetry/instrumentation-http': {
@@ -1186,7 +1192,7 @@ instrumentation is framework-agnostic.
 ### How does Hono OpenTelemetry middleware compare to Fastify?
 
 `@hono/otel` is a Hono middleware that creates spans with route-parameterized
-names. Fastify uses hooks and plugins. Both achieve the same result —
+names. Fastify uses hooks and plugins. Both achieve the same result:
 automatic HTTP span generation with method, route, and status code.
 
 ### How do I instrument Hono with PostgreSQL and Drizzle ORM?
@@ -1308,23 +1314,23 @@ hono-postgres/
   "type": "module",
   "engines": { "node": ">=24.0.0" },
   "dependencies": {
-    "@hono/node-server": "^1.19.9",
-    "@hono/otel": "^1.1.0",
+    "@hono/node-server": "^1.19.19",
+    "@hono/otel": "^1.4.1",
     "@hono/zod-validator": "^0.7.6",
-    "@opentelemetry/api": "^1.9.0",
-    "@opentelemetry/api-logs": "^0.212.0",
-    "@opentelemetry/auto-instrumentations-node": "^0.69.0",
-    "@opentelemetry/exporter-logs-otlp-http": "^0.212.0",
-    "@opentelemetry/exporter-metrics-otlp-http": "^0.212.0",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.212.0",
-    "@opentelemetry/resources": "^2.5.1",
-    "@opentelemetry/sdk-logs": "^0.212.0",
-    "@opentelemetry/sdk-metrics": "^2.5.1",
-    "@opentelemetry/sdk-node": "^0.212.0",
-    "@opentelemetry/semantic-conventions": "^1.39.0",
+    "@opentelemetry/api": "~1.9.0",
+    "@opentelemetry/api-logs": "^0.223.2",
+    "@opentelemetry/auto-instrumentations-node": "^0.81.2",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.223.2",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.223.2",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.223.2",
+    "@opentelemetry/resources": "^2.12.1",
+    "@opentelemetry/sdk-logs": "^0.223.2",
+    "@opentelemetry/sdk-metrics": "^2.12.1",
+    "@opentelemetry/sdk-node": "^0.223.2",
+    "@opentelemetry/semantic-conventions": "^1.45.0",
     "bullmq": "^5.69.1",
     "drizzle-orm": "^0.45.1",
-    "hono": "^4.11.9",
+    "hono": "^4.13.24",
     "ioredis": "^5.9.3",
     "pg": "^8.18.0",
     "pino": "^10.3.1",

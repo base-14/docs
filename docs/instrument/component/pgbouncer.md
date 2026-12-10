@@ -1,7 +1,5 @@
 ---
-title: >
-  PgBouncer OpenTelemetry Monitoring - Pool Saturation, Client Wait,
-  and Collector Setup
+title: PgBouncer OpenTelemetry Monitoring
 sidebar_label: PgBouncer
 id: collecting-pgbouncer-telemetry
 sidebar_position: 28
@@ -20,7 +18,7 @@ keywords:
   - pgbouncer exporter prometheus
 ---
 
-# PgBouncer
+# PgBouncer monitoring with OpenTelemetry
 
 PgBouncer exposes its statistics only over its admin console; the
 prometheuscommunity `pgbouncer_exporter` translates them to Prometheus on
@@ -32,13 +30,6 @@ PgBouncer has no native Prometheus endpoint and there is no `pgbouncerreceiver`
 in collector-contrib, so the exporter is part of the pipeline. This guide
 configures the exporter and the receiver, sets up admin-console access, and
 ships metrics to Scout.
-
-:::note Running this in production
-
-pgX shows the queries holding the connections these pool metrics count.
-[Check out base14 pgX](https://base14.io/scout/pgx).
-
-:::
 
 ## Prerequisites
 
@@ -61,6 +52,13 @@ Before starting:
 - A Scout account and OTLP endpoint.
 - OTel Collector installed - see
   [Docker Compose Setup](../collector-setup/docker-compose-example.md).
+
+:::note Running this in production
+
+pgX shows the queries holding the connections these pool metrics count.
+[Check out base14 pgX](https://base14.io/scout/pgx).
+
+:::
 
 ## What You'll Monitor
 

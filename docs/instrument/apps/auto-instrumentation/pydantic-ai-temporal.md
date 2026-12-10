@@ -1,6 +1,5 @@
 ---
-title:
-  Pydantic AI Temporal Tracing with OpenTelemetry - Replay-Safe Spans
+title: Pydantic AI Temporal Tracing with OpenTelemetry
 sidebar_label: Pydantic AI on Temporal
 sidebar_position: 7.6
 description:
@@ -28,7 +27,7 @@ keywords:
   ]
 ---
 
-# Pydantic AI on Temporal
+# Pydantic AI on Temporal OpenTelemetry instrumentation
 
 This guide sets up OpenTelemetry for Pydantic AI agents that run as Temporal
 workflows. Each workflow stays one trace across replay, activity retries and
@@ -51,6 +50,12 @@ with real durations, in one trace per workflow.
 
 :::
 
+## Who This Guide Is For
+
+- Python developers running Pydantic AI agents as Temporal workflows.
+- Teams whose agents wait hours or days for a person.
+- Teams on Temporal's Python SDK who want workflow spans that survive replay.
+
 :::note Running this in production
 
 Storing and querying these traces at production volume is what base14 Scout
@@ -58,12 +63,6 @@ does.
 [Check out Scout LLM Observability](https://base14.io/scout/llm-observability).
 
 :::
-
-## Who This Guide Is For
-
-- Python developers running Pydantic AI agents as Temporal workflows.
-- Teams whose agents wait hours or days for a person.
-- Teams on Temporal's Python SDK who want workflow spans that survive replay.
 
 ## Overview
 
@@ -1067,6 +1066,8 @@ that includes the document text.
   sanctions check errors or budget escalations.
 - [Dashboard Creation](../../../guides/create-your-first-dashboard.md) - chart
   cases, waits and agent failures.
+- [All framework guides](/instrument/apps/auto-instrumentation/) -
+  Auto-instrumentation overview for every language
 
 ## Complete Example
 
