@@ -6,11 +6,16 @@
 //   node scripts/indexnow-submit.mjs --since HEAD~1 --submit
 //   node scripts/indexnow-submit.mjs --host base14.io /scout/apm /pricing
 // --host picks the site; each host has its own key file at https://<host>/<key>.txt.
-// --since reads changed files from this repo, so it only works for docs.base14.io.
+// --since reads changed files from this repo (docs, capo, scope, blog, src/pages),
+// maps them with the same slug rules as Docusaurus (scripts/seo/doc-url.mjs),
+// skips drafts and unlisted pages, and, when build/ exists, anything the built
+// sitemap does not list. It only works for docs.base14.io.
 // Google does not participate in IndexNow. It picks up changes from the
 // sitemap's lastmod dates, or from Search Console's URL Inspection tool.
 
 import { execSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { fileToUrlPath } from "./seo/doc-url.mjs";
 
 const KEYS = {
   "docs.base14.io": "a376aa45793a5381580c1c809adf430f",
@@ -18,32 +23,27 @@ const KEYS = {
 };
 const ENDPOINT = "https://api.indexnow.org/IndexNow";
 
+// Changed content files since `ref`, mapped to the URLs Docusaurus serves.
+// Deleted files are left out: there is no page left to index.
 function urlsFromGit(ref) {
-  const out = execSync(`git diff --name-only ${ref} HEAD`, {
+  const out = execSync(`git diff --name-only --diff-filter=d ${ref} HEAD`, {
     encoding: "utf8",
   });
-  return out
-    .split("\n")
-    .filter((f) => /^(docs|blog|src\/pages)\/.+\.mdx?$/.test(f))
-    .map(toUrlPath)
-    .filter(Boolean);
+  const paths = out.split("\n").filter(Boolean).map((f) => fileToUrlPath(f)).filter(Boolean);
+  return [...new Set(paths)];
 }
 
-function toUrlPath(file) {
-  if (file.startsWith("src/pages/")) {
-    return `/${file.slice("src/pages/".length).replace(/\.mdx?$/, "")}/`;
-  }
-  if (file.startsWith("blog/")) {
-    const dir = file.split("/")[1];
-    const slug = dir.replace(/^\d{4}-\d{2}-\d{2}-/, "");
-    return `/blog/${slug}/`;
-  }
-  // Docs are served from the site root (routeBasePath "/"), so drop the docs/ folder.
-  const path = file
-    .replace(/^docs\//, "")
-    .replace(/\.mdx?$/, "")
-    .replace(/\/index$/, "");
-  return `/${path}/`;
+// Drops paths the built sitemap does not list (noindex or unlisted pages),
+// when a build is present. Without a build every mapped path is kept.
+function keepSitemapPaths(paths) {
+  const sitemap = "build/sitemap.xml";
+  if (!existsSync(sitemap)) return paths;
+  const listed = new Set(
+    [...readFileSync(sitemap, "utf8").matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || "/"),
+  );
+  const missing = paths.filter((p) => !listed.has(p));
+  for (const p of missing) console.error(`Not in build/sitemap.xml, skipped: ${p}`);
+  return paths.filter((p) => listed.has(p));
 }
 
 const argv = process.argv.slice(2);
@@ -68,7 +68,7 @@ if (args[0] === "--since") {
     console.error("--since needs a git ref, for example --since HEAD~1");
     process.exit(1);
   }
-  paths = urlsFromGit(args[1]);
+  paths = keepSitemapPaths(urlsFromGit(args[1]));
 } else {
   paths = args;
 }
