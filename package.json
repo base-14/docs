@@ -20,7 +20,7 @@
     "check:content": "node scripts/check-facts.mjs",
     "check:seo": "node scripts/seo/check-seo.mjs",
     "check": "npm run typecheck && npm run markdownlint && npm run check:content && npm run build && npm run check:seo",
-    "test": "echo \"No tests configured yet\" && exit 0",
+    "test": "node --test scripts/seo/doc-url.test.mjs",
     "postinstall": "patch-package"
   },
   "dependencies": {
