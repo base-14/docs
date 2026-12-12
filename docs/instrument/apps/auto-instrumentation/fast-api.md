@@ -180,23 +180,23 @@ FastAPI instrumentation package on 0.142 and later.
 The example's `requirements.txt`:
 
 ```text title="requirements.txt" showLineNumbers
-fastapi[all]==0.163.1
-pydantic==2.14.3
+fastapi[all]==0.166.0
+pydantic==2.14.4
 psycopg2-binary==2.9.13
-SQLAlchemy==2.0.58
+SQLAlchemy[asyncio]==2.1.10
 email-validator==2.4.0
 pwdlib[bcrypt]==0.4.2
-bcrypt==5.0.0
+bcrypt==5.1.0
 PyJWT==2.15.1
-python-multipart==0.0.33
+python-multipart==0.0.34
 alembic==1.20.1
-pydantic_settings==2.16.3
-opentelemetry-instrumentation-sqlalchemy>=0.61b0
-opentelemetry-sdk==1.45.2
+pydantic_settings==2.16.4
+opentelemetry-instrumentation-sqlalchemy>=0.67b1
+opentelemetry-sdk==1.46.1
 opentelemetry-instrumentation-requests>=0.61b0
 requests==2.34.2
-opentelemetry-exporter-otlp==1.45.2
-opentelemetry-api==1.45.2
+opentelemetry-exporter-otlp==1.46.1
+opentelemetry-api==1.46.1
 ```
 
 ```bash
@@ -216,7 +216,7 @@ dependencies = [
     "pydantic>=2.12.5",
     "pydantic-settings>=2.14.2",
     "psycopg2-binary>=2.9.11",
-    "SQLAlchemy>=2.0.47,<2.1",
+    "SQLAlchemy[asyncio]>=2.0.47,<2.2",
     "email-validator>=2.3",
     "pwdlib[bcrypt]>=0.3",
     "bcrypt>=5.0",
@@ -227,7 +227,7 @@ dependencies = [
     "opentelemetry-sdk>=1.44",
     "opentelemetry-exporter-otlp>=1.44",
     "opentelemetry-api>=1.44",
-    "opentelemetry-instrumentation-sqlalchemy>=0.65b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.67b1",
     "opentelemetry-instrumentation-requests>=0.65b0",
 ]
 ```
@@ -791,10 +791,10 @@ none of these. To add one, register a provider next to the trace and metric
 providers. A minimal sketch:
 
 ```python title="app/telemetry.py"
-from opentelemetry._logs import set_logger_provider
-from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
-from opentelemetry.sdk._logs import LoggerProvider
-from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+from opentelemetry.exporter.otlp.proto.http.log_exporter import OTLPLogExporter
+from opentelemetry.logs import set_logger_provider
+from opentelemetry.sdk.logs import LoggerProvider
+from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
 
 logger_provider = LoggerProvider(resource=resource)
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(OTLPLogExporter()))
