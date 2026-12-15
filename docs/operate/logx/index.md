@@ -1,10 +1,10 @@
 ---
-title: logX
-sidebar_label: logX
+title: base14 Scout logX
+sidebar_label: Overview
 sidebar_position: 1
 description:
-  Explore and analyze OpenTelemetry logs with logX. Search, filter, and
-  correlate logs with traces for complete observability.
+  Explore and analyze OpenTelemetry logs with logX in base14 Scout. Search log
+  bodies, filter attributes, inspect JSON payloads, and correlate with traces.
 keywords:
   [
     logx,
@@ -13,213 +13,163 @@ keywords:
     grafana logs,
     log analysis,
     otel logs,
+    log volume timeline,
+    json log viewer,
     base14,
     scout,
     scout telemetry,
   ]
 ---
 
-logX is a log explorer Grafana app built into Scout. It provides deep visibility
-into your OpenTelemetry logs with advanced filtering, searching, and trace
-correlation.
+# logX
 
-logX queries logs stored in the Scout Telemetry Data Lake and integrates with
-other Scout apps like TraceX for complete observability.
+logX is the OpenTelemetry log explorer built into base14 Scout. It queries logs
+stored in the Scout Telemetry Data Lake and integrates with traceX, APM,
+metricX, and your OpenTelemetry Collector control plane so you can search,
+filter, compare, alert on, and clean up log streams from one place.
 
 ![logX Overview](/img/logX/logx-overview.png)
 
 ---
 
+## Pages at a Glance
+
+| Page | What it covers |
+| ---- | -------------- |
+| [Overview](./index.md) | Interface layout, scope and time range, volume chart, log table, and expanded details |
+| [Search and Filtering](./search-and-filtering.md) | Text and regex search, boolean operators, multi-value lists, prefix wildcards, sidebar facets, and filter chips |
+| [Analysis and Actions](./analysis-and-actions.md) | Extra columns, log permalinks, trace and resource links, xplain comparisons, alerts, collector drop rules, PII redaction, and keyboard shortcuts |
+
+---
+
 ## Interface Overview
 
-The logX interface consists of:
+The logX workspace is organized into six areas:
 
 | Section | Description |
 | ------- | ----------- |
-| **Filters** | Service/environment dropdowns, time picker, refresh |
-| **Filter Sidebar** | Collapsible panel for attribute-based filtering |
-| **Search Panel** | Text and regex search in log body |
-| **Active Filters** | Badges showing currently applied filters |
-| **Timeseries Chart** | Log volume visualization over time |
-| **Logs Panel** | Log entries with expandable details |
+| **Topbar** | Optional environment group switch, Service and Env multi-select dropdowns, time range and timezone picker, and manual refresh |
+| **Filter Sidebar** | Collapsible panel with a pinned Severity filter, Resource Attributes, Log Attributes, and Standard Columns |
+| **Active Filters** | Chips for active service, environment, attribute, and composite expression filters, plus Clear all and xplain |
+| **Search Bar** | Unified input for log body search, boolean expressions, regex mode, and key-value attribute filters |
+| **Log Volume Timeline** | Stacked bar chart of matching log volume by service with total matching log count and click-and-drag zoom |
+| **Log Viewer** | Paginated table of log rows with body wrapping, extra attribute columns, pinning, collector actions, and expandable details |
+
+On screens narrower than 768 pixels, logX switches to a compact phone layout.
+The filter sidebar collapses into a floating drawer, log rows stack metadata
+above a full-width message, and desktop-only controls such as **Create alert**
+stay hidden.
 
 ---
 
-## Getting Started
+## Select Scope and Time Range
 
-### Select Service and Environment
+1. If the environment group switch (**Production** / **Non Production**) is
+   shown in the top-left, choose the group you want to query.
+2. Open the **Service** dropdown to select one or more services. The list shows
+   services active in the selected time range. You can also type custom values
+   or prefix wildcards such as `user*`.
+3. Open the **Env** dropdown to filter by one or more environments.
+4. Choose a range and timezone in the time picker, then click the refresh icon
+   whenever you want fresh results.
 
-1. Use the **Service Name** dropdown to select one or more services
-2. Use the **Environment** dropdown to filter by environment
-3. Set the **Time Range** using the time picker
+Active **Service** and **Env** selections also appear as chips in the Active
+Filters row so every condition narrowing the query is visible in one place.
+Clicking a selector chip reopens its dropdown, and clicking its `x` resets that
+selector to **All**.
 
-### Time Range Settings
+Time picker controls also let you shift the window backward or forward and zoom
+out. Moving or zooming converts a relative range into fixed timestamps in the
+URL so links reproduce the exact window. Changing the timezone redraws timestamps
+in the volume chart, log table, and sidebar without re-running queries.
 
-| Setting | Default | Description |
-| ------- | ------- | ----------- |
-| **Max Time Range** | `1h` | Maximum time range for queries |
-| **Max Unfiltered Range** | `15m` | Maximum time range when no service/environment is selected |
+---
 
-- For time ranges **up to 15 minutes**: Select any time range and browse logs directly
-- For time ranges **longer than 15 minutes**: Select a **Service Name** and
-  **Environment** first
+## Log Volume Timeline
 
-### Browse Logs
+The bar chart above the log table plots matching log counts over time, stacked
+by service:
 
-Logs appear in the Logs Panel in reverse chronological order:
+- The total matching log count appears in the chart header and updates as data
+  arrives.
+- Click and drag across any interval on the chart to zoom into that time range.
+- For wide time ranges, the newest interval paints first while older intervals
+  backfill in parallel so you do not wait on a single long query. While older
+  intervals load, the total displays a `+` suffix (for example, `12,400+ logs`)
+  until backfill finishes.
 
-- Each entry shows timestamp, severity, service, and log body
-- Severity is color-coded (INFO=green, WARN=yellow, ERROR=red)
-- Click any entry to expand and view full details
+---
 
-### View Log Details
+## Browse and Inspect Logs
 
-When you expand a log entry, you'll see:
+### Log Table Controls
 
-- **Full log body** - Complete message without truncation
-- **Trace Info tab** - Trace ID, Span ID, and View Trace button
-- **Resource Attributes tab** - Service, host, and deployment info
-- **Log Attributes tab** - Exception details, HTTP info, custom attributes
+Logs appear in reverse chronological order, 50 rows at a time by default:
+
+- Each row displays a color-coded severity badge (`ERR`, `WRN`, `INFO`, `DBG`),
+  timestamp in the selected timezone, service name, log body, and any
+  [extra attribute columns](./analysis-and-actions.md#extra-columns) you added.
+- Toggle **Wrap body** in the Log Viewer header to switch between single-line
+  truncated rows and wrapped multi-line messages.
+- Click **Load older logs** at the bottom of the list to fetch the next batch.
+  The counter beside the button shows how many rows are loaded out of the total
+  matching logs.
+
+### Expanded Log Details
+
+Click any log row (or press `o` with a row selected) to expand it:
+
+- **Log Body** displays the full message when it is truncated in the table or
+  formatted as JSON. Valid JSON bodies render as an interactive collapsible tree
+  with syntax-colored values.
+- **Trace Info** lists `TraceId` and `SpanId` with one-click copy buttons and an
+  **Open trace details** link to traceX.
+- **Resource Attributes** lists host, service, Kubernetes, and deployment
+  attributes, including clickable
+  [resource attribute links](./analysis-and-actions.md#resource-attribute-links)
+  where available.
+- **Log Attributes** lists event-specific and exception attributes when present.
+- **Copy link** in the tab header copies a shareable permalink pinned to that
+  specific log line.
 
 ![Log Details](/img/logX/logx-body-attributes.png)
 
----
-
-## Filtering Logs
-
-### Using the Filter Sidebar
-
-1. Click the expand icon to open the sidebar
-2. Choose a category: **Resource Attributes**, **Log Attributes**, or
-   **Standard Columns**
-3. Click an attribute to see available values
-4. Select values to add filters (use `=` to include, `!=` to exclude)
-
-### Using Active Filters
-
-- Active filters appear as badges above the timeseries chart
-- Click **×** on a badge to remove that filter
-- Click **Clear all** to remove all filters
-
-### Adding Filters from Logs
-
-1. Expand a log entry
-2. Go to Resource Attributes or Log Attributes tab
-3. Hover over any value and click `=` or `!=` to filter
+Hover over any row in **Resource Attributes** or **Log Attributes** to include
+or exclude that value in your query, or toggle the attribute as an extra table
+column.
 
 ---
 
-## Searching Logs
+## FAQ
 
-### Text Search
+### Why does logX ask me to select a service and environment for longer ranges?
 
-Enter text in the search field to find logs containing that text:
+Longer time ranges require both a **Service** and an **Env** selection so
+queries can focus on specific services instead of scanning all incoming logs.
+Select one or more services and environments in the topbar, then retry your
+range.
 
-- Case insensitive matching
-- Use `|` (pipe) to search for multiple terms: `error|timeout`
-- Matching text is highlighted in results
+### What happens when I open a shared URL with a very long time range?
 
-### Regex Search
+logX moves the start time forward to stay within the allowed query window
+instead of failing with an error. Relative windows ending at `now` stay
+relative, and fixed windows keep their end timestamp.
 
-Use the regex search field for pattern matching:
+### Does changing the timezone re-run my log query?
 
-- Supports RE2 regex syntax
-- Example: `user_id=[0-9]+` matches "user_id=12345"
-- Example: `(error|warn).*database` matches error/warn logs about database
-
----
-
-## Timeseries Chart
-
-The bar chart shows log volume over time:
-
-- **Spikes** may indicate error storms or traffic increases
-- **Drops** may indicate service outages or collector issues
-- Click and drag to zoom into a specific time range
-
----
-
-## Pinning Logs
-
-Pin important logs to keep them visible:
-
-1. Expand a log entry
-2. Click the **Pin** button
-3. Pinned logs appear in a dedicated section at the top
-4. Pin state is saved in the URL for sharing
-
----
-
-## Trace Integration
-
-When logs have trace context, you can navigate to the full trace:
-
-1. Expand a log with a Trace ID
-2. Go to the **Trace Info** tab
-3. Click on **Open trace details** to open TraceX
-4. See the complete distributed trace
-
-![Trace Correlation](/img/logX/logx-trace-corelation.png)
-
----
-
-## Generating Alerts
-
-Create alerts based on log patterns:
-
-1. Find a log that represents the pattern you want to alert on
-2. Expand the log and click **Explore Alert Query**
-3. Copy the ClickHouse query
-4. Create a new Grafana alert rule with this query
-
----
-
-## Configuration
-
-Access configuration at **Administration** → **Plugins** → **logX** → **Configuration**.
-
-| Setting | Description | Default |
-| ------- | ----------- | ------- |
-| **Database Name** | ClickHouse database | `default` |
-| **Environments** | Comma-separated list | `staging,production` |
-| **Environment Attribute Key** | Resource attribute for env | `environment` |
-| **Max Time Range** | Maximum query range | `1h` |
-| **Max Unfiltered Range** | Max range without filters | `15m` |
-| **Max Variable Options** | Dropdown option limit | `100` |
-| **Show Search Bar** | Toggle search panel | `true` |
-| **Enable RBAC Filtering** | Team-based service filtering | `false` |
-
----
-
-## RBAC (Role-Based Access Control)
-
-When enabled, service visibility is restricted based on Grafana team membership:
-
-- Teams must follow naming pattern: `{ServiceName}-viewer` (e.g., `api-gateway-viewer`)
-- Users only see services from teams they belong to
-- All queries are automatically filtered to permitted services
-
-> [Video tutorial on configuring RBAC for logX](https://drive.google.com/file/d/1BBqF9gs0UU0ZW2TGGNGcBxRdf1J2Hu9X/view?usp=sharing)
-
----
-
-## URL Parameters
-
-logX state is persisted in the URL for bookmarking and sharing:
-
-| Parameter | Description |
-| --------- | ----------- |
-| `from` / `to` | Time range |
-| `var-service_name` | Selected services |
-| `var-environment` | Selected environment |
-| `var-searchLogBody` | Text search query |
-| `pinned` | Comma-separated pinned log IDs |
-
-Share the URL to give others the exact same view.
+No, switching the timezone in the time picker only reformats timestamps in the
+volume chart, log rows, and sidebar header. Your loaded log rows and query
+results stay intact.
 
 ---
 
 ## Related Guides
 
-- [Creating Alerts with logX](../../guides/creating-alerts-with-logx.md) —
-  Set up alerts based on log patterns
+- [Search and Filtering](./search-and-filtering.md) - Boolean search, regex,
+  wildcards, multi-value lists, and sidebar filters
+- [Analysis and Actions](./analysis-and-actions.md) - Extra columns, permalinks,
+  xplain, alerts, collector drop rules, and PII redaction
+- [traceX](../tracex/index.md) - Inspect full distributed traces linked from
+  log entries
+- [Creating Alerts with LogX](../../guides/creating-alerts-with-logx.md) - Set
+  up Grafana alert rules on log patterns
