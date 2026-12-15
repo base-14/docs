@@ -1,214 +1,180 @@
 ---
-title: traceX
-sidebar_label: traceX
+title: base14 Scout traceX
+sidebar_label: Overview
 sidebar_position: 1
 description:
-  Explore and analyze OpenTelemetry traces with traceX in Base14 Scout.
-  Visualize distributed traces, service flows, and latency patterns.
+  Explore distributed OpenTelemetry traces with traceX in base14 Scout. Analyze
+  latency heatmaps, trace waterfalls, flame graphs, breakdowns, and service maps.
 keywords:
   [
     tracex,
     trace explorer,
     opentelemetry traces,
     distributed tracing,
-    grafana traces,
     otel traces,
-    trace analysis,
-    span visualization,
-    scout
+    latency heatmap,
+    trace waterfall,
+    flame graph,
+    span analysis,
+    base14,
+    scout,
   ]
 ---
 
-traceX is a trace explorer Grafana app built into Base14 Scout. It provides
-deep visibility into your OpenTelemetry traces with waterfall visualizations,
-service flow diagrams, and advanced filtering.
+# traceX
 
-traceX queries traces stored in the Scout Telemetry Data Lake and integrates
-with other Base14 Scout apps like logX for complete observability.
+traceX is the OpenTelemetry distributed trace explorer built into base14 Scout.
+It queries traces stored in the Scout Telemetry Data Lake and integrates with
+logX, APM, metricX, Evals, and Capo so you can isolate slow or failing requests,
+inspect end-to-end execution, jump to correlated logs or evaluations, and drop
+noisy spans from one place.
 
 ![traceX Overview](/img/tracex/overview.png)
 
 ---
 
+## Pages at a Glance
+
+| Page | What it covers |
+| ---- | -------------- |
+| [Overview](./index.md) | Interface layout, scope and time range, duration heatmap, and the traces and spans table |
+| [Search and Filtering](./search-and-filtering.md) | Attribute queries, trace ID lookup, boolean operators, duration filters, wildcards, sidebar facets, and filter chips |
+| [Trace Details and Actions](./trace-details-and-actions.md) | Waterfall, flame, breakdown, and map views, span details, logX and Evals links, xplain comparisons, collector span filtering, and keyboard shortcuts |
+
+---
+
 ## Interface Overview
 
-The traceX interface consists of:
+The traceX workspace is organized into six areas:
 
 | Section | Description |
 | ------- | ----------- |
-| **Filters** | Service name, environment, span name dropdowns, time picker |
-| **Filter Sidebar** | Collapsible panel for attribute-based filtering |
-| **Active Filters** | Badges showing currently applied filters |
-| **Heatmap** | Duration distribution visualization over time |
-| **Table** | List of spans with expandable details |
+| **Topbar** | Environment group switch, Service, Env, and Span multi-select dropdowns, time range and timezone picker, and manual refresh |
+| **Filter Sidebar** | Collapsible panel with a Span Duration slider, Span Status quick filter, Resource Attributes, Span Attributes, Event Attributes, and Trace Fields |
+| **Active Filters** | Chips for active service, environment, span, duration, attribute, and composite expression filters, plus Clear all and xplain |
+| **Search Bar** | Unified input for attribute queries, boolean expressions, duration predicates, and direct Trace ID lookup |
+| **Duration Heatmap** | Latency distribution over time with two-dimensional drag selection for time and duration windows |
+| **Traces Table** | Paginated table toggling between Traces and Spans views, opening the full trace detail workspace on click |
+
+On screens narrower than 768 pixels, traceX switches to a compact phone layout.
+The filter sidebar collapses into a floating **Filters** drawer, table rows
+stack into cards, the trace summary renders as a two-column grid, and span
+details appear full-width below the waterfall.
 
 ---
 
-## Getting Started
+## Select Scope and Time Range
 
-### Select Service and Environment
+1. If the environment group switch (**Production** / **Non Production**) is
+   shown in the top-left, choose the group you want to query.
+2. Open the **Service** dropdown to select one or more services active in the
+   selected time range. You can also type custom values or prefix wildcards
+   such as `checkout*`.
+3. Open the **Env** dropdown to filter by one or more environments.
+4. Open the **Span** dropdown to include or exclude specific operations.
+5. Choose a range and timezone in the time picker, then click the refresh icon
+   whenever you want fresh results.
 
-1. Use the **Service Name** dropdown to select one or more services
-2. Use the **Environment** dropdown to filter by environment
-3. Optionally select a **Span Name** to focus on specific operations
-4. Set the **Time Range** using the time picker
+Active **Service**, **Env**, and **Span** selections appear as chips in the
+Active Filters row so every condition narrowing the query is visible together.
+Click any selector chip to reopen its dropdown, or click its `x` to reset it to
+**All**.
 
-### Time Range Settings
-
-| Setting | Default | Description |
-| ------- | ------- | ----------- |
-| **Max Time Range** | `1h` | Maximum time range for queries |
-| **Max Unfiltered Range** | `15m` | Maximum time range when no service/environment is selected |
-
-- For time ranges **up to 15 minutes**: Select any time range and browse
-  traces directly
-- For time ranges **longer than 15 minutes**: Select a **Service Name** and
-  **Environment** first
-
-### Browse Traces
-
-Traces appear in the Traces Panel showing:
-
-- Timestamp
-- Trace ID
-- Service name
-- Span count
-- Duration
-- Status
-
-Click any trace to open the detailed view.
+Time picker controls let you shift the window backward or forward and zoom out.
+Moving or zooming converts a relative range into fixed timestamps in the URL so
+shared links reproduce the exact window. Changing the timezone updates
+timestamps in the table, sidebar, and trace details in 24-hour format without
+re-running queries.
 
 ---
 
-## Trace Details View
+## Duration Heatmap
 
-When you click a trace, you'll see comprehensive trace analysis:
-
-![Trace Details](/img/tracex/trace-details-view.png)
-
-### Waterfall Visualization
-
-- Hierarchical view of all spans in the trace
-- Horizontal timeline showing duration and timing
-- Color-coded by service
-- Click any span to see its details on the right sidebar
-
-### Service Flowchart
-
-- Interactive diagram showing service-to-service calls
-- Nodes represent services involved in the trace
-- Edges show call relationships
-- Error badges on services with failures
-- Click a service to see its spans
-
-![Service Flow](/img/tracex/service-flowchart.png)
-
-### Span Details
-
-When you select a span, you'll see:
-
-- **Attributes tab** - [Span attributes](https://opentelemetry.io/docs/concepts/signals/traces/#attributes)
-  and [Resource attributes](https://opentelemetry.io/docs/concepts/resources/#custom-resources)
-- **Events tab** - Span events with timestamps
-- **Links tab** - Links to related traces
-
----
-
-## Heatmap
-
-The heatmap shows span duration distribution over time:
+The heatmap plots span duration buckets over time, with color intensity showing
+how many spans fell into each bucket:
 
 ![Heatmap](/img/tracex/heatmap.png)
 
-- **X-axis**: Time
-- **Y-axis**: Duration buckets
-- **Color intensity**: Frequency of spans in that bucket
+- **X-axis**: Time across the selected window.
+- **Y-axis**: Span duration buckets.
+- **Color intensity**: Frequency of spans in that time and duration bucket.
 
-Use the heatmap to:
+Drag a rectangle across any region of the heatmap (with a mouse or a finger on
+touch screens) to narrow both the time range and the duration band in a single
+gesture. traceX updates the time picker, adds a duration window chip to Active
+Filters, and scopes the table to those spans.
 
-- Identify latency patterns
-- Spot performance degradation
-- Find outlier requests
-
----
-
-## Filtering Traces
-
-### Using the Filter Sidebar
-
-1. Click the expand(`>`) icon to open the sidebar
-2. Choose a category: **Resource Attributes**, **Span Attributes**, or **Trace Fields**
-3. Click an attribute to see available values
-4. Select values to add filters (use `+` to include, `-` to exclude)
-
-### Using Active Filters
-
-- Active filters appear as badges above the heatmap
-- Click **-** on a badge to remove that filter
-- Click **Clear all** to remove all filters
-
-### Duration Filtering
-
-Filter traces by duration to find slow requests or quick operations.
+After dragging a box around a latency spike or outlier band, click **xplain**
+(or press `w`) to compare the spans inside the box against the rest of the
+heatmap.
 
 ---
 
-## logX Integration
+## Browse Traces and Spans
 
-traceX integrates with logX for log-trace correlation:
+The table below the heatmap supports two modes. Switch between **Traces** and
+**Spans** using the mode toggle (or press `t`):
 
-1. View a trace in traceX
-2. See correlated logs in logX using the **View Logs** button
-in Span Details on the right sidebar.
-3. Navigate between logs and traces seamlessly
+- **Traces mode** shows one entry per trace so you can scan top-level requests.
+- **Spans mode** lists individual spans matching your filters so you can inspect
+  specific downstream calls, database queries, or errors directly.
 
----
+Each row displays:
 
-## Configuration
+| Column | Description |
+| ------ | ----------- |
+| **Timestamp** | Start time in the selected timezone (24-hour format) |
+| **Trace ID** | OpenTelemetry trace identifier |
+| **Service** | Service name with its color indicator |
+| **Span** | Operation name |
+| **Duration** | Total span duration |
+| **Kind** | OpenTelemetry span kind (`Server`, `Client`, `Internal`, `Producer`, or `Consumer`) |
+| **Status** | HTTP status code or span error badge (highlights span errors even behind a 2xx response) |
 
-Access configuration at **Administration** → **Plugins** → **traceX** → **Configuration**.
-
-| Setting | Description | Default |
-| ------- | ----------- | ------- |
-| **Database Name** | ClickHouse database | `default` |
-| **Environments** | Comma-separated list | `staging,production` |
-| **Environment Attribute Key** | Resource attribute for env | `environment` |
-| **Max Time Range** | Maximum query range | `1h` |
-| **Max Unfiltered Range** | Max range without filters | `15m` |
-| **Max Variable Options** | Dropdown option limit | `100` |
-| **Show Search Bar** | Toggle search panel | `false` |
-| **Enable RBAC Filtering** | Team-based service filtering | `false` |
-
----
-
-## RBAC (Role-Based Access Control)
-
-When enabled, service visibility is restricted based on Grafana team membership:
-
-- Teams must follow naming pattern: `{ServiceName}-viewer` (e.g., `api-gateway-viewer`)
-- Users only see services from teams they belong to
-- All queries are automatically filtered to permitted services
-
-> [Video tutorial on configuring RBAC for traceX](https://drive.google.com/file/d/1BBqF9gs0UU0ZW2TGGNGcBxRdf1J2Hu9X/view?usp=sharing)
+Click the **Start Time** or **Duration** column sort buttons (or press `s` /
+`d`) to change sort order; press again to reverse direction. Click **Load
+more** (or press `m`) at the bottom of the table to load additional results,
+and click any row (or press `o` with a row selected) to open the full
+[trace details view](./trace-details-and-actions.md).
 
 ---
 
-## URL Parameters
+## FAQ
 
-traceX state is persisted in the URL for bookmarking and sharing:
+### What is the difference between Traces mode and Spans mode in the table?
 
-| Parameter | Description |
-| --------- | ----------- |
-| `from` / `to` | Time range |
-| `var-service_name` | Selected services |
-| `var-environment` | Selected environment |
-| `var-span_name` | Selected span name |
-| `traceId` | Open specific trace details |
+Traces mode groups results by trace so each row represents one end-to-end
+request, while Spans mode lists every individual span that matches your active
+filters. Press `t` to switch between the two views without losing your filters.
 
-Share the URL to give others the exact same view.
+### How do I zoom into slow outlier spans on the heatmap?
+
+Click and drag (or touch and drag on mobile) a box around the slow band on the
+Duration Heatmap. traceX narrows the time range to the horizontal span of your
+box and adds a duration window filter matching its vertical bounds.
+
+### Why does traceX ask me to select a service and environment for longer ranges?
+
+Longer time ranges require both a **Service** and an **Env** selection so
+queries can focus on specific services instead of scanning every span in the
+window. Select one or more services and environments in the topbar, then retry
+your range.
+
+### Does changing the timezone re-run my trace query?
+
+No, switching the timezone in the time picker only reformats timestamps across
+the table, sidebar, and open trace details. Your loaded traces and filters stay
+intact.
 
 ---
 
 ## Related Guides
 
-- [logX](../logx/index.md) - Log explorer with trace correlation
+- [Search and Filtering](./search-and-filtering.md) - Attribute search, boolean
+  operators, duration filters, wildcards, and sidebar facets
+- [Trace Details and Actions](./trace-details-and-actions.md) - Waterfall,
+  flame, breakdown, and map views, logX and Evals links, xplain, and Capo
+  filtering
+- [logX](../logx/index.md) - Search and filter correlated OpenTelemetry logs
+- [APM](../apm/index.md) - Service-level RED metrics, error groups, and
+  drill-downs into traceX
