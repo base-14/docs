@@ -239,6 +239,12 @@ receivers:
           system.uptime: { enabled: true }
 ```
 
+For per-process CPU, memory and thread metrics, add a separate
+`hostmetrics/process` receiver at a 60-second interval, as described in
+[Per-process metrics](./process-metrics.md). Don't add it to the receiver
+above: at a 10-second interval it would send six times the rows for every
+process.
+
 #### OTLP Receiver
 
 Receives telemetry from instrumented applications:
