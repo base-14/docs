@@ -97,24 +97,24 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `pydantic-ai-slim` | 2.68.0, with the `temporal` and `openai` extras |
-| `temporalio` | 1.36.1, with the `opentelemetry` extra |
-| `opentelemetry-sdk`, `opentelemetry-api`, OTLP HTTP exporter | 1.45.2 |
-| `opentelemetry-instrumentation-psycopg`, `-logging` | 0.66b2 |
-| `fastapi` / `uvicorn` | 0.163.1 / 0.54.0 |
+| `pydantic-ai-slim` | 2.81.0, with the `temporal` and `openai` extras |
+| `temporalio` | 1.38.0, with the `opentelemetry` extra |
+| `opentelemetry-sdk`, `opentelemetry-api`, OTLP HTTP exporter | 1.46.1 |
+| `opentelemetry-instrumentation-psycopg`, `-logging` | 0.67b1 |
+| `fastapi` / `uvicorn` | 0.168.0 / 0.57.0 |
 | Temporal server and admin tools | 1.32.0 |
 | Temporal UI | 2.54.1 |
 | PostgreSQL | 18.6 |
-| Ollama | 0.40.16, with `gemma4:e2b` and `qwen3.5:9B` |
-| OpenTelemetry Collector Contrib | 0.165.0 |
+| Ollama | 0.40.21, with `gemma4:e2b` and `qwen3.5:9B` |
+| OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`ai-kyc-onboarding`](https://github.com/base-14/examples/tree/main/python/ai-kyc-onboarding) |
 
-Last verified 2026-11-21 with Pydantic AI 2.68.0 and Temporal Python SDK
-1.36.1, against
+Last verified 2026-12-15 with Pydantic AI 2.81.0 and Temporal Python SDK
+1.38.0, against
 [`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai)
 at commit `4f85037` (2026-10-06). The GenAI conventions are in Development
 status, and `OpenTelemetryPlugin`, `create_tracer_provider` and the
-replay-safe providers are marked experimental in temporalio 1.36.1. Pin both
+replay-safe providers are marked experimental in temporalio 1.38.0. Pin both
 `temporalio` and `pydantic-ai-slim` exactly and re-check the spans after each
 upgrade.
 
@@ -129,11 +129,11 @@ import TabItem from '@theme/TabItem';
 ```
 
 ```bash showLineNumbers title="Terminal"
-uv add "pydantic-ai-slim[temporal,openai]==2.68.0" \
-  "temporalio[opentelemetry]==1.36.1" \
-  opentelemetry-sdk==1.45.2 \
-  opentelemetry-exporter-otlp-proto-http==1.45.2 \
-  opentelemetry-instrumentation-logging==0.66b2
+uv add "pydantic-ai-slim[temporal,openai]==2.81.0" \
+  "temporalio[opentelemetry]==1.38.0" \
+  opentelemetry-sdk==1.46.1 \
+  opentelemetry-exporter-otlp-proto-http==1.46.1 \
+  opentelemetry-instrumentation-logging==0.67b1
 ```
 
 ```mdx-code-block
@@ -142,11 +142,11 @@ uv add "pydantic-ai-slim[temporal,openai]==2.68.0" \
 ```
 
 ```bash showLineNumbers title="Terminal"
-pip install "pydantic-ai-slim[temporal,openai]==2.68.0" \
-  "temporalio[opentelemetry]==1.36.1" \
-  opentelemetry-sdk==1.45.2 \
-  opentelemetry-exporter-otlp-proto-http==1.45.2 \
-  opentelemetry-instrumentation-logging==0.66b2
+pip install "pydantic-ai-slim[temporal,openai]==2.81.0" \
+  "temporalio[opentelemetry]==1.38.0" \
+  opentelemetry-sdk==1.46.1 \
+  opentelemetry-exporter-otlp-proto-http==1.46.1 \
+  opentelemetry-instrumentation-logging==0.67b1
 ```
 
 ```mdx-code-block
@@ -225,12 +225,12 @@ In both processes, next to the tracer provider:
 import logging
 
 from opentelemetry import metrics as otel_metrics
-from opentelemetry._logs import set_logger_provider
-from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
+from opentelemetry.exporter.otlp.proto.http.log_exporter import OTLPLogExporter
 from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
 from opentelemetry.instrumentation.logging.handler import LoggingHandler
-from opentelemetry.sdk._logs import LoggerProvider
-from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+from opentelemetry.logs import set_logger_provider
+from opentelemetry.sdk.logs import LoggerProvider
+from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 from temporalio.contrib.opentelemetry import ReplaySafeLoggerProvider, ReplaySafeMeterProvider
@@ -810,7 +810,7 @@ payloads is out of scope for the example.
 
 ## Known Gaps
 
-As of Pydantic AI 2.68.0 and Temporal Python SDK 1.36.1, verified 2026-11-21:
+As of Pydantic AI 2.81.0 and Temporal Python SDK 1.38.0, verified 2026-12-15:
 
 - **An open case has no root span.** `RunWorkflow` is exported when the case
   closes, so a waiting case shows finished child spans under a missing
