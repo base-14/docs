@@ -274,7 +274,8 @@ StatefulSets, where the ordinal matters and the list is sorted by it.
    **Restarts**
 2. Open the pod and read **Containers** for the previous termination -
    `OOMKilled (exit 137)` means raise the memory limit; a non-zero application
-   exit code means read the logs
+   exit code means read the logs. If the reason is `Error` with exit 137, see
+   [Exit code 137](../../guides/kubernetes/exit-code-137.md)
 3. Check **Restart History** to tell a persistent failure from a single event
 4. Open **Container logs (logX)** from the panel header for the logs
    themselves
@@ -283,7 +284,9 @@ StatefulSets, where the ordinal matters and the list is sorted by it.
 
 1. On **Deployments**, find the workload; readiness in red means it is short
    of replicas
-2. Open it and read **Rollout** for the Kubernetes reason
+2. Open it and read **Rollout** for the Kubernetes reason. For
+   `ProgressDeadlineExceeded`, see
+   [Deployment exceeded its progress deadline](../../guides/kubernetes/deployment-exceeded-progress-deadline.md)
 3. Check **ReplicaSets** - two with pods means the new one is not coming up
 4. Open a pod from the new ReplicaSet; `Pending` points at scheduling, while
    `ImagePullBackOff` points at the image in **Images**

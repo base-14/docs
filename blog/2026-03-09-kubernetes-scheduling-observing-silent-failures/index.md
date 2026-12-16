@@ -148,7 +148,9 @@ kubectl describe pod <pod-name>
 The FailedScheduling event typically provides a direct explanation.
 Common messages include Insufficient memory, nodes didn't match pod
 affinity/anti-affinity rules, and pod has unbound immediate
-PersistentVolumeClaims. This is the primary diagnostic signal.
+PersistentVolumeClaims. This is the primary diagnostic signal. To read a
+message clause by clause and find the fix, use the
+[FailedScheduling message decoder](/guides/kubernetes/nodes-are-available-failedscheduling/).
 
 ### Step 2: Check PVC Status
 
