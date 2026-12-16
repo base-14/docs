@@ -394,7 +394,8 @@ ScoutConfig(
   that throws drops the item, and anything sent to Scout from inside
   the filter is dropped.
 - **Value types differ by platform.** `http.response.status_code` is an
-  `Int` on Android and a `String` on iOS. In shared code, compare its
+  `Int` from Android's automatic HTTP tracking, and a `String` on iOS and
+  from Android's `Scout.reportHttp(...)`. In shared code, compare its
   text: `attributes[ScoutAttributes.HTTP_STATUS_CODE]?.toString() == "404"`.
 
 ## Native crash setup

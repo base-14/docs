@@ -386,6 +386,10 @@ ScoutConfig(
   `screen_view` still share one trace.
 - **`url.full` is the only attribute with the full request URL.**
   `http.route` is the path without the query or fragment.
+- **`http.response.status_code` can be an `Int` or a `String`.** It's
+  an `Int` from `ScoutOkHttpInterceptor` and a `String` from
+  `Scout.reportHttp(...)`. To match both, compare its text:
+  `attributes[ScoutAttributes.HTTP_STATUS_CODE]?.toString() == "404"`.
 - **A dropped first-party HTTP call has already sent its `traceparent`
   header**, so backend spans for it point to a parent that never
   arrives. To skip a call entirely, use `ignoreUrlPatterns` instead.
