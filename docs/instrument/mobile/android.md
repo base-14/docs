@@ -106,7 +106,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-  implementation("io.base14:scout-android:0.1.12")
+  implementation("io.base14:scout-android:0.1.14")
 }
 ```
 
@@ -333,22 +333,54 @@ path uses.
 
 ### Filtering — `beforeSend`
 
+Your app's last look at every span, log and metric before it leaves
+the device. Edit `attributes` in place to change what is sent, or
+return `false` to drop the item. The SDK adds no rules of its own.
+
 ```kotlin
+import io.base14.scout.core.ScoutBeforeSend
+import io.base14.scout.core.semantics.ScoutAttributes
+
 ScoutConfig(
   // …
   beforeSend = { name, attributes ->
-    // Mutate attributes to scrub; return false to drop the signal.
     attributes.remove("user.email")
-    val isHealthCheck = (attributes["http.url"] as? String)
-      ?.contains("/health") == true
-    !isHealthCheck
+    (attributes[ScoutAttributes.URL_FULL] as? String)?.let {
+      attributes[ScoutAttributes.URL_FULL] = it.substringBefore("?")
+    }
+    if (name == ScoutBeforeSend.LOG) {
+      val message = attributes[ScoutBeforeSend.LOG_MESSAGE].toString()
+      attributes[ScoutBeforeSend.LOG_MESSAGE] =
+        message.replace(Regex("\\S+@\\S+"), "<email>")
+    }
+    name != "debug_probe" // false drops it
   },
 )
 ```
 
-`beforeSend` runs synchronously on every span / metric / log before
-export. It sees per-signal attributes — resource attributes
-(`service.name`, `os.*`, `device.*`) are not in the payload.
+| Signal | `name` | What the filter can change |
+|---|---|---|
+| Spans | The span name (`http.request`, `screen_view`, …) | Any attribute. Filtered once, when the span ends, with its start and end attributes together — so values added at the end, such as `http.response.status_code`, are included. |
+| Logs | `"log"` (`ScoutBeforeSend.LOG`) | Any attribute, plus the message (`log.message`) and severity (`log.severity`). Those two are not exported as attributes. |
+| Metrics | The metric name | Attributes only; the value can't be changed. |
+
+- **Every signal, once.** Data forwarded from a Flutter or React Native
+  layer, and crash reports replayed on the next launch, go through the
+  same filter. It sees per-signal attributes only — resource attributes
+  (`service.name`, `os.*`, `device.*`) are not in the payload.
+- **Screens are also filtered when they start**, for the copy kept on
+  the device in case the app dies on that screen. Nothing the filter
+  removes is stored at rest.
+- **Dropping a span doesn't remove what other items carry.** Every span
+  and crash report on a screen has `screen.name`; filter it on every
+  item to hide a screen name. The spans recorded on a dropped
+  `screen_view` still share one trace.
+- **A dropped first-party HTTP call has already sent its `traceparent`
+  header**, so backend spans for it point to a parent that never
+  arrives. To skip a call entirely, use `ignoreUrlPatterns` instead.
+- **It runs on any thread**, so keep it fast and thread-safe. A filter
+  that throws drops the item, and anything sent to Scout from inside
+  the filter is dropped.
 
 ## Native crash setup
 
@@ -464,8 +496,9 @@ status to Logcat.
 
 ## Security considerations
 
-- **PII scrubbing.** Use `beforeSend` to mutate attributes
-  (`attributes.remove("user.email")`) or drop signals (return `false`).
+- **PII scrubbing.** Use `beforeSend` to edit attributes and log
+  messages, or drop items (return `false`). See
+  [Filtering — `beforeSend`](#filtering--beforesend).
 - **Custom headers for auth.** Pass
   `headers = mapOf("Authorization" to "Bearer …")`.
 - **No telemetry-to-disk PII by default.** The offline buffer is off;

@@ -110,7 +110,7 @@ module's `commonMain`:
 kotlin {
   sourceSets {
     commonMain.dependencies {
-      implementation("io.base14:scout-kmp:0.1.14")
+      implementation("io.base14:scout-kmp:0.1.16")
     }
   }
 }
@@ -122,9 +122,9 @@ transitively — you don't add them yourself:
 
 | Module | Version | Reaches your build as |
 |---|---|---|
-| `scout-core` | 0.1.11 | Maven artifact `io.base14:scout-core` |
-| `scout-android` | 0.1.12 | Maven artifact `io.base14:scout-android` |
-| `scout-ios` | 0.1.12 | Kotlin/Native klib, linked into your iOS framework |
+| `scout-core` | 0.1.13 | Maven artifact `io.base14:scout-core` |
+| `scout-android` | 0.1.14 | Maven artifact `io.base14:scout-android` |
+| `scout-ios` | 0.1.14 | Kotlin/Native klib, linked into your iOS framework |
 
 A pure-Swift app consumes `scout-ios` differently — as the `Scout` SPM
 package described in the [iOS](/instrument/mobile/ios) docs. Under KMP
@@ -318,19 +318,57 @@ persisted queue is additionally bounded by `maxQueueSize` and
 
 ### Filtering — `beforeSend`
 
+Your app's last look at every span, log and metric before it leaves
+the device, on both platforms. Edit `attributes` in place to change what
+is sent, or return `false` to drop the item.
+
 ```kotlin
+import io.base14.scout.core.ScoutBeforeSend
+import io.base14.scout.core.semantics.ScoutAttributes
+
 ScoutConfig(
   // …
   beforeSend = { name, attributes ->
-    // Return false to drop the signal; mutate attributes for scrubbing.
     attributes.remove("user.email")
-    true
+    (attributes[ScoutAttributes.URL_FULL] as? String)?.let {
+      attributes[ScoutAttributes.URL_FULL] = it.substringBefore("?")
+    }
+    if (name == ScoutBeforeSend.LOG) {
+      val message = attributes[ScoutBeforeSend.LOG_MESSAGE].toString()
+      attributes[ScoutBeforeSend.LOG_MESSAGE] =
+        message.replace(Regex("\\S+@\\S+"), "<email>")
+    }
+    name != "debug_probe" // false drops it
   },
 )
 ```
 
-Runs synchronously on every span / metric / log before export; sees
-per-signal attributes only (not resource attributes).
+| Signal | `name` | What the filter can change |
+|---|---|---|
+| Spans | The span name (`http.request`, `screen_view`, …) | Any attribute. Filtered once, when the span ends, with its start and end attributes together — so values added at the end, such as `http.response.status_code`, are included. |
+| Logs | `"log"` (`ScoutBeforeSend.LOG`) | Any attribute, plus the message (`log.message`) and severity (`log.severity`). Those two are not exported as attributes. |
+| Metrics | The metric name | Attributes only; the value can't be changed. |
+
+- **Every signal, once.** Data forwarded from a Flutter or React Native
+  layer, and crash reports replayed on the next launch, go through the
+  same filter. It sees per-signal attributes only — resource attributes
+  (`service.name`, `os.*`, `device.*`) are not in the payload.
+- **Screens are also filtered when they start**, for the copy kept on
+  the device in case the app dies on that screen. Nothing the filter
+  removes is stored at rest.
+- **Dropping a span doesn't remove what other items carry.** Every span
+  and crash report on a screen has `screen.name`; filter it on every
+  item to hide a screen name. The spans recorded on a dropped
+  `screen_view` still share one trace.
+- **A dropped first-party HTTP call has already sent its `traceparent`
+  header**, so backend spans for it point to a parent that never
+  arrives. To skip a call entirely, use `ignoreUrlPatterns` instead.
+- **It runs on any thread**, so keep it fast and thread-safe. A filter
+  that throws drops the item, and anything sent to Scout from inside
+  the filter is dropped.
+- **Value types differ by platform.** `http.response.status_code` is an
+  `Int` on Android and a `String` on iOS, so compare both forms in
+  shared code.
 
 ## Native crash setup
 
@@ -422,9 +460,10 @@ status to the platform console.
 
 ## Security considerations
 
-- **PII scrubbing.** Use `beforeSend` to mutate attributes
-  (`attributes.remove("user.email")`) or drop signals (return `false`).
-  It runs in shared code, so one filter covers both platforms.
+- **PII scrubbing.** Use `beforeSend` to edit attributes and log
+  messages, or drop items (return `false`). It runs in shared code, so
+  one filter covers both platforms. See
+  [Filtering — `beforeSend`](#filtering--beforesend).
 - **Custom headers for auth.** Pass
   `headers = mapOf("Authorization" to "Bearer …")`.
 - **No telemetry-to-disk PII by default.** The offline buffer is off;

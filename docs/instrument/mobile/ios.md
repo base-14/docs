@@ -97,7 +97,7 @@ Release tags are `ios-<version>` — **not** semver — so pin by
 dependencies: [
   .package(
     url: "https://github.com/base-14/scout-kotlin-multiplatform",
-    revision: "ios-0.1.12"
+    revision: "ios-0.1.14"
   )
 ],
 targets: [
@@ -112,7 +112,7 @@ targets: [
 
 In Xcode: **File → Add Package Dependencies…**, enter
 `https://github.com/base-14/scout-kotlin-multiplatform`, set the
-dependency rule to **Commit / Branch** = `ios-0.1.12`, and add the
+dependency rule to **Commit / Branch** = `ios-0.1.14`, and add the
 **Scout** library product.
 
 :::note
@@ -331,6 +331,64 @@ path uses.
 |---|---|---|---|
 | `debugLogging` | `Bool` | `false` | Print SDK-internal export logging to the console. Use it to confirm batches are leaving the device; leave it off in release builds. |
 
+### Filtering — `beforeSend`
+
+Your app's last look at every span, log and metric before it leaves
+the device. Edit `attributes` in place to change what is sent, or
+return `false` to drop the item. The SDK adds no rules of its own.
+
+```swift
+Scout.start(
+  serviceName: "my-app",
+  endpoint: "https://otel.example.com",
+  beforeSend: { name, attributes in
+    attributes["user.email"] = nil
+    if let url = attributes[Scout.Attributes.urlFull] as? String {
+      attributes[Scout.Attributes.urlFull] = String(url.prefix { $0 != "?" })
+    }
+    if name == Scout.BeforeSend.log,
+       let message = attributes[Scout.BeforeSend.logMessage] as? String {
+      attributes[Scout.BeforeSend.logMessage] = message.replacingOccurrences(
+        of: #"\S+@\S+"#, with: "<email>", options: .regularExpression)
+    }
+    return name != "debug_probe" // false drops it
+  }
+)
+```
+
+`Scout.startBridge(...)` (React Native and Flutter hosts) takes the same
+`beforeSend:`.
+
+| Signal | `name` | What the filter can change |
+|---|---|---|
+| Spans | The span name (`http.request`, `screen_view`, …) | Any attribute. Filtered once, when the span ends, with its start and end attributes together — so values added at the end, such as `http.response.status_code`, are included. |
+| Logs | `"log"` (`Scout.BeforeSend.log`) | Any attribute, plus the message (`Scout.BeforeSend.logMessage`) and severity (`Scout.BeforeSend.logSeverity`). Those two are not exported as attributes. |
+| Metrics | The metric name | Attributes only; the value can't be changed. |
+
+- **Key constants.** `Scout.Attributes`, `Scout.Spans` and
+  `Scout.BeforeSend` hold the SDK's attribute keys, span names and log
+  keys (for example `Scout.Attributes.urlFull` for `url.full`). Keys
+  your app adds itself, such as `user.email`, are plain strings.
+- **Value types.** Strings, booleans and numbers you set keep their
+  type (integer types as integers, `Float` and `Double` as doubles).
+  Anything else, such as an array, is sent as its description.
+  `http.response.status_code` is a string on iOS, so compare it with
+  `"404"`, not `404`.
+- **Every signal, once.** Data forwarded from a Flutter or React Native
+  layer goes through the same filter. It sees per-signal attributes
+  only — resource attributes (`service.name`, `os.*`, `device.*`) are
+  not in the payload.
+- **Dropping a span doesn't remove what other items carry.** Every span
+  and crash report on a screen has `screen.name`; filter it on every
+  item to hide a screen name. The spans recorded on a dropped
+  `screen_view` still share one trace.
+- **A dropped first-party HTTP call has already sent its `traceparent`
+  header**, so backend spans for it point to a parent that never
+  arrives. To skip a call entirely, use `ignoreUrlPatterns` instead.
+- **It runs on any thread**, so the closure is `@Sendable`; keep it fast
+  and thread-safe. Anything sent to Scout from inside it (for example a
+  log through a helper) is dropped.
+
 ## Native crash setup
 
 No app-side setup is required — KSCrash and the MetricKit subscriber
@@ -449,7 +507,7 @@ status to the console.
 | Crash button gives a graceful shutdown | You're calling `exit()`, which no crash reporter intercepts. Trigger a real fault (`fatalError()`, out-of-bounds access). |
 | `anr` never fires | The main thread genuinely isn't hanging, or `anrThresholdMs` is higher than your hang. Try a 6 s `Thread.sleep` on the main thread to confirm the watchdog is armed. |
 | Tap labels are class names like `ComposeCanvas` | The tapped surface is a single canvas view (SwiftUI/Compose) with no per-widget accessibility label. Add `.accessibilityLabel(...)` / `.accessibilityIdentifier(...)` to the tappable view. |
-| SPM can't resolve the package | Pin by `revision: "ios-0.1.12"` — the tags are not semver, so `from:` / `exact:` version rules won't match. |
+| SPM can't resolve the package | Pin by `revision: "ios-0.1.14"` — the tags are not semver, so `from:` / `exact:` version rules won't match. |
 | HTTP spans missing for a custom session | The pass-through `NSURLProtocol` covers `URLSession.shared` and default configs; a session with a custom `protocolClasses` that omits it won't be traced. |
 | No telemetry at all | Set `debugLogging: true` to print export attempts and their HTTP status, then confirm the endpoint is reachable from the device. Remember the default `sessionSampleRate` is **1%**. |
 
@@ -468,11 +526,9 @@ status to the console.
 
 - **Custom headers for auth.** Pass
   `headers: ["Authorization": "Bearer …"]` — sent on every OTLP export.
-- **No `beforeSend` on this path.** The core `beforeSend` filter is not
-  exposed as a `Scout.start(...)` parameter, so attribute scrubbing is
-  not available to a pure-Swift app. Reaching it means driving the SDK
-  from shared Kotlin — see
-  [Kotlin Multiplatform](/instrument/mobile/kotlin-multiplatform).
+- **PII scrubbing.** Pass `beforeSend:` to `Scout.start(...)` to edit
+  attributes and log messages, or drop items (return `false`). See
+  [Filtering — `beforeSend`](#filtering--beforesend).
 - **No telemetry-to-disk PII by default.** The offline buffer is off;
   crash reports contain register / stack detail, not app data.
 - **TLS.** Use an `https://` endpoint.
