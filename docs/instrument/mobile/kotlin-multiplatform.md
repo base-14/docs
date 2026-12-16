@@ -372,8 +372,21 @@ ScoutConfig(
   `screen_view` still share one trace.
 - **`url.full` is the only attribute with the full request URL.**
   `http.route` is the path without the query or fragment. On iOS the
-  URL is also kept in the breadcrumb trail (`breadcrumbs`) that crash
-  reports carry, so scrub it there too if it can hold tokens.
+  URL is also kept in the breadcrumb trail that crash reports carry.
+  `ScoutAttributes.BREADCRUMBS` is a JSON string, an array of
+  `{"type", "message", "time"}` objects such as
+  `{"type":"http","message":"GET https://api.example.com/pay?token=…"}`.
+  To strip queries and fragments from the URLs in it:
+
+  ```kotlin
+  private val URL_QUERY = Regex("""(https?://[^?#"\s]*)[?#][^"\s]*""")
+
+  // inside beforeSend
+  (attributes[ScoutAttributes.BREADCRUMBS] as? String)?.let {
+    attributes[ScoutAttributes.BREADCRUMBS] = URL_QUERY.replace(it, "$1")
+  }
+  ```
+
 - **A dropped first-party HTTP call has already sent its `traceparent`
   header**, so backend spans for it point to a parent that never
   arrives. To skip a call entirely, use `ignoreUrlPatterns` instead.
@@ -480,8 +493,11 @@ status to the platform console.
   [Filtering — `beforeSend`](#filtering--beforesend).
 - **Custom headers for auth.** Pass
   `headers = mapOf("Authorization" to "Bearer …")`.
-- **No telemetry-to-disk PII by default.** The offline buffer is off;
-  when enabled, scrub in `beforeSend` before batches hit disk.
+- **What's stored on the device.** The offline buffer is off by
+  default; when on, it stores items after `beforeSend`. Crash reports
+  are saved on the device as captured, including `screen.name` and
+  breadcrumbs, and pass through `beforeSend` when they're sent on the
+  next launch.
 - **TLS.** Use an `https://` endpoint.
 
 ## FAQ

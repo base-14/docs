@@ -512,8 +512,11 @@ status to Logcat.
   [Filtering — `beforeSend`](#filtering--beforesend).
 - **Custom headers for auth.** Pass
   `headers = mapOf("Authorization" to "Bearer …")`.
-- **No telemetry-to-disk PII by default.** The offline buffer is off;
-  when enabled, scrub in `beforeSend` before batches hit disk.
+- **What's stored on the device.** The offline buffer is off by
+  default; when on, it stores items after `beforeSend`. Crash reports
+  are saved on the device as captured, including `screen.name` and
+  breadcrumbs, and pass through `beforeSend` when they're sent on the
+  next launch.
 
 ## FAQ
 

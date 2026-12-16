@@ -401,9 +401,25 @@ Scout.start(
   item to hide a screen name. The spans recorded on a dropped
   `screen_view` still share one trace.
 - **`url.full` is the only attribute with the full request URL.**
-  `http.route` is the path without the query or fragment. On iOS the
-  URL is also kept in the breadcrumb trail (`breadcrumbs`) that crash
-  reports carry, so scrub it there too if it can hold tokens.
+  `http.route` is the path without the query or fragment. The URL is
+  also kept in the breadcrumb trail that crash reports carry.
+  `Scout.Attributes.breadcrumbs` is a JSON string, an array of
+  `{"type", "message", "time"}` objects such as
+  `{"type":"http","message":"GET https://api.example.com/pay?token=…"}`.
+  To strip queries and fragments from the URLs in it:
+
+  ```swift
+  private let urlQuery = try! NSRegularExpression(
+    pattern: #"(https?://[^?#"\s]*)[?#][^"\s]*"#)
+
+  // inside beforeSend
+  if let crumbs = attributes[Scout.Attributes.breadcrumbs] as? String {
+    attributes[Scout.Attributes.breadcrumbs] = urlQuery.stringByReplacingMatches(
+      in: crumbs, range: NSRange(crumbs.startIndex..., in: crumbs),
+      withTemplate: "$1")
+  }
+  ```
+
 - **A dropped first-party HTTP call has already sent its `traceparent`
   header**, so backend spans for it point to a parent that never
   arrives. To skip a call entirely, use `ignoreUrlPatterns` instead.
@@ -551,8 +567,11 @@ status to the console.
 - **PII scrubbing.** Pass `beforeSend:` to `Scout.start(...)` to edit
   attributes and log messages, or drop items (return `false`). See
   [Filtering — `beforeSend`](#filtering--beforesend).
-- **No telemetry-to-disk PII by default.** The offline buffer is off;
-  crash reports contain register / stack detail, not app data.
+- **What's stored on the device.** The offline buffer is off by
+  default; when on, it stores items after `beforeSend`. Crash reports
+  are saved on the device as captured, including `screen.name` and
+  breadcrumbs, and pass through `beforeSend` when they're sent on the
+  next launch.
 - **TLS.** Use an `https://` endpoint.
 
 ## FAQ
