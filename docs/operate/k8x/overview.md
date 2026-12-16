@@ -108,6 +108,28 @@ Drag across either chart to narrow the whole page's time range to that span.
 
 ---
 
+## Issues
+
+The line above the cards counts open issues by severity and links to the
+**Issues** tab. That tab is one list of everything k8X considers unhealthy
+across the clusters and namespaces you have selected: nodes that are not
+ready, workloads short of replicas, pods that are pending or restarting, and
+claims that will not bind.
+
+Each row names the object and the problem in words, such as
+`Not ready · OOMKilled · BackOff` or `Pending · FailedScheduling`, with the
+last exit reason or the event message under it. Filter by severity or kind,
+then open a row to go to the object.
+
+Warning events count as issues for one hour. After you fix something, its old
+rows can stay listed for up to an hour, including rows for pods that the fix
+replaced. Check the object itself to confirm the recovery.
+
+For the meaning of a message and the fix, see
+[Kubernetes troubleshooting by error message](../../guides/kubernetes/index.md).
+
+---
+
 ## Unhealthy Workloads
 
 <ThemedImage
