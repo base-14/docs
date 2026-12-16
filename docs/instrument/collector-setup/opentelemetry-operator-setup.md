@@ -182,6 +182,7 @@ spec:
         endpoint_params:
           audience: b14collector
         token_url: ${env:SCOUT_TOKEN_URL}
+        expiry_buffer: 10s
         tls:
           insecure_skip_verify: true
 
@@ -894,6 +895,7 @@ spec:
         endpoint_params:
           audience: b14collector
         token_url: ${env:SCOUT_TOKEN_URL}
+        expiry_buffer: 10s
         tls:
           insecure_skip_verify: true
 

@@ -133,6 +133,7 @@ scout:
           client_id: {{ .Values.scout.clientId }}
           client_secret: {{ .Values.scout.clientSecret }}
           token_url: {{ .Values.scout.tokenUrl }}
+          expiry_buffer: 10s
       receivers:
         filelog:
           include:
@@ -718,6 +719,7 @@ scout:
           endpoint_params:
             audience: b14collector
           token_url: {{ .Values.scout.tokenUrl }}
+          expiry_buffer: 10s
           tls:
             insecure_skip_verify: true
 
@@ -978,6 +980,7 @@ scout:
           endpoint_params:
             audience: b14collector
           token_url: {{ .Values.scout.tokenUrl }}
+          expiry_buffer: 10s
           tls:
             insecure_skip_verify: true
       exporters:

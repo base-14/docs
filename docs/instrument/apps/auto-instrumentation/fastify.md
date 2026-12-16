@@ -438,6 +438,7 @@ extensions:
     client_id: ${SCOUT_CLIENT_ID}
     client_secret: ${SCOUT_CLIENT_SECRET}
     token_url: ${SCOUT_TOKEN_URL}
+    expiry_buffer: 10s
 
   health_check:
     endpoint: 0.0.0.0:13133
