@@ -25,7 +25,7 @@ object state into metrics: replicas available against desired, pod phases,
 container restarts, node conditions, autoscaler and job progress. It needs
 nothing deployed in the cluster beyond the Collector. Alongside it, the
 `k8sobjects` receiver turns Kubernetes events into log records, which is
-where reasons such as `OOMKilled` and `ImagePullBackOff` appear as text.
+where a failed image pull or an unschedulable pod is explained in text.
 Run one Collector replica for both; the API server holds the whole
 cluster. This guide covers the RBAC, both receivers, the tiers and
 shipping to base14 Scout.
@@ -66,7 +66,7 @@ deployment, replicaset, pod, container, job and node.
 
 | Metric | Type | What it tells you |
 | --- | --- | --- |
-| `k8s.node.condition_ready` | gauge | 1 when the node's Ready condition is true. |
+| `k8s.node.condition_ready` | gauge | The node's Ready condition: 1 True, 0 False, -1 Unknown. A node whose kubelet has stopped reads -1, not 0. |
 | `k8s.deployment.available`, `k8s.deployment.desired` | gauge | Available replicas against the spec, per Deployment. |
 | `k8s.pod.phase` | gauge | The pod's phase as an integer: Pending 1, Running 2, Succeeded 3, Failed 4, Unknown 5. |
 | `k8s.container.restarts` | gauge | Restarts per container. |
@@ -120,10 +120,12 @@ restarts and says nothing about the cause.
 ### Events carry the rest
 
 Image pull failures, crash loops, evictions and failed Jobs each raise a
-Kubernetes event with a `reason` such as `ImagePullBackOff`,
-`CrashLoopBackOff`, `OOMKilled`, `Evicted` or `BackoffLimitExceeded`. The
-`k8sobjects` receiver ships them as log records; see
-[Collecting logs](#collecting-logs).
+Kubernetes event with a `reason`: `Failed` and `BackOff` for an image that
+cannot be pulled, `BackOff` for a crash loop, `Evicted` for an eviction and
+`BackoffLimitExceeded` for a Job. `ImagePullBackOff` and `CrashLoopBackOff`
+are container waiting reasons, and `OOMKilled` is a termination reason, so
+filtering events on those names finds nothing. The `k8sobjects` receiver
+ships events as log records; see [Collecting logs](#collecting-logs).
 
 ### One replica, not two
 
@@ -138,7 +140,7 @@ Durations are the only knob; set them to the time your rollouts take.
 
 | Metric | Threshold | Why it matters |
 | --- | --- | --- |
-| `k8s.node.condition_ready` | `== 0` for one interval | A node is NotReady. |
+| `k8s.node.condition_ready` | `< 1` for one interval | A node is NotReady. `== 0` misses a node that stopped reporting, which reads -1. |
 | `k8s.deployment.available` | `< k8s.deployment.desired` for 10 minutes | A rollout is stuck or pods are failing. |
 | `k8s.container.restarts` | `increase(...[15m]) > 0` | A crash loop or an OOM kill; group by the termination reason attribute. |
 | `k8s.pod.phase` | `== 1` for 10 minutes | A pod is Pending: unschedulable or waiting on an image. |
