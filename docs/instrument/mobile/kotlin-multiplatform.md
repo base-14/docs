@@ -110,7 +110,7 @@ module's `commonMain`:
 kotlin {
   sourceSets {
     commonMain.dependencies {
-      implementation("io.base14:scout-kmp:0.1.14")
+      implementation("io.base14:scout-kmp:0.1.16")
     }
   }
 }
@@ -122,9 +122,9 @@ transitively — you don't add them yourself:
 
 | Module | Version | Reaches your build as |
 |---|---|---|
-| `scout-core` | 0.1.11 | Maven artifact `io.base14:scout-core` |
-| `scout-android` | 0.1.12 | Maven artifact `io.base14:scout-android` |
-| `scout-ios` | 0.1.12 | Kotlin/Native klib, linked into your iOS framework |
+| `scout-core` | 0.1.13 | Maven artifact `io.base14:scout-core` |
+| `scout-android` | 0.1.14 | Maven artifact `io.base14:scout-android` |
+| `scout-ios` | 0.1.14 | Kotlin/Native klib, linked into your iOS framework |
 
 A pure-Swift app consumes `scout-ios` differently — as the `Scout` SPM
 package described in the [iOS](/instrument/mobile/ios) docs. Under KMP
@@ -318,19 +318,85 @@ persisted queue is additionally bounded by `maxQueueSize` and
 
 ### Filtering — `beforeSend`
 
+Your app's last look at every span, log and metric before it leaves
+the device, on both platforms. Edit `attributes` in place to change what
+is sent, or return `false` to drop the item. The SDK adds no rules of
+its own.
+
 ```kotlin
+import io.base14.scout.core.ScoutBeforeSend
+import io.base14.scout.core.semantics.ScoutAttributes
+
+private val EMAIL = Regex("\\S+@\\S+") // compiled once, not per item
+
 ScoutConfig(
   // …
   beforeSend = { name, attributes ->
-    // Return false to drop the signal; mutate attributes for scrubbing.
     attributes.remove("user.email")
-    true
+    (attributes[ScoutAttributes.URL_FULL] as? String)?.let {
+      attributes[ScoutAttributes.URL_FULL] =
+        it.substringBefore("?").substringBefore("#")
+    }
+    if (name == ScoutBeforeSend.LOG) {
+      (attributes[ScoutBeforeSend.LOG_MESSAGE] as? String)?.let {
+        attributes[ScoutBeforeSend.LOG_MESSAGE] = EMAIL.replace(it, "<email>")
+      }
+    }
+    name != "debug_probe" // a span name of your own; false drops it
   },
 )
 ```
 
-Runs synchronously on every span / metric / log before export; sees
-per-signal attributes only (not resource attributes).
+| Signal | `name` | What the filter can change |
+|---|---|---|
+| Spans | The span name (`http.request`, `screen_view`, …) | Any attribute. Filtered once, when the span ends, with its start and end attributes together — so values added at the end, such as `http.response.status_code`, are included. |
+| Logs | `"log"` (`ScoutBeforeSend.LOG`) | Any attribute, plus the message (`ScoutBeforeSend.LOG_MESSAGE`, `log.message`) and severity (`ScoutBeforeSend.LOG_SEVERITY`, `log.severity`). Those two become the log record's body and severity, not attributes. |
+| Metrics | The metric name | Attributes only; the value can't be changed. |
+
+- **Every exported item goes through the filter once.** That includes
+  data forwarded from a Flutter or React Native layer and crash reports
+  replayed on the next launch. It sees per-signal attributes only —
+  resource attributes (`service.name`, `os.*`, `device.*`) are not in
+  the payload.
+- **Screens get one extra pass when they start**, for the copy kept on
+  the device in case the app dies on that screen, so a `screen_view` can
+  reach the filter twice. Write the filter so running it again on its
+  own output changes nothing.
+- **What's stored on the device.** The screen copy is saved after the
+  filter runs, and so is the offline buffer when you turn it on. A crash
+  report is saved as captured, at crash time, and filtered when it is
+  sent on the next launch.
+- **Dropping a span doesn't remove what other items carry.** Every span
+  and crash report on a screen has `screen.name`; filter it on every
+  item to hide a screen name. The spans recorded on a dropped
+  `screen_view` still share one trace.
+- **`url.full` is the only attribute with the full request URL.**
+  `http.route` is the path without the query or fragment. On iOS the
+  URL is also kept in the breadcrumb trail that crash reports carry.
+  `ScoutAttributes.BREADCRUMBS` is a JSON string, an array of
+  `{"type", "message", "time"}` objects such as
+  `{"type":"http","message":"GET https://api.example.com/pay?token=…"}`.
+  To strip queries and fragments from the URLs in it:
+
+  ```kotlin
+  private val URL_QUERY = Regex("""(https?://[^?#"\s]*)[?#][^"\s]*""")
+
+  // inside beforeSend
+  (attributes[ScoutAttributes.BREADCRUMBS] as? String)?.let {
+    attributes[ScoutAttributes.BREADCRUMBS] = URL_QUERY.replace(it, "$1")
+  }
+  ```
+
+- **A dropped first-party HTTP call has already sent its `traceparent`
+  header**, so backend spans for it point to a parent that never
+  arrives. To skip a call entirely, use `ignoreUrlPatterns` instead.
+- **It runs on any thread**, so keep it fast and thread-safe. A filter
+  that throws drops the item, and anything sent to Scout from inside
+  the filter is dropped.
+- **Value types differ by platform.** `http.response.status_code` is an
+  `Int` from Android's automatic HTTP tracking, and a `String` on iOS and
+  from Android's `Scout.reportHttp(...)`. In shared code, compare its
+  text: `attributes[ScoutAttributes.HTTP_STATUS_CODE]?.toString() == "404"`.
 
 ## Native crash setup
 
@@ -422,13 +488,17 @@ status to the platform console.
 
 ## Security considerations
 
-- **PII scrubbing.** Use `beforeSend` to mutate attributes
-  (`attributes.remove("user.email")`) or drop signals (return `false`).
-  It runs in shared code, so one filter covers both platforms.
+- **PII scrubbing.** Use `beforeSend` to edit attributes and log
+  messages, or drop items (return `false`). It runs in shared code, so
+  one filter covers both platforms. See
+  [Filtering — `beforeSend`](#filtering--beforesend).
 - **Custom headers for auth.** Pass
   `headers = mapOf("Authorization" to "Bearer …")`.
-- **No telemetry-to-disk PII by default.** The offline buffer is off;
-  when enabled, scrub in `beforeSend` before batches hit disk.
+- **What's stored on the device.** The offline buffer is off by
+  default; when on, it stores items after `beforeSend`. Crash reports
+  are saved on the device as captured, including `screen.name` and
+  breadcrumbs, and pass through `beforeSend` when they're sent on the
+  next launch.
 - **TLS.** Use an `https://` endpoint.
 
 ## FAQ
