@@ -42,14 +42,14 @@ containerd.
 
 ```bash
 kubectl get nodes
-kubectl describe node k8x-dev-worker2
+kubectl describe node shop-worker2
 ```
 
 ```text
-NAME                    STATUS     ROLES           AGE   VERSION
-k8x-dev-control-plane   Ready      control-plane   47m   v1.37.0
-k8x-dev-worker          Ready      <none>          46m   v1.37.0
-k8x-dev-worker2         NotReady   <none>          46m   v1.37.0
+NAME                 STATUS     ROLES           AGE   VERSION
+shop-control-plane   Ready      control-plane   47m   v1.37.0
+shop-worker          Ready      <none>          46m   v1.37.0
+shop-worker2         NotReady   <none>          46m   v1.37.0
 ```
 
 ```text
@@ -97,10 +97,10 @@ The first check printed `inactive` and the second `active`. The node was `Ready`
 again when we looked 16 seconds after the start:
 
 ```text
-NAME                    STATUS   ROLES           AGE   VERSION
-k8x-dev-control-plane   Ready    control-plane   47m   v1.37.0
-k8x-dev-worker          Ready    <none>          47m   v1.37.0
-k8x-dev-worker2         Ready    <none>          47m   v1.37.0
+NAME                 STATUS   ROLES           AGE   VERSION
+shop-control-plane   Ready    control-plane   47m   v1.37.0
+shop-worker          Ready    <none>          47m   v1.37.0
+shop-worker2         Ready    <none>          47m   v1.37.0
 ```
 
 ### Find out why it stopped
@@ -189,10 +189,10 @@ monitoring](../../instrument/component/k8s-cluster.md).
 
 ## In k8X
 
-Issues lists the node and, below it, the DaemonSet that lost a pod because of
-it. Fix the node first.
+Issues lists the node and the four DaemonSets that lost a pod because of it. Fix
+the node first.
 
-![k8X Issues table with two critical rows: node k8x-dev-worker2 is NotReady because its Ready condition is not True, and DaemonSet infra/log-collector has 2 of 3 nodes ready](/img/guides/kubernetes/node-notready-issues.png)
+![k8X Issues table sorted by kind, with five critical rows: four DaemonSets have 2 of 3 nodes ready, and node shop-worker2 is NotReady because its Ready condition is not True](/img/guides/kubernetes/node-notready-issues.png)
 
 In the Nodes list, the same node showed 0% CPU and 0% memory. That means no data
 was arriving; it does not mean the node was idle. You can

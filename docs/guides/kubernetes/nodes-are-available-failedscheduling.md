@@ -73,8 +73,8 @@ Events:
 ```
 
 Two of the three nodes are ruled out by taints: the control plane node and
-`k8x-dev-worker2`, which carries `workload=restricted:NoSchedule`. That leaves
-`k8x-dev-worker`, and it cannot supply the CPU this pod asks for. The preemption
+`shop-worker2`, which carries `workload=restricted:NoSchedule`. That leaves
+`shop-worker`, and it cannot supply the CPU this pod asks for. The preemption
 clause adds that evicting lower-priority pods would not make room either.
 
 The scheduler
@@ -97,13 +97,13 @@ kubectl describe nodes | grep -E '^Name:|^  Resource|^  cpu  '
 ```
 
 ```text
-Name:               k8x-dev-control-plane
+Name:               shop-control-plane
   Resource           Requests     Limits
   cpu                1060m (13%)  0 (0%)
-Name:               k8x-dev-worker
+Name:               shop-worker
   Resource           Requests      Limits
   cpu                1300m (16%)   900m (11%)
-Name:               k8x-dev-worker2
+Name:               shop-worker2
   Resource           Requests    Limits
   cpu                210m (2%)   0 (0%)
 ```
@@ -136,8 +136,8 @@ kubectl -n storefront get pods -l app.kubernetes.io/name=report-builder -o wide
 ```text
 deployment.apps/report-builder resource requirements updated
 deployment "report-builder" successfully rolled out
-NAME                              READY   STATUS    RESTARTS   AGE   IP            NODE             NOMINATED NODE   READINESS GATES
-report-builder-74cd59546d-vv4gh   1/1     Running   0          0s    10.244.2.55   k8x-dev-worker   <none>           <none>
+NAME                              READY   STATUS    RESTARTS   AGE   IP            NODE          NOMINATED NODE   READINESS GATES
+report-builder-74cd59546d-vv4gh   1/1     Running   0          0s    10.244.2.55   shop-worker   <none>           <none>
 ```
 
 Make the same change in Git, or the next deploy brings the old value back.
