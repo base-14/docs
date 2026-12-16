@@ -64,6 +64,7 @@ extensions:
     client_id: __YOUR_CLIENT_ID__
     client_secret: ${env:SCOUT_CLIENT_SECRET}
     token_url: https://id.b14.dev/realms/__YOUR_TENANT__/protocol/openid-connect/token
+    expiry_buffer: 10s
     endpoint_params:
       audience: b14collector
   opamp:
@@ -125,6 +126,7 @@ extensions:
     client_id: __YOUR_CLIENT_ID__
     client_secret_file: /etc/opampsupervisor/client-secret
     token_url: https://id.b14.dev/realms/__YOUR_TENANT__/protocol/openid-connect/token
+    expiry_buffer: 10s
     endpoint_params:
       audience: b14collector
 

@@ -542,6 +542,7 @@ extensions:
     client_id: ${SCOUT_CLIENT_ID}
     client_secret: ${SCOUT_CLIENT_SECRET}
     token_url: ${SCOUT_TOKEN_URL}
+    expiry_buffer: 10s
     endpoint_params:
       audience: b14collector
     timeout: 10s
@@ -1156,6 +1157,7 @@ extensions:
     client_id: ${SCOUT_CLIENT_ID}
     client_secret: ${SCOUT_CLIENT_SECRET}
     token_url: ${SCOUT_TOKEN_URL}
+    expiry_buffer: 10s
 ```
 
 Rotate `SCOUT_CLIENT_SECRET` regularly and inject it via your secret manager
