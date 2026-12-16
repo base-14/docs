@@ -338,20 +338,28 @@ the device. Edit `attributes` in place to change what is sent, or
 return `false` to drop the item. The SDK adds no rules of its own.
 
 ```swift
+import Foundation
+import ScoutKit
+
+// Compiled once, not per item.
+private let email = try! NSRegularExpression(pattern: #"\S+@\S+"#)
+
 Scout.start(
   serviceName: "my-app",
   endpoint: "https://otel.example.com",
   beforeSend: { name, attributes in
     attributes["user.email"] = nil
     if let url = attributes[Scout.Attributes.urlFull] as? String {
-      attributes[Scout.Attributes.urlFull] = String(url.prefix { $0 != "?" })
+      attributes[Scout.Attributes.urlFull] =
+        String(url.prefix { $0 != "?" && $0 != "#" })
     }
     if name == Scout.BeforeSend.log,
        let message = attributes[Scout.BeforeSend.logMessage] as? String {
-      attributes[Scout.BeforeSend.logMessage] = message.replacingOccurrences(
-        of: #"\S+@\S+"#, with: "<email>", options: .regularExpression)
+      attributes[Scout.BeforeSend.logMessage] = email.stringByReplacingMatches(
+        in: message, range: NSRange(message.startIndex..., in: message),
+        withTemplate: "<email>")
     }
-    return name != "debug_probe" // false drops it
+    return name != "debug_probe" // a span name of your own; false drops it
   }
 )
 ```
@@ -362,26 +370,40 @@ Scout.start(
 | Signal | `name` | What the filter can change |
 |---|---|---|
 | Spans | The span name (`http.request`, `screen_view`, …) | Any attribute. Filtered once, when the span ends, with its start and end attributes together — so values added at the end, such as `http.response.status_code`, are included. |
-| Logs | `"log"` (`Scout.BeforeSend.log`) | Any attribute, plus the message (`Scout.BeforeSend.logMessage`) and severity (`Scout.BeforeSend.logSeverity`). Those two are not exported as attributes. |
+| Logs | `"log"` (`Scout.BeforeSend.log`) | Any attribute, plus the message (`Scout.BeforeSend.logMessage`) and severity (`Scout.BeforeSend.logSeverity`). Those two become the log record's body and severity, not attributes. |
 | Metrics | The metric name | Attributes only; the value can't be changed. |
 
 - **Key constants.** `Scout.Attributes`, `Scout.Spans` and
   `Scout.BeforeSend` hold the SDK's attribute keys, span names and log
-  keys (for example `Scout.Attributes.urlFull` for `url.full`). Keys
+  keys (for example `Scout.Attributes.urlFull` for `url.full` and
+  `Scout.Spans.httpRequest` for `http.request`). Keys
   your app adds itself, such as `user.email`, are plain strings.
 - **Value types.** Strings, booleans and numbers you set keep their
   type (integer types as integers, `Float` and `Double` as doubles).
   Anything else, such as an array, is sent as its description.
   `http.response.status_code` is a string on iOS, so compare it with
   `"404"`, not `404`.
-- **Every signal, once.** Data forwarded from a Flutter or React Native
-  layer goes through the same filter. It sees per-signal attributes
-  only — resource attributes (`service.name`, `os.*`, `device.*`) are
-  not in the payload.
+- **Every exported item goes through the filter once.** That includes
+  data forwarded from a Flutter or React Native layer and crash reports
+  replayed on the next launch. It sees per-signal attributes only —
+  resource attributes (`service.name`, `os.*`, `device.*`) are not in
+  the payload.
+- **Screens get one extra pass when they start**, for the copy kept on
+  the device in case the app dies on that screen, so a `screen_view` can
+  reach the filter twice. Write the filter so running it again on its
+  own output changes nothing.
+- **What's stored on the device.** The screen copy is saved after the
+  filter runs, and so is the offline buffer when you turn it on. A crash
+  report is saved as captured, at crash time, and filtered when it is
+  sent on the next launch.
 - **Dropping a span doesn't remove what other items carry.** Every span
   and crash report on a screen has `screen.name`; filter it on every
   item to hide a screen name. The spans recorded on a dropped
   `screen_view` still share one trace.
+- **`url.full` is the only attribute with the full request URL.**
+  `http.route` is the path without the query or fragment. On iOS the
+  URL is also kept in the breadcrumb trail (`breadcrumbs`) that crash
+  reports carry, so scrub it there too if it can hold tokens.
 - **A dropped first-party HTTP call has already sent its `traceparent`
   header**, so backend spans for it point to a parent that never
   arrives. To skip a call entirely, use `ignoreUrlPatterns` instead.
