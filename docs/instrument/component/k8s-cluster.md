@@ -125,7 +125,9 @@ cannot be pulled, `BackOff` for a crash loop, `Evicted` for an eviction and
 `BackoffLimitExceeded` for a Job. `ImagePullBackOff` and `CrashLoopBackOff`
 are container waiting reasons, and `OOMKilled` is a termination reason, so
 filtering events on those names finds nothing. The `k8sobjects` receiver
-ships events as log records; see [Collecting logs](#collecting-logs).
+ships events as log records; see [Collecting logs](#collecting-logs). To go
+from a message to its fix, use
+[Kubernetes troubleshooting by error message](../../guides/kubernetes/index.md).
 
 ### One replica, not two
 
@@ -142,7 +144,7 @@ Durations are the only knob; set them to the time your rollouts take.
 | --- | --- | --- |
 | `k8s.node.condition_ready` | `< 1` for one interval | A node is NotReady. `== 0` misses a node that stopped reporting, which reads -1. |
 | `k8s.deployment.available` | `< k8s.deployment.desired` for 10 minutes | A rollout is stuck or pods are failing. |
-| `k8s.container.restarts` | `increase(...[15m]) > 0` | A crash loop or an OOM kill; group by the termination reason attribute. |
+| `k8s.container.restarts` | `increase(...[15m]) > 0` | A crash loop or an OOM kill. Compute it per pod and container, and show the termination reason beside it. |
 | `k8s.pod.phase` | `== 1` for 10 minutes | A pod is Pending: unschedulable or waiting on an image. |
 | `k8s.job.failed_pods` | `> 0` | A Job exhausted its backoff. |
 | `k8s.node.condition_memory_pressure`, `k8s.node.condition_disk_pressure` | `== 1` | The kubelet is evicting. |
