@@ -58,8 +58,9 @@ declares.
 | Distributed tracing | W3C `traceparent` header injected into requests to `firstPartyHosts` | The http span's trace/span id is propagated so backend spans join the same trace. First-party only — third-party hosts get no header |
 | Long task (UI hang) | `long_task` span | `CADisplayLink` on the main runloop; frame interval ≥ 100 ms |
 | Frozen frame | `frozen_frame` span | Same `CADisplayLink`; frame interval ≥ 700 ms |
-| App hang / ANR | `anr` span with a mach main-thread backtrace + breadcrumbs | `AppHangWatchdog` — a background-queue heartbeat to the main queue; fires once at threshold cross (default 5 s). MetricKit `MXHangDiagnostic` also → `anr` |
-| Native crashes | `native_crash` **and** `app_crash` spans with `crash.reason`, registers, mach exception, symbolicated callstack tree, binary images, breadcrumbs | KSCrash 2.x (all monitors: mach exception, signal, C++ exception, NSException, main-thread deadlock, user-reported). Drained on the next launch. MetricKit `MXCrashDiagnostic` also → `native_crash` |
+| App hang / ANR | `anr` span with a mach main-thread backtrace, `anr.binary_images_json` (symbolicated with your dSYMs) + breadcrumbs | `AppHangWatchdog` — a background-queue heartbeat to the main queue; fires once at threshold cross (default 5 s). MetricKit `MXHangDiagnostic` also → `anr`. One hang is counted once (`anr.source = watchdog \| metric_kit`) |
+| Native crashes | `native_crash` span with `crash.reason`, registers, mach exception, symbolicated callstack tree, binary images, breadcrumbs, and (from scout-ios 0.1.15) the `error.*` fields, plus an `app_crash` sibling span kept for compatibility (RUM de-duplicates the pair, so the crash is counted once) | KSCrash 2.x (all monitors: mach exception, signal, C++ exception, NSException, main-thread deadlock, user-reported). Drained on the next launch. MetricKit `MXCrashDiagnostic` also → `native_crash` (`crash.type = metrickit_crash`) |
+| Unclean exits | `app_unclean_exit` span (`crash.type = unclean_termination`; not counted as a crash, shown on the session timeline) with the dead session's `session.id`, `crash.previous_session_id`, `crash.started_at`, `crash.timestamp` (last active), `crash.status = started`, `crash.last_screen`, breadcrumbs | Checked on the next launch: sent when the previous process died in the foreground and no crash handler reported it, such as a memory or OS kill. Not sent after a reboot, an app or OS update, a kill while backgrounded, or a swipe from the app switcher. From scout-ios 0.1.15 |
 | Errors (handled) | `error` span | `Scout.reportError(...)` |
 | Memory (opt-in) | `process.memory.usage` gauge (`By`) | mach `task_info(TASK_VM_INFO)` `phys_footprint` — the value iOS jetsam charges against the per-app limit and that Xcode's memory gauge shows. Polled every `vitalsCollectionIntervalSeconds`. Off by default (`enableMemoryMetrics`) |
 | CPU (opt-in) | `process.cpu.usage` gauge | mach `thread_info` non-idle CPU sum. Off by default (`enableCpuMetrics`) |
@@ -299,7 +300,7 @@ instrumentation defaults to **on**; metric collection defaults to **off**
 | `enableTapTracking` | `true` | All `user_interaction` spans. |
 | `enableHttpTracking` | `true` | `http.request` spans from the pass-through `NSURLProtocol`. |
 | `enableErrorTracking` | `true` | `error` spans — including manual `Scout.reportError(...)` calls, which become no-ops. |
-| `enableCrashReporting` | `true` | KSCrash native crash capture and the MetricKit subscriber. |
+| `enableCrashReporting` | `true` | KSCrash native crash capture, the MetricKit subscriber, and the unclean-exit `app_unclean_exit`. |
 | `enableAnrTracking` | `true` | `anr` spans from `AppHangWatchdog`. |
 | `enableJankTracking` | `true` | `long_task` / `frozen_frame` spans. |
 | `enableLifecycleTracking` | `true` | `app_lifecycle.changed` spans. |
@@ -426,6 +427,12 @@ Scout.start(
 - **It runs on any thread**, so the closure is `@Sendable`; keep it fast
   and thread-safe. Anything sent to Scout from inside it (for example a
   log through a helper) is dropped.
+- **Crash spans.** A KSCrash crash is a `native_crash` span plus an
+  `app_crash` sibling, as in earlier versions, so existing filters that
+  match either name keep working. To scrub crash details, match
+  `native_crash`, which carries the full report. From scout-ios 0.1.15,
+  [unclean exits](#unclean-exits) are a separate `app_unclean_exit`
+  span. See [Crash span changes in 0.1.15](#crash-span-changes-in-0115).
 
 ## Native crash setup
 
@@ -438,10 +445,11 @@ On `start`, the engine installs **KSCrash 2.x** with all monitors:
 mach exceptions, POSIX signals, C++ exceptions, NSException, and
 main-thread deadlock. KSCrash writes reports out-of-process at crash
 time. On the **next launch**, Scout drains any persisted reports and
-emits **both** a `native_crash` span (full crash detail) and an
-`app_crash` span (`error.handled = false`, `error.source.type = ios`) —
-the latter is parity with Android's `app_crash`. Captured attributes
-include:
+emits a `native_crash` span (full crash detail) and an `app_crash`
+sibling span (`error.handled = false`, `error.source.type = ios`), kept
+for compatibility; RUM de-duplicates the pair, so the crash is counted
+once. From scout-ios 0.1.15 the `native_crash` span also carries the
+`error.*` fields. Captured attributes include:
 
 - `crash.reason`, `crash.type`, `crash.signal`
 - `crash.registers_json` — full CPU register dump
@@ -458,6 +466,19 @@ An `MXMetricManagerSubscriber` (iOS 14+) collects asynchronous
 (→ `anr`) payloads Apple delivers the morning after — useful for
 kernel-killed crashes KSCrash couldn't intercept.
 
+From scout-ios 0.1.15, MetricKit crashes:
+
+- Name watchdog causes in `crash.reason` (for example
+  `Watchdog: scene-create timeout`), and carry
+  `crash.termination_reason` and `crash.terminated_externally`.
+- Are dropped when KSCrash already reported the same crash, so a
+  crash isn't reported twice.
+- Are attributed to the session that crashed when MetricKit's payload
+  window is narrow enough to place it; `crash.session_source` is
+  `crash_time` when the session was matched by crash time, or
+  `delivery` when the crash is attributed to the session that received
+  the payload.
+
 ### App hangs
 
 `AppHangWatchdog` is a Swift-side heartbeat that detects a hung main
@@ -465,6 +486,40 @@ thread and emits an `anr` span with a mach frame-pointer backtrace once
 the hang crosses `anrThresholdMs` (default 5 s). It is gated by
 `enableAnrTracking`, not `enableCrashReporting` — the two run
 independently.
+
+From scout-ios 0.1.15, a hang caught by both the watchdog and
+MetricKit is reported once (`anr.source = watchdog` or `metric_kit`),
+and hang stacks carry `anr.binary_images_json`, so they symbolicate
+with your dSYMs in the RUM ANR view.
+
+### Unclean exits
+
+From scout-ios 0.1.15, an `app_unclean_exit` span
+(`crash.type = unclean_termination`) is sent on the next launch when
+the previous process died while the app was in the foreground and no
+crash handler reported it — for example a memory kill or another OS
+kill. It carries the dead session's `session.id`,
+`crash.previous_session_id`, `crash.started_at`, `crash.timestamp`
+(when the app was last active), `crash.status = started`,
+`crash.last_screen`, and breadcrumbs. It is not sent after a device
+reboot, an app or OS update, a kill while the app was in the
+background, or a swipe from the app switcher.
+
+An unclean exit is not counted as a crash: it does not appear in crash
+lists or affect the crash-free rate. It shows on the session timeline.
+
+### Crash span changes in 0.1.15
+
+If you upgrade from scout-ios 0.1.14 or earlier:
+
+- A KSCrash crash is still a `native_crash` span plus its `app_crash`
+  sibling, so existing `beforeSend` filters keep working. The
+  `native_crash` span now also carries the `error.*` fields.
+- Unclean exits are a new, separate
+  [`app_unclean_exit`](#unclean-exits) span, which is not counted as a
+  crash.
+- MetricKit copies of crashes KSCrash already reported are dropped, and
+  a hang caught by both the watchdog and MetricKit is counted once.
 
 Because crashes drain on the **next** launch, to test: trigger a real
 fault (`fatalError()`, an out-of-bounds access — never `exit()`, which
@@ -542,6 +597,7 @@ status to the console.
 | Symptom | Likely cause + fix |
 |---|---|
 | `native_crash` not appearing after a crash | KSCrash writes asynchronously; the report drains on the *next* launch. Force-quit and relaunch, then check the collector. |
+| `app_unclean_exit` not appearing after the app was killed | `app_unclean_exit` reports an [unclean exit](#unclean-exits) on the next launch, and only when the app died in the foreground. It is not sent after a reboot, an app or OS update, a background kill, or a swipe from the app switcher. |
 | Crash button gives a graceful shutdown | You're calling `exit()`, which no crash reporter intercepts. Trigger a real fault (`fatalError()`, out-of-bounds access). |
 | `anr` never fires | The main thread genuinely isn't hanging, or `anrThresholdMs` is higher than your hang. Try a 6 s `Thread.sleep` on the main thread to confirm the watchdog is armed. |
 | Tap labels are class names like `ComposeCanvas` | The tapped surface is a single canvas view (SwiftUI/Compose) with no per-widget accessibility label. Add `.accessibilityLabel(...)` / `.accessibilityIdentifier(...)` to the tappable view. |
@@ -578,10 +634,14 @@ status to the console.
 
 ### What's the difference between `native_crash` and `app_crash`?
 
-iOS emits both for one crash: `native_crash` carries the full KSCrash
-detail (registers, mach exception, symbolicated tree), and `app_crash`
-is the cross-platform crash record (parity with Android). Dedupe in
-dashboards by crash fingerprint if you want a single row.
+iOS sends both for one KSCrash crash: `native_crash` carries the
+forensics (registers, mach exception, symbolicated tree, and from
+scout-ios 0.1.15 the `error.*` fields), and the `app_crash` sibling
+stays for compatibility. RUM de-duplicates the pair, so the crash is
+counted once. When the app dies in the foreground without a crash
+report, such as a memory kill, the next launch sends an
+[`app_unclean_exit`](#unclean-exits) span instead, which is not
+counted as a crash.
 
 ### Do I need to add ScoutNative separately?
 
