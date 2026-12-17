@@ -67,7 +67,8 @@ you can tell KMP-originated telemetry apart.
 | App startup (`app_startup`) + FBC/INV vitals (`app_vital`) | ✓ | ✓ |
 | Lifecycle (`app_lifecycle.changed`) | ✓ | ✓ |
 | HTTP (`http.request`) | ✓ (add `ScoutOkHttpInterceptor`) | ✓ (automatic) |
-| Native crashes (`native_crash` / `app_crash`) | ✓ (NDK + ExitInfo) | ✓ (KSCrash) |
+| Crashes (`native_crash`) | ✓ (JVM + NDK + ExitInfo) | ✓ (KSCrash + MetricKit) |
+| Unclean exits (`app_unclean_exit`, not counted as a crash) | ✓ | ✓ |
 | ANR (`anr`) | ✓ | ✓ |
 | Jank (`long_task`, `frozen_frame`) | ✓ | ✓ |
 | Errors (`error`) | ✓ | ✓ |
@@ -393,6 +394,13 @@ ScoutConfig(
 - **It runs on any thread**, so keep it fast and thread-safe. A filter
   that throws drops the item, and anything sent to Scout from inside
   the filter is dropped.
+- **Crashes arrive as `native_crash`.** From scout-kmp 0.1.17, Android
+  JVM crashes are `native_crash` spans instead of `app_crash`, so a
+  filter that matches `name == "app_crash"` to scrub or drop them must
+  match `native_crash`. iOS still sends an `app_crash` sibling next to
+  each `native_crash`, so iOS filters keep working. Unclean exits on
+  both platforms are a separate `app_unclean_exit` span. See
+  [Crash span changes in 0.1.17](#crash-span-changes-in-0117).
 - **Value types differ by platform.** `http.response.status_code` is an
   `Int` from Android's automatic HTTP tracking, and a `String` on iOS and
   from Android's `Scout.reportHttp(...)`. In shared code, compare its
@@ -403,15 +411,43 @@ ScoutConfig(
 Crash capture is on by default (`enableCrashTracking`) and needs no
 app-side setup on either platform:
 
-- **Android** — JVM `app_crash` (uncaught handler, replayed next
+- **Android** — JVM `native_crash` (uncaught handler, replayed next
   launch), NDK `native_crash` (signal handler), and `ApplicationExitInfo`
   fallback (API 30+).
-- **iOS** — KSCrash emits both `native_crash` and `app_crash`, drained
-  on the next launch.
+- **iOS** — KSCrash emits a `native_crash` plus an `app_crash` sibling
+  (de-duplicated in RUM), drained on the next launch. MetricKit copies
+  of crashes KSCrash already reported are dropped.
+- **Both** — an `app_unclean_exit` span
+  (`crash.type = unclean_termination`) is sent on the next launch when
+  the previous process died in the foreground and no crash handler
+  reported it, such as a memory or OS kill. It is not counted as a
+  crash and shows on the session timeline. It is not sent after an app
+  update, a reboot, or a kill while the app was in the background
+  (on Android also a Force Stop, on iOS a swipe from the app
+  switcher).
 
 On both platforms crashes are persisted at crash time and **exported on
 the next launch** — to test, trigger a real fault, relaunch, then check
 the collector. See the platform docs for the full attribute set.
+
+### Crash span changes in 0.1.17
+
+If you upgrade from scout-kmp 0.1.16 or earlier (scout-android and
+scout-ios 0.1.15 underneath):
+
+- Android JVM crashes are `native_crash` spans (they were
+  `app_crash`). A `beforeSend` filter that matches `name == "app_crash"`
+  to scrub or drop them must match `native_crash`; dashboards and
+  alerts that count Android `app_crash` should do the same.
+- iOS is unchanged: a crash is still a `native_crash` plus an
+  `app_crash` sibling, so iOS filters keep working.
+- Unclean exits are a new, separate `app_unclean_exit` span on both
+  platforms, which is not counted as a crash.
+- An ANR or hang caught by two detectors is counted once (`anr.source`).
+
+See the [Android](/instrument/mobile/android#crash-span-changes-in-0115)
+and [iOS](/instrument/mobile/ios#crash-span-changes-in-0115) pages for
+the attribute details.
 
 ## Manual API
 

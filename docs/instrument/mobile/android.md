@@ -56,9 +56,10 @@ opt-in (add one OkHttp interceptor — see below).
 | Tap tracking | `user_interaction` span (`ui.type = tap`, target, name source, x/y) | `Window.Callback` wrap intercepting `ACTION_UP`. Label resolved from Compose semantics (contentDescription / text / testTag) or the View tree (contentDescription → resource id → `TextView` text → class name) |
 | HTTP requests | `http.request` CLIENT span with method, URL, status, duration | `ScoutOkHttpInterceptor` — **opt-in**: add it to your `OkHttpClient`. Injects a W3C `traceparent` on first-party hosts |
 | Errors (handled) | `error` span with `error.fingerprint`, breadcrumbs | `Scout.reportError(...)` |
-| JVM crashes | `app_crash` span with `error.type`, `error.stack_trace`, `error.fingerprint`, `crash.last_screen`, breadcrumbs | `Thread.setDefaultUncaughtExceptionHandler` persists synchronously; replayed on next launch |
-| Native crashes | `native_crash` span with signal info, registers, stack, memory map, binary images (ELF build-ids) | Custom NDK signal handler (`libscout_crash`) + `ApplicationExitInfo` (API 30+). Each OS death is reported exactly once (persisted watermark); normal exits (swipe-away, Force Stop, `exit()`) are never reported as crashes |
-| ANR | `anr` span with thread dump + breadcrumbs | Main-thread watchdog (`scout-anr-watchdog`, polls at `anrThresholdMs / 5`, clamped 200-1000 ms) + `ApplicationExitInfo` `REASON_ANR` post-mortem tombstone |
+| JVM crashes | `native_crash` span with `crash.type = jvm_exception`, `crash.reason` (`<class>: <message>`), `crash.stack_trace`, `crash.thread_name`, `error.type`, `error.stack_trace`, `error.fingerprint`, `crash.last_screen`, breadcrumbs | `Thread.setDefaultUncaughtExceptionHandler` persists synchronously; replayed on next launch. Before scout-android 0.1.15 this was an `app_crash` span |
+| Native crashes | `native_crash` span with `crash.reason` (for example `SIGSEGV (SEGV_MAPERR)`), crash time, signal info, registers, stack, memory map, binary images (ELF build-ids, including libraries loaded after init) | Custom NDK signal handler (`libscout_crash`) + `ApplicationExitInfo` (API 30+). Each OS death is reported exactly once (persisted watermark); normal exits (swipe-away, Force Stop, `exit()`) are never reported as crashes |
+| Unclean exits | `app_unclean_exit` span (`crash.type = unclean_termination`; not counted as a crash, shown on the session timeline) with the dead session's `session.id`, `crash.previous_session_id`, `crash.started_at`, `crash.timestamp` (last active), `crash.status = started`, `crash.last_screen`, breadcrumbs, and `crash.os_reason_name` on Android 11+ (for example `low_memory`, `signaled`) | Checked on the next launch: sent when the previous process died in the foreground and no crash handler reported it, such as a memory or OS kill. Not sent after Force Stop, an app update, a reboot, or a kill while backgrounded. From scout-android 0.1.15 |
+| ANR | `anr` span with thread dump + breadcrumbs | Main-thread watchdog (`scout-anr-watchdog`, polls at `anrThresholdMs / 5`, clamped 200-1000 ms) + `ApplicationExitInfo` `REASON_ANR` post-mortem tombstone. One freeze is counted once (`anr.source = watchdog \| exit_info`) |
 | Jank | `long_task` (≥ `longTaskThresholdMs`) + `frozen_frame` (≥ `frozenFrameThresholdMs`) | AndroidX `JankStats` per Activity window |
 | Memory (opt-in) | `android.memory.usage` gauge (`By`) | `scout-metrics` thread polling every `vitalsCollectionIntervalSeconds` (60 s). Off by default (`enableMemoryMetrics`) |
 | CPU (opt-in) | `android.cpu.usage` gauge (`%`) | Reads `/proc/self/stat`. Off by default (`enableCpuMetrics`) |
@@ -303,7 +304,7 @@ instrumentation defaults to **on**; metric collection defaults to
 | `enableTapTracking` | `true` | All `user_interaction` spans. |
 | `enableHttpTracking` | `true` | `http.request` spans from `ScoutOkHttpInterceptor`. |
 | `enableErrorTracking` | `true` | `error` spans — including manual `Scout.reportError(...)` calls, which become no-ops. |
-| `enableCrashTracking` | `true` | JVM `app_crash` + NDK `native_crash` + `ApplicationExitInfo` fallback. |
+| `enableCrashTracking` | `true` | JVM and NDK `native_crash` + `ApplicationExitInfo` fallback + unclean-exit `app_unclean_exit`. |
 | `enableAnrTracking` | `true` | `anr` spans (watchdog + tombstone). |
 | `enableJankTracking` | `true` | `long_task` / `frozen_frame` spans. |
 | `enableLifecycleTracking` | `true` | `app_lifecycle.changed` spans and the session foreground/background transitions they drive. |
@@ -396,6 +397,13 @@ ScoutConfig(
 - **It runs on any thread**, so keep it fast and thread-safe. A filter
   that throws drops the item, and anything sent to Scout from inside
   the filter is dropped.
+- **Crashes arrive as `native_crash`.** From scout-android 0.1.15,
+  scout-android no longer sends `app_crash`: JVM and NDK crashes are
+  `native_crash` spans, and [unclean exits](#unclean-exits) are a
+  separate `app_unclean_exit` span. A filter that matches
+  `name == "app_crash"` to scrub or drop JVM crashes must match
+  `native_crash` instead. See
+  [Crash span changes in 0.1.15](#crash-span-changes-in-0115).
 
 ## Native crash setup
 
@@ -407,10 +415,13 @@ and the `ApplicationExitInfo` reader all install automatically inside
 
 A `Thread.setDefaultUncaughtExceptionHandler` (chaining any previous
 handler) catches uncaught exceptions on **any** thread, persists a
-report synchronously (`error.type`, `error.message`, `error.stack_trace`,
-`error.fingerprint`, `crash.last_screen`, breadcrumbs) before the
-process dies, and replays it as an `app_crash` span on the **next
-launch**.
+report synchronously before the process dies, and replays it as a
+`native_crash` span on the **next launch** with `crash.type =
+jvm_exception`, `crash.reason` (`<class>: <message>`),
+`crash.stack_trace`, `crash.thread_name`, `crash.last_screen`,
+breadcrumbs, and the `error.*` fields (`error.type`, `error.message`,
+`error.stack_trace`, `error.fingerprint`). Before scout-android 0.1.15
+this was an `app_crash` span.
 
 ### Native (NDK) crashes
 
@@ -418,7 +429,10 @@ A custom in-process signal handler (`libscout_crash`) catches SIGSEGV /
 SIGABRT / SIGBUS / SIGILL / SIGFPE, writes a compact report to
 `cacheDir` (signal info, registers, stack, memory map, binary images
 with ELF build-ids), and emits it as a `native_crash` span on the next
-launch.
+launch. The span carries `crash.reason` (for example
+`SIGSEGV (SEGV_MAPERR)`), the crash time, and
+`crash.binary_images_json` with the build-id of every loaded library,
+including ones loaded after `Scout.initialize`.
 
 ### ApplicationExitInfo fallback (API 30+)
 
@@ -426,10 +440,47 @@ On Android 11+, scout-android reads
 `ActivityManager.getHistoricalProcessExitReasons` and emits a span for
 any OS-recorded death newer than a persisted watermark — **each death
 exactly once across launches**. `REASON_CRASH_NATIVE` → `native_crash`,
-`REASON_CRASH` → `app_crash`, `REASON_ANR` → `anr` (with a tombstone
-thread dump, capped at 128 KB). Benign exits (`user_requested`,
-`user_stopped`, `exit_self`) are filtered out. This catches deaths the
-OS killed before in-process handlers could run (OOM, hard watchdog).
+`REASON_CRASH` (a JVM crash the OS recorded, without a stack) →
+`native_crash` with `crash.type = jvm_crash` and
+`crash.source = exit_info` (`app_crash` before scout-android 0.1.15),
+`REASON_ANR` → `anr` (with a tombstone thread dump, capped at 128 KB).
+Benign exits (`user_requested`, `user_stopped`, `exit_self`) are
+filtered out. This catches deaths the OS killed before in-process
+handlers could run (OOM, hard watchdog).
+
+An ANR caught by both the in-app watchdog and `ApplicationExitInfo` is
+reported once, with `anr.source = watchdog` or `exit_info`. A JVM crash
+no longer also produces an `anr` while the process tears down.
+
+### Unclean exits
+
+From scout-android 0.1.15, an `app_unclean_exit` span
+(`crash.type = unclean_termination`) is sent on the next launch when
+the previous process died while the app was in the foreground and no
+crash handler reported it — for example a memory kill or another OS
+kill. It carries the dead session's `session.id`,
+`crash.previous_session_id`, `crash.started_at`, `crash.timestamp`
+(when the app was last active), `crash.status = started`,
+`crash.last_screen`, and breadcrumbs. On Android 11+ it also carries
+the OS exit reason in `crash.os_reason_name` (for example `low_memory`
+or `signaled`). It is not sent after a user Force Stop, an app update,
+a device reboot, or a kill while the app was in the background.
+
+An unclean exit is not counted as a crash: it does not appear in crash
+lists or affect the crash-free rate. It shows on the session timeline.
+
+### Crash span changes in 0.1.15
+
+If you upgrade from scout-android 0.1.14 or earlier:
+
+- Uncaught JVM crashes and OS-recorded JVM crashes are `native_crash`
+  spans (`crash.type = jvm_exception` / `jvm_crash`), not `app_crash`.
+- scout-android no longer sends `app_crash`. Unclean exits are a
+  separate [`app_unclean_exit`](#unclean-exits) span, which is not
+  counted as a crash.
+- A `beforeSend` filter that matches `name == "app_crash"` to scrub or
+  drop JVM crashes must match `native_crash`. Dashboards and alerts that
+  count `app_crash` as crashes should do the same.
 
 Because crashes drain on the **next** launch, to test: trigger a real
 fault, relaunch the app, then check the collector.
@@ -489,7 +540,8 @@ status to Logcat.
 | Symptom | Likely cause + fix |
 |---|---|
 | No `http.request` spans | HTTP is opt-in — add `ScoutOkHttpInterceptor` to your `OkHttpClient`. |
-| `native_crash` / `app_crash` not appearing after a crash | Crashes drain on the *next* launch. Relaunch the app, then check the collector. |
+| `native_crash` not appearing after a crash | Crashes drain on the *next* launch. Relaunch the app, then check the collector. |
+| `app_unclean_exit` not appearing after the app was killed | `app_unclean_exit` reports an [unclean exit](#unclean-exits) on the next launch, and only when the app died in the foreground. It is not sent after Force Stop, an app update, a reboot, or a background kill. |
 | Android `native_crash` empty on API < 30 | `ApplicationExitInfo` requires API 30+. Older devices only get whatever the in-process NDK handler caught. |
 | Crash button gives a graceful shutdown | You're calling `exit()`, which no crash reporter intercepts. Trigger a real fault (uncaught exception, or a native null-deref). |
 | Compose screens not tracked | Attach `NavController.trackScoutScreens()`, or call `Scout.setScreen(...)` manually. |
