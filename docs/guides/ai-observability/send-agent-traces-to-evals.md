@@ -1,13 +1,11 @@
 ---
-title:
-  Send AI Agent Traces to base14 Evals - Span Shape, Trace Attributes and
-  Checklist
+title: Send AI Agent Traces to base14 Evals
 sidebar_label: Send Agent Traces to Evals
 sidebar_position: 12
 description:
-  Send LLM and AI agent traces through the Scout Collector to base14 Evals.
-  Which spans reach Evals, the attributes it reads, trace-level tags for
-  evaluation rules, and Python and TypeScript examples.
+  Send LLM and agent traces via the Scout Collector to base14 Evals. Covers
+  spans and attributes it reads, trace tags for rules, and Python and
+  TypeScript code.
 keywords:
   [
     base14 evals,
