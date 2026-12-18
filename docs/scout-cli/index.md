@@ -34,7 +34,7 @@ These commands require authentication with a
 | [context](./scout-access/context.md) | Manage multiple account contexts |
 | [alerts](./scout-access/alerts.md) | Query alert history |
 | [logs](./scout-access/logs.md) | Query service logs |
-| [metrics](./scout-access/metrics.md) | Query service metrics |
+| [metrics](./scout-access/metrics.md) | List service metrics and query their values |
 | [traces](./scout-access/traces.md) | Query distributed traces |
 | [service-map](./scout-access/service-map.md) | Visualize service topology |
 | [artifacts](./scout-access/artifacts.md) | Upload debug artifacts for crash symbolication |
