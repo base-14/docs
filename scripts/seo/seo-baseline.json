@@ -187,7 +187,6 @@
   "description:docs/operate/gitops-workspaces.md": "Develop, test, and deploy new Scout dashboards as code. Push dashboard JSON to your GitOps Developer Workspace with the Scout CLI, check it against real data, then deploy it through your team's pipeline.",
   "description:docs/operate/recommended-collector-configuration.md": "Configure Scout Collector for optimal reliability. Learn essential settings for compression, batching, retries, and memory management to ensure reliable telemetry data delivery.",
   "description:docs/operate/rum/screens.md": "Measure per-screen performance with RUM in base14 Scout. Track load times, Core Web Vitals (LCP, INP, CLS), frame rendering, memory and CPU usage, jank, and crashes by screen.",
-  "description:docs/scout-cli/installation.md": "Install the Scout CLI on macOS or Linux via Homebrew.",
   "description:docs/scout-cli/otel-config/config-init.md": "Generate a production-ready OpenTelemetry Collector configuration file using an interactive wizard. Supports Prometheus endpoint discovery, signal selection, and multiple authentication methods.",
   "description:docs/scout-cli/scout-access/alerts.md": "Query alert history from the Scout platform. Filter by time range, tags, and dashboard.",
   "description:docs/scout-cli/scout-access/capo.md": "Inspect and configure your OpenTelemetry Collector fleet from the Scout CLI. List collectors, read and assign configurations, roll back, restart, report what a change would do, and review changes held for approval.",
