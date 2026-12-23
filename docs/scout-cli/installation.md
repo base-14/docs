@@ -28,6 +28,12 @@ keywords:
 brew install base-14/tap/scout
 ```
 
+To upgrade later:
+
+```bash
+brew upgrade base-14/tap/scout
+```
+
 ## Install with WinGet (Windows)
 
 Run this in PowerShell or Command Prompt:
