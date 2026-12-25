@@ -256,10 +256,10 @@ receivers:
 ```
 
 The `processes` scraper above reports lightweight, system-wide process
-counts and needs no special privileges. A separate `process` scraper
-(not shown) reports per-process metrics and needs elevated privileges to
-read other users' entries under `/proc` — see
-[Running with elevated privileges](#running-with-elevated-privileges).
+counts and needs no special privileges. Per-process CPU, memory and thread
+metrics come from a separate `process` scraper, which also runs without
+root; see [Per-process metrics](./process-metrics.md) to turn it on and
+control its cost.
 
 #### Container logs (Docker)
 
