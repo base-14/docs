@@ -81,7 +81,7 @@ does.
 | Signal | What Temporal and Pydantic AI emit | What the [example](#complete-example) adds |
 | --- | --- | --- |
 | Traces | `StartWorkflow`, `RunWorkflow`, `StartActivity`, `RunActivity` and the signal, update and query spans from `OpenTelemetryPlugin`, with IDs that survive replay. Pydantic AI's `invoke_agent`, `chat` and `execute_tool` spans inside workflow code. | Five `kyc.*` wait and arrival spans, links from arrivals to their handler spans, `base14.kyc.*` attributes, `base14.temporal.activity.attempt` from an interceptor, cost and `error.type` from a span exporter. FastAPI and psycopg spans. |
-| Metrics | The Temporal SDK's `temporal_*` metrics from the client runtime. `gen_ai.client.token.usage` from Pydantic AI. | `base14.kyc.*` counters and histograms from workflow code through `ReplaySafeMeterProvider`. `http.server.*` from FastAPI. |
+| Metrics | The Temporal SDK's `temporal_*` metrics from the client runtime. Pydantic AI's own `gen_ai.client.token.usage`, from older GenAI conventions. | `base14.kyc.*` counters and histograms from workflow code through `ReplaySafeMeterProvider`. `http.server.*` from FastAPI. |
 | Logs | Python `logging` only. `workflow.logger` and `activity.logger` add the workflow and activity attributes to each line. Pydantic AI writes no log records. | OTLP export through `ReplaySafeLoggerProvider`, so every line carries its trace and span ID, and every case line `base14.kyc.case_id`. |
 
 ## Prerequisites
@@ -97,26 +97,25 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `pydantic-ai-slim` | 2.81.0, with the `temporal` and `openai` extras |
+| `pydantic-ai-slim` | 2.83.0, with the `temporal` and `openai` extras |
 | `temporalio` | 1.38.0, with the `opentelemetry` extra |
-| `opentelemetry-sdk`, `opentelemetry-api`, OTLP HTTP exporter | 1.46.1 |
-| `opentelemetry-instrumentation-psycopg`, `-logging` | 0.67b1 |
-| `fastapi` / `uvicorn` | 0.168.0 / 0.57.0 |
+| `opentelemetry-sdk`, `opentelemetry-api`, OTLP HTTP exporter | 1.46.2 |
+| `opentelemetry-instrumentation-psycopg`, `-logging` | 0.67b2 |
+| `fastapi` / `uvicorn` | 0.168.3 / 0.58.0 |
 | Temporal server and admin tools | 1.32.0 |
 | Temporal UI | 2.54.1 |
 | PostgreSQL | 18.6 |
-| Ollama | 0.40.21, with `gemma4:e2b` and `qwen3.5:9B` |
+| Ollama | 0.40.25, with `gemma4:e2b` and `qwen3.5:9B` |
 | OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`ai-kyc-onboarding`](https://github.com/base-14/examples/tree/main/python/ai-kyc-onboarding) |
 
-Last verified 2026-12-15 with Pydantic AI 2.81.0 and Temporal Python SDK
+Last verified 2026-12-25 with Pydantic AI 2.83.0 and Temporal Python SDK
 1.38.0, against
-[`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai)
-at commit `4f85037` (2026-10-06). The GenAI conventions are in Development
-status, and `OpenTelemetryPlugin`, `create_tracer_provider` and the
-replay-safe providers are marked experimental in temporalio 1.38.0. Pin both
-`temporalio` and `pydantic-ai-slim` exactly and re-check the spans after each
-upgrade.
+[`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai/tree/v0.1.0)
+v0.1.0 (2026-11-21), development stability. `OpenTelemetryPlugin`,
+`create_tracer_provider` and the replay-safe providers are marked experimental
+in temporalio 1.38.0. Pin both `temporalio` and `pydantic-ai-slim` exactly and
+re-check the spans after each upgrade.
 
 ## Installation
 
@@ -129,11 +128,11 @@ import TabItem from '@theme/TabItem';
 ```
 
 ```bash showLineNumbers title="Terminal"
-uv add "pydantic-ai-slim[temporal,openai]==2.81.0" \
+uv add "pydantic-ai-slim[temporal,openai]==2.83.0" \
   "temporalio[opentelemetry]==1.38.0" \
-  opentelemetry-sdk==1.46.1 \
-  opentelemetry-exporter-otlp-proto-http==1.46.1 \
-  opentelemetry-instrumentation-logging==0.67b1
+  opentelemetry-sdk==1.46.2 \
+  opentelemetry-exporter-otlp-proto-http==1.46.2 \
+  opentelemetry-instrumentation-logging==0.67b2
 ```
 
 ```mdx-code-block
@@ -142,11 +141,11 @@ uv add "pydantic-ai-slim[temporal,openai]==2.81.0" \
 ```
 
 ```bash showLineNumbers title="Terminal"
-pip install "pydantic-ai-slim[temporal,openai]==2.81.0" \
+pip install "pydantic-ai-slim[temporal,openai]==2.83.0" \
   "temporalio[opentelemetry]==1.38.0" \
-  opentelemetry-sdk==1.46.1 \
-  opentelemetry-exporter-otlp-proto-http==1.46.1 \
-  opentelemetry-instrumentation-logging==0.67b1
+  opentelemetry-sdk==1.46.2 \
+  opentelemetry-exporter-otlp-proto-http==1.46.2 \
+  opentelemetry-instrumentation-logging==0.67b2
 ```
 
 ```mdx-code-block
@@ -783,7 +782,8 @@ GROUP BY t
 ORDER BY t
 ```
 
-Pydantic AI adds `gen_ai.client.token.usage`, and FastAPI records
+Pydantic AI adds its own `gen_ai.client.token.usage`, a name from older GenAI
+conventions that semconv-genai v0.1.0 replaces, and FastAPI records
 `http.server.request.duration` and `http.server.active_requests`.
 
 ### Temporal SDK Metrics
@@ -799,7 +799,8 @@ Among them are `temporal_workflow_completed`,
 
 ## Content Capture and Temporal History
 
-Content capture is on in the example. See
+Content capture is on in the example. Captured content is scrubbed of email
+addresses, phone numbers and IPv4 addresses before export. See
 [Content Capture](./pydantic-ai.md#content-capture).
 
 Temporal history is a second copy of the same data, separate from telemetry.
@@ -810,7 +811,7 @@ payloads is out of scope for the example.
 
 ## Known Gaps
 
-As of Pydantic AI 2.81.0 and Temporal Python SDK 1.38.0, verified 2026-12-15:
+As of Pydantic AI 2.83.0 and Temporal Python SDK 1.38.0, verified 2026-12-25:
 
 - **An open case has no root span.** `RunWorkflow` is exported when the case
   closes, so a waiting case shows finished child spans under a missing
@@ -1104,4 +1105,4 @@ Source:
 - [OpenTelemetry Demo](https://github.com/open-telemetry/opentelemetry-demo),
   whose agent service is a LangGraph agent without durable execution.
 - [OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai),
-  in Development status as of September 2026.
+  semconv-genai v0.1.0 (2026-11-21), development stability.

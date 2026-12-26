@@ -86,12 +86,12 @@ does.
 | Signal | What the instrumentation emits | What the [example](#complete-example) adds |
 | --- | --- | --- |
 | Traces | A `chat {model}` span per SDK call from the OpenAI and Anthropic packages, `generate_content {model}` from the Google package, and FastAPI and SQLAlchemy spans. LangGraph itself emits none for plain function nodes. | `pipeline.run` and an `invoke_agent {node}` span per node, per-item spans, a `retrieval` span, and the agent, campaign ID, provider and cost on chat spans. |
-| Metrics | `gen_ai.client.token.usage` and `gen_ai.client.operation.duration` from the packages. | `base14.gen_ai.cost`, `.retry.count`, `.fallback.count`, `.error.count` and `.evaluation.score`. |
+| Metrics | `gen_ai.client.inference.duration`, the `gen_ai.client.inference.usage.*` token counters and the `gen_ai.client.inference.operation.*` token histograms, from the packages. | `gen_ai.invoke_agent.duration`, `.inference_calls` and `.tool_calls` for the node spans, `gen_ai.retrieval.duration`, and `base14.gen_ai.cost`, `.retry.count`, `.fallback.count`, `.error.count` and `.evaluation.score`. |
 | Logs | None. | Trace and span IDs on the application's log lines, through the logging instrumentation. No OTLP log export. |
 
 ## Prerequisites
 
-- Python 3.10 or later. The example uses 3.14.
+- Python 3.11 or later. The example uses 3.14.
 - A model the SDKs can reach. The Quick Start and the example use Ollama with
   `qwen3.5:9B` through its OpenAI-compatible `/v1` endpoint, which needs no API
   key. Anthropic, OpenAI and Google are configurable alternatives.
@@ -103,24 +103,28 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `langgraph` | 1.2.22 |
-| `openai` | 3.52.0 |
-| `anthropic` | 2.9.0 |
+| `langgraph` | 1.3.1 |
+| `openai` | 3.66.0 |
+| `anthropic` | 2.19.0 |
 | `google-genai` | 2.34.0 |
-| `opentelemetry-instrumentation-genai-openai`, `-genai-anthropic` | 1.3b0 |
-| `opentelemetry-instrumentation-google-genai` | 1.3b0 |
-| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.2 |
-| `opentelemetry-exporter-otlp-proto-http` | 1.45.2 |
-| `opentelemetry-instrumentation-sqlalchemy`, `-httpx`, `-logging` | 0.66b2 |
-| `fastapi` | 0.163.1 |
+| `opentelemetry-instrumentation-genai-openai`, `-genai-anthropic` | 1.4b0 |
+| `opentelemetry-instrumentation-google-genai` | 1.4b0 |
+| `opentelemetry-util-genai` | 1.4b0 |
+| `opentelemetry-sdk`, `opentelemetry-api` | 1.46.1 |
+| `opentelemetry-exporter-otlp-proto-http` | 1.46.1 |
+| `opentelemetry-instrumentation-sqlalchemy`, `-httpx`, `-logging` | 0.67b1 |
+| `fastapi` | 0.166.0 |
 | Python | 3.14 |
-| Ollama | 0.40.16, with `qwen3.5:9B` |
-| OpenTelemetry Collector Contrib | 0.165.0 |
+| Ollama | 0.40.25, with `qwen3.5:9B` |
+| OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`ai-sales-intelligence`](https://github.com/base-14/examples/tree/main/python/ai-sales-intelligence) |
 
-Last verified 2026-11-21 with LangGraph 1.2.22, against Ollama `qwen3.5:9B`.
-The GenAI packages are beta and always emit the latest experimental
-conventions, so pin exact versions and re-check the spans after each upgrade.
+Last verified 2026-12-25 with LangGraph 1.3.1 and the GenAI packages 1.4b0,
+against Ollama `qwen3.5:9B`. The packages follow semconv-genai v0.1.0
+(2026-11-21), development stability. They are beta, move together with
+`opentelemetry-util-genai` from the same release and `opentelemetry-api ~=
+1.46`, and always emit the latest experimental conventions, so pin exact
+versions and re-check the spans and metrics after each upgrade.
 
 ## Installation
 
@@ -424,7 +428,19 @@ class LLMCallAttributesProcessor(SpanProcessor):
 
 Cost and PII scrubbing need the finished span, so a span exporter wraps the
 OTLP exporter, adds `base14.gen_ai.cost_usd` from `_shared/pricing.json` and
-scrubs emails, phone numbers and similar from captured content before export.
+scrubs emails, IPv4 addresses, phone numbers and similar from captured content
+before export. The content is structured, a list of messages with typed parts,
+so the scrubber walks every string inside it and caps each text value at 1000
+characters for input messages, 2000 for output messages and 500 for system
+instructions. The packages emit the `gen_ai.client.inference.operation.details`
+log record only when a logger provider is set; the example sets none.
+
+The node spans are the example's own, so no package records their metrics. The
+example records `gen_ai.invoke_agent.duration`,
+`gen_ai.invoke_agent.inference_calls` and `gen_ai.invoke_agent.tool_calls` for
+each node run, counting every model call attempt, and
+`gen_ai.retrieval.duration` for the research agent's prospect search, with the
+names, units and buckets of semconv-genai v0.1.0.
 The [LLM Observability guide](../../../guides/ai-observability/llm-observability.md)
 walks through both pieces.
 
@@ -459,8 +475,8 @@ as a `gen_ai.evaluation.result` event on the item's span, plus a
 
 ## Known Gaps
 
-As of the OpenAI, Anthropic and Google GenAI packages 1.3b0 with LangGraph
-1.2.22, verified 2026-11-21:
+As of the OpenAI, Anthropic and Google GenAI packages 1.4b0 with LangGraph
+1.3.1, verified 2026-12-25:
 
 - **No spans for plain function nodes.** Neither LangGraph nor the LangChain
   instrumentation traces them. Open an `invoke_agent` span per node.
@@ -468,15 +484,17 @@ As of the OpenAI, Anthropic and Google GenAI packages 1.3b0 with LangGraph
   Spans inside the run do not nest under it.
 - **`gen_ai.provider.name` is `openai` for Ollama.** The OpenAI package names
   any endpoint the SDK reaches `openai`. A span processor corrects the span;
-  the `gen_ai.client.*` metric points still say `openai`.
+  the `gen_ai.client.inference.*` metric points still say `openai`.
 - **No node or business context on chat spans**, and none on the token and
   duration metrics. Add it to spans in a span processor; group token metrics by
   model, not by node.
 - **One span per attempt.** An SDK's own retries happen inside one span; turn
   them off when the application retries.
 - **Content capture takes mode values only**, and is read once at
-  `instrument()`. Content events from `event_only` and `span_and_event` are not
-  scrubbed by a span exporter.
+  `instrument()`.
+- **The details log record bypasses a span exporter.** With a logger provider
+  set, scrub or drop `gen_ai.client.inference.operation.details` in a log
+  record processor.
 
 ## What to Look For in Scout
 
@@ -497,8 +515,8 @@ per prospect or draft.
 
 Sum `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` on `chat`
 spans grouped by `gen_ai.agent.name`, and `base14.gen_ai.cost` by the same
-attribute. The `gen_ai.client.token.usage` metric carries no node, so use it
-for totals by model.
+attribute. The `gen_ai.client.inference.usage.*` counters carry no node, so
+use them for totals by model.
 
 ### Find prospects the pipeline skipped
 

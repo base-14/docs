@@ -331,8 +331,8 @@ As of Codex CLI 0.160.0, verified 2026-10-04:
   The only `gen_ai.*` attributes are the `gen_ai.usage.*` token counts on
   `handle_responses`. Dashboards built on `chat {model}` and `execute_tool`
   spans do not pick these spans up.
-- **No GenAI metrics.** `gen_ai.client.token.usage` and
-  `gen_ai.client.operation.duration` are absent. Tokens are in
+- **No GenAI metrics.** No `gen_ai.client.*` metric arrives, under either
+  the older core names or the semconv-genai v0.1.0 names. Tokens are in
   `codex.turn.token_usage`.
 - **No cost.** No metric, span or event carries a cost.
 - **A turn is several traces.** The turn, the thread start and the

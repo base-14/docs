@@ -86,12 +86,12 @@ does.
 | Signal | What the instrumentations emit | What the [example](#complete-example) adds |
 | --- | --- | --- |
 | Traces | `invoke_workflow`, `invoke_agent` and `execute_tool` spans from the SDK instrumentation, `chat` spans from the OpenAI client instrumentation. | Request IDs, prompt versions and the model server through a span processor. The exception type in place of `_OTHER`, cost and `gen_ai.provider.name` in a span exporter. FastAPI, httpx and psycopg spans, and one hand-written span. |
-| Metrics | `gen_ai.client.*`, `gen_ai.invoke_agent.duration`, `gen_ai.invoke_workflow.duration` and `gen_ai.execute_tool.duration`. | Application counters and a duration histogram under `base14.filing.*`. `http.server.*` and `http.client.duration`. |
-| Logs | None. | The OpenTelemetry `LoggingHandler` on the root logger, so every line carries the trace and span ID. |
+| Metrics | semconv-genai v0.1.0 names: `gen_ai.client.inference.duration`, the `gen_ai.client.inference.usage.*` token counters, the `gen_ai.client.inference.operation.*` token histograms, `gen_ai.invoke_agent.duration`, `.inference_calls` and `.tool_calls`, and `gen_ai.execute_tool.duration`. | Application counters and a duration histogram under `base14.filing.*`. `http.server.*` and `http.client.duration`. |
+| Logs | A `gen_ai.client.inference.operation.details` log record per model call from the OpenAI client instrumentation, whenever a logger provider is set. | The OpenTelemetry `LoggingHandler` on the root logger, so every line carries the trace and span ID. A log processor that drops the details record when capture is off and scrubs content. |
 
 ## Prerequisites
 
-- Python 3.10 or later. The example uses 3.14.
+- Python 3.11 or later. The example uses 3.14.
 - A model the SDK can reach, with tool calling. The Quick Start and the
   example use Ollama's OpenAI-compatible endpoint with `qwen3.5:9B`, which
   needs no API key.
@@ -103,23 +103,25 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `openai-agents` | 0.26.2 |
+| `openai-agents` | 0.27.0 |
 | `openai` | 3.51.0 |
-| `opentelemetry-instrumentation-genai-openai-agents` | 1.3b0 |
-| `opentelemetry-instrumentation-genai-openai` | 1.3b0 |
-| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.3 |
-| `opentelemetry-exporter-otlp-proto-http` | 1.45.3 |
-| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.66b3 |
-| `fastapi` | 0.165.0 |
+| `opentelemetry-instrumentation-genai-openai-agents` | 1.4b0 |
+| `opentelemetry-instrumentation-genai-openai` | 1.4b0 |
+| `opentelemetry-util-genai` | 1.4b0 |
+| `opentelemetry-sdk`, `opentelemetry-api` | 1.46.1 |
+| `opentelemetry-exporter-otlp-proto-http` | 1.46.1 |
+| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.67b1 |
+| `fastapi` | 0.167.0 |
 | Python | 3.14 |
-| Ollama | 0.40.21, with `qwen3.5:9B` and `gemma4:e2b` |
-| OpenTelemetry Collector Contrib | 0.166.0 |
+| Ollama | 0.40.25, with `qwen3.5:9B` and `gemma4:e2b` |
+| OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`ai-filing-analyst`](https://github.com/base-14/examples/tree/main/python/ai-filing-analyst) with `FILING_FRAMEWORK=openai-agents` |
 
-Last verified 2026-12-08 with the OpenAI Agents SDK 0.26.2. The GenAI
-conventions are in Development status and both instrumentations are betas,
-so attribute names can change between releases. Pin all three packages to
-exact versions and re-check the spans after each upgrade.
+Last verified 2026-12-25 with the OpenAI Agents SDK 0.27.0 and both
+instrumentations at 1.4b0. They follow semconv-genai v0.1.0 (2026-11-21),
+development stability, and are betas, so names can change between releases.
+Pin all three packages and `opentelemetry-util-genai` to exact versions and
+re-check the spans and metrics after each upgrade.
 
 ## Installation
 
@@ -132,11 +134,11 @@ import TabItem from '@theme/TabItem';
 ```
 
 ```bash showLineNumbers title="Terminal"
-uv add openai-agents==0.26.2 \
-  opentelemetry-instrumentation-genai-openai-agents==1.3b0 \
-  opentelemetry-instrumentation-genai-openai==1.3b0 \
-  opentelemetry-sdk==1.45.3 \
-  opentelemetry-exporter-otlp-proto-http==1.45.3
+uv add openai-agents==0.27.0 \
+  opentelemetry-instrumentation-genai-openai-agents==1.4b0 \
+  opentelemetry-instrumentation-genai-openai==1.4b0 \
+  opentelemetry-sdk==1.46.1 \
+  opentelemetry-exporter-otlp-proto-http==1.46.1
 ```
 
 ```mdx-code-block
@@ -145,11 +147,11 @@ uv add openai-agents==0.26.2 \
 ```
 
 ```bash showLineNumbers title="Terminal"
-pip install openai-agents==0.26.2 \
-  opentelemetry-instrumentation-genai-openai-agents==1.3b0 \
-  opentelemetry-instrumentation-genai-openai==1.3b0 \
-  opentelemetry-sdk==1.45.3 \
-  opentelemetry-exporter-otlp-proto-http==1.45.3
+pip install openai-agents==0.27.0 \
+  opentelemetry-instrumentation-genai-openai-agents==1.4b0 \
+  opentelemetry-instrumentation-genai-openai==1.4b0 \
+  opentelemetry-sdk==1.46.1 \
+  opentelemetry-exporter-otlp-proto-http==1.46.1
 ```
 
 ```mdx-code-block
@@ -157,9 +159,10 @@ pip install openai-agents==0.26.2 \
 </Tabs>
 ```
 
-Both instrumentations need `opentelemetry-api` 1.43 or later. The agents
-instrumentation emits no model-call spans. The OpenAI client instrumentation
-adds them. For logs, add `opentelemetry-instrumentation-logging==0.66b3`.
+Both instrumentations need `opentelemetry-util-genai` 1.4b0, which pip and uv
+install with them, and `opentelemetry-api ~= 1.46`. The agents instrumentation
+emits no model-call spans. The OpenAI client instrumentation adds them. For
+logs, add `opentelemetry-instrumentation-logging==0.67b1`.
 
 ## Quick Start
 
@@ -245,7 +248,8 @@ name. If no trace shows up, check the endpoint and see
 [Troubleshooting](#troubleshooting).
 
 The workflow name comes from `RunConfig(workflow_name=...)`, default
-`Agent workflow`.
+`Agent workflow`. The instrumentation records it as `gen_ai.agent.name` on
+the `invoke_workflow` span. The example names each run `filing_question`.
 
 ## Configuration
 
@@ -310,7 +314,7 @@ The psycopg `SELECT` and `INSERT` spans are left out.
 
 ```text showLineNumbers title="One ranking question"
 POST /questions
-|-- invoke_workflow Agent workflow
+|-- invoke_workflow filing_question
 |   `-- invoke_agent analyst
 |       |-- chat qwen3.5:9B
 |       |-- execute_tool rank_among_filers
@@ -320,7 +324,7 @@ POST /questions
 |       |       |   `-- GET                    SEC frames API
 |       |       `-- chat gemma4:e2b
 |       `-- chat qwen3.5:9B                    ends in text
-|-- invoke_workflow Agent workflow             the reminder run
+|-- invoke_workflow filing_question            the reminder run
 |   `-- invoke_agent analyst
 |       |-- chat qwen3.5:9B
 |       `-- execute_tool FilingAnswer          the typed answer
@@ -342,8 +346,8 @@ that calls `FilingAnswer` the first time has one `invoke_workflow`.
 
 The attributes worth knowing:
 
-- `gen_ai.workflow.name` on `invoke_workflow`, and `gen_ai.agent.name` on
-  `invoke_agent`.
+- `gen_ai.agent.name` on `invoke_workflow`, set to the workflow name, and on
+  `invoke_agent`, set to the agent name.
 - `gen_ai.conversation.id`, from `group_id`, on `invoke_workflow`,
   `invoke_agent` and `chat`.
 - `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.response.id`,
@@ -356,7 +360,8 @@ The attributes worth knowing:
   `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result` when content is
   captured.
 - `gen_ai.input.messages`, `gen_ai.output.messages` and
-  `gen_ai.tool.definitions` on `chat` when content is captured.
+  `gen_ai.tool.definitions` on `chat` when content is captured, as structured
+  values: messages with their parts, and tool call arguments as a mapping.
 
 `gen_ai.provider.name` is `openai` on `chat`, whichever server the client
 reached. `invoke_agent` carries no model, provider or server address. The
@@ -364,15 +369,24 @@ example's span processor adds `server.address` and `server.port` to it.
 
 ### OpenAI Agents SDK Metrics
 
-The two instrumentations record these through the global meter provider:
+The two instrumentations record these through the global meter provider,
+with the semconv-genai v0.1.0 names. The OpenAI client instrumentation records
+the model-call metrics, and the agents instrumentation the agent and tool
+metrics:
 
 | Metric | What it measures | Attributes |
 | --- | --- | --- |
-| `gen_ai.client.operation.duration` | Model call duration. | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `server.address`, `server.port`, `openai.response.system_fingerprint`. |
-| `gen_ai.client.token.usage` | Tokens per model call. | The above, plus `gen_ai.token.type`. |
-| `gen_ai.invoke_workflow.duration` | Workflow duration. | `gen_ai.workflow.name`. |
-| `gen_ai.invoke_agent.duration` | Agent run duration. | `gen_ai.agent.name`, and `error.type` on a failed run. |
+| `gen_ai.client.inference.duration` | Model call duration, failed calls included. | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `server.address`, `server.port`, `openai.response.system_fingerprint`, and `error.type` on a failed call. |
+| `gen_ai.client.inference.operation.input_tokens`, `.output_tokens` | Tokens per model call, for percentiles. | The same. |
+| `gen_ai.client.inference.usage.input_tokens`, `.output_tokens`, `.cache_read.input_tokens` | Token counters. A call that reports no tokens of a type adds nothing. | The same, plus `gen_ai.token.modality`. |
+| `gen_ai.invoke_agent.duration` | Agent run and workflow duration. | `gen_ai.operation.name` (`invoke_agent` or `invoke_workflow`), `gen_ai.agent.name`, `gen_ai.agent.invocation.root`, and `error.type` on a failed run. |
+| `gen_ai.invoke_agent.inference_calls`, `.tool_calls` | Model calls and tool calls per agent run. | `gen_ai.operation.name`, `gen_ai.agent.name`. |
 | `gen_ai.execute_tool.duration` | Tool call duration. | `gen_ai.tool.name`, `gen_ai.tool.type`, and `error.type` on a failed call. |
+
+A workflow records on `gen_ai.invoke_agent.duration` with
+`gen_ai.operation.name=invoke_workflow` and its name in `gen_ai.agent.name`.
+Ollama reports no modality, so the counters carry
+`gen_ai.token.modality=unknown`.
 
 `gen_ai.provider.name` on the client metrics is `openai` on any
 OpenAI-compatible server. Filter them by `server.address` to tell servers
@@ -523,7 +537,10 @@ The SDK has no wall-clock limit on a run. The example wraps the run in
 
 ## Logs and Trace Correlation
 
-The instrumentations emit no logs. The example adds the OpenTelemetry
+The OpenAI client instrumentation emits a
+`gen_ai.client.inference.operation.details` log record per model call whenever
+a logger provider is set; with `SPAN_ONLY` it carries no content, since the
+content is on the span. The example adds the OpenTelemetry
 `LoggingHandler` to the root logger, as in
 [Strands Agents](./strands-agents.md#logs-and-trace-correlation), so every
 application log record goes to the collector with the trace ID and span ID
@@ -549,6 +566,15 @@ def apply_capture_mode() -> None:
 `CAPTURE_CONTENT_VARIABLE` is
 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`, from `telemetry.py`.
 
+Captured content is structured: messages with typed parts, and tool call
+arguments as a mapping. The example scrubs it on the way out.
+`GenAISpanExporter` scrubs the content attributes of spans, and
+`GenAIEventProcessor` scrubs log records and drops the details record when
+capture is off. Every string inside the content is scrubbed of email addresses,
+phone numbers, IPv4 addresses, bearer tokens and API keys, and each text value
+is capped at 1000 characters in `gen_ai.input.messages`, 2000 in
+`gen_ai.output.messages` and 500 in `gen_ai.system_instructions`.
+
 ## Adding Cost and Error Type with a Span Exporter
 
 The example wraps the OTLP span exporter to add, on the way out:
@@ -564,13 +590,13 @@ The example wraps the OTLP span exporter to add, on the way out:
 - `gen_ai.provider.name=ollama` on each `chat` span, in place of `openai`.
   The client metrics keep `openai`.
 
-See `CostAndErrorAttributingSpanExporter` in the example's
+See `GenAISpanExporter` in the example's
 [`telemetry.py`](https://github.com/base-14/examples/blob/main/python/ai-filing-analyst/src/filing_analyst/telemetry.py).
 
 ## Known Gaps
 
-As of the OpenAI Agents SDK 0.26.2 and both instrumentations at 1.3b0,
-verified 2026-12-08:
+As of the OpenAI Agents SDK 0.27.0 and both instrumentations at 1.4b0,
+verified 2026-12-25:
 
 - **Traces go to OpenAI unless you turn that off.** Without
   `disable_openai_trace_export=True`, the SDK's exporter stays active next to
@@ -599,7 +625,8 @@ verified 2026-12-08:
 - **Strict tool schemas make every parameter required.** Small models fill
   optional parameters with placeholder text. Register tools with
   `strict_mode=False`.
-- **No logs.** Add the `LoggingHandler` yourself.
+- **No application logs.** Add the `LoggingHandler` yourself. The only log
+  record the instrumentations emit is the details record.
 
 ## What to Look For in Scout
 
@@ -629,9 +656,9 @@ analyst's answer then says the ranking is unavailable.
 ### Read tokens by model
 
 Sum `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` on `chat`
-spans, grouped by `gen_ai.request.model`, or read the
-`gen_ai.client.token.usage` metric by `gen_ai.request.model` and
-`gen_ai.token.type`.
+spans, grouped by `gen_ai.request.model`, or sum the
+`gen_ai.client.inference.usage.input_tokens` and `.output_tokens` counters by
+`gen_ai.request.model`.
 
 ## Production Patterns
 

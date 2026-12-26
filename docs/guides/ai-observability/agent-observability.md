@@ -125,20 +125,19 @@ starting, ensure you have:
 
 | Component               | Minimum Version | Recommended |
 | ----------------------- | --------------- | ----------- |
-| opentelemetry-sdk       | 1.39.0          | 1.39+       |
-| opentelemetry-api       | 1.39.0          | 1.39+       |
-| GenAI semantic conv.    | 1.36 (baseline) | 1.37+       |
+| opentelemetry-sdk       | 1.39.0          | 1.46+       |
+| opentelemetry-api       | 1.39.0          | 1.46+       |
+| GenAI semantic conv.    | 1.36 (baseline) | semconv-genai v0.1.0 |
 | Python (samples)        | 3.12            | 3.13+       |
 
-Last verified 2026-10-07 against two runs on local Ollama models: the
-`ai-kyc-onboarding` example on Pydantic AI 2.49.0 and Temporal Python SDK
-1.33.0, and the `agent-rebooking` example on Microsoft Agent Framework 1.23.0
-and the MCP C# SDK 2.2.0, each through its own Scout verification, with
-[`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai)
-at commit `4f85037` (2026-10-06). The agent conventions are in Development
-status, so pin each instrumentation to an exact version and re-check the
-spans after every upgrade. Framework-specific dates are on the framework
-pages under [What's Next](#whats-next).
+Last verified 2026-12-25 against two runs on local Ollama models: the
+`ai-kyc-onboarding` example on Pydantic AI 2.83.0 and Temporal Python SDK
+1.38.0, and the `agent-rebooking` example on Microsoft Agent Framework 1.29.0
+and the MCP C# SDK 2.5.0, each through its own Scout verification, against
+[`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai/tree/v0.1.0)
+v0.1.0 (2026-11-21), development stability, so pin each instrumentation to
+an exact version and re-check the spans after every upgrade. Framework-specific
+dates are on the framework pages under [What's Next](#whats-next).
 
 ## The Agent Timeline
 
@@ -457,12 +456,22 @@ metric is recorded:
 | `gen_ai.client.inference.operation.input_tokens`  | Histogram | `gen_ai.agent.name`, model       |
 | `gen_ai.client.inference.operation.output_tokens` | Histogram | `gen_ai.agent.name`, model       |
 | `gen_ai.client.inference.duration`                | Histogram | `gen_ai.operation.name`, agent   |
+| `gen_ai.client.inference.usage.input_tokens`      | Counter   | `gen_ai.token.modality`, model   |
+| `gen_ai.client.inference.usage.output_tokens`     | Counter   | `gen_ai.token.modality`, model   |
+| `gen_ai.invoke_agent.duration`                    | Histogram | `gen_ai.agent.name`              |
+| `gen_ai.invoke_agent.inference_calls`             | Histogram | `gen_ai.agent.name`              |
+| `gen_ai.invoke_agent.tool_calls`                  | Histogram | `gen_ai.agent.name`              |
+| `gen_ai.execute_tool.duration`                    | Histogram | `gen_ai.tool.name`, `error.type` |
 | `base14.gen_ai.cost`                              | Counter   | `gen_ai.agent.name`, model       |
 | `base14.gen_ai.error.count`                       | Counter   | `gen_ai.tool.name`, `error.type` |
 
-Instrumentation packages that predate the current conventions record
-`gen_ai.client.token.usage` and `gen_ai.client.operation.duration` instead. Add
-the same agent attributes to whichever names your SDK records.
+The `gen_ai.*` names follow semconv-genai v0.1.0 (2026-11-21), development
+stability. Some agent frameworks record older names on their own, such as
+`gen_ai.client.token.usage`; the framework guides list each framework's names,
+and the
+[GenAI metrics reference](./opentelemetry-genai-metrics-reference.md#which-names-libraries-emit)
+has the full list. Add the same agent attributes to whichever names your SDK
+records.
 
 The last two are application metrics. No framework records cost or an error
 count, and `gen_ai.*` belongs to the conventions, so the examples use the
@@ -530,9 +539,8 @@ collector and backend expectations to the same convention version.
 
 ## Known Gaps
 
-As of the GenAI conventions at commit `4f85037` (2026-10-06), checked
-2026-10-07 across the framework pages this guide links, each written from a
-run:
+Against semconv-genai v0.1.0 (2026-11-21), with the framework pages this
+guide links last checked 2026-10-07, each written from a run:
 
 - **No framework records a wait on a person.** Temporal parks a Pydantic AI
   workflow, and Agent Framework parks a run on `RequestInfoEvent`, without a
@@ -561,12 +569,15 @@ run:
   outer `execute_tool` without error when a tool inside the inner agent
   fails, and Agent Framework handoffs have no span at all. Read nesting from
   `gen_ai.agent.name` on each `invoke_agent` span.
-- **Metrics differ by framework.** Pydantic AI records
+- **Metrics differ by framework.** Pydantic AI records its own
   `gen_ai.client.token.usage` but no duration; Strands records `strands.*`
-  metrics; Vercel AI SDK 7 and Mastra record none, so their examples derive
-  `gen_ai.client.*` from spans in the collector; Claude Code and Codex export
-  their own counters. Google ADK and Agent Framework record both
-  conventional histograms.
+  metrics; Vercel AI SDK 7 and Mastra record no token metrics, so their
+  examples derive the v0.1.0 token histograms and counters from spans in the
+  collector; Claude Code and Codex export their own counters. Agent Framework
+  records the older `gen_ai.client.operation.duration` and
+  `gen_ai.client.token.usage`, Google ADK records those beside the v0.1.0 token
+  metrics, and the OpenAI Agents instrumentation 1.4b0 records only v0.1.0
+  names.
 - **Cost is a price-table lookup, not a framework feature.** Pydantic AI
   prices only models in its own table; no other framework records cost.
   Every example adds `base14.gen_ai.cost` from a shared price table, zero and
@@ -803,8 +814,9 @@ production unless needed, and add a collector redaction processor as a backstop.
 Record `gen_ai.agent.name` on both spans and metrics, then query
 `sum(base14.gen_ai.cost) by (gen_ai.agent.name)` for cost and
 `histogram_quantile` over `gen_ai.client.inference.duration` grouped by agent
-for latency. Older instrumentation packages record the same latency as
-`gen_ai.client.operation.duration`.
+for latency, or over `gen_ai.invoke_agent.duration` for whole runs. Some
+frameworks, such as Agent Framework and Google ADK, record model call latency
+under their own older name, `gen_ai.client.operation.duration`.
 
 ## What's Next?
 

@@ -90,7 +90,7 @@ The excerpts below are trimmed; the full file is at that link.
 | Signal | What LangChain emits | What the handler adds |
 | --- | --- | --- |
 | Traces | None. It reports run events to callback handlers. | `invoke_agent`, `chat {model}`, `execute_tool {name}` and `retrieval {source}` spans. |
-| Metrics | None. | Whatever instruments the handler records into, such as `gen_ai.client.token.usage`. |
+| Metrics | None. | Whatever instruments the handler records into, such as `gen_ai.client.inference.duration` and the `gen_ai.client.inference.usage.*` token counters. |
 | Logs | None. | None. |
 
 ## Prerequisites

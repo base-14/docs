@@ -98,12 +98,12 @@ does.
 | Signal | What the instrumentation emits | What the [example](#complete-example) adds |
 | --- | --- | --- |
 | Traces | `invoke_agent`, `chat {model}`, `execute_tool {name}` and `retrieval` spans with GenAI attributes. | The conversation ID on every span, the data source and chunk count on retrieval spans, `base14.gen_ai.cost_usd` on chat spans, a `provider_fallback` event, an `embeddings {model}` span, and FastAPI, httpx and SQLAlchemy spans. |
-| Metrics | `gen_ai.client.token.usage`, `gen_ai.client.operation.duration`, `gen_ai.invoke_agent.duration`, `gen_ai.execute_tool.duration`, and the streaming `gen_ai.client.operation.time_to_first_chunk` and `time_per_output_chunk`. | `base14.gen_ai.cost`, `.retry.count`, `.fallback.count` and `.error.count`. |
-| Logs | None. | OTLP log records from the application's own logging, with the trace ID. |
+| Metrics | semconv-genai v0.1.0 names: `gen_ai.client.inference.duration`, the `gen_ai.client.inference.usage.*` token counters, the `gen_ai.client.inference.operation.*` token histograms, the streaming `gen_ai.client.inference.time_to_first_chunk` and `.time_per_output_chunk`, `gen_ai.invoke_agent.duration`, `.inference_calls` and `.tool_calls`, `gen_ai.execute_tool.duration` and `gen_ai.retrieval.duration`. | `gen_ai.client.embeddings.duration` and `gen_ai.client.embeddings.operation.input_tokens`, and `base14.gen_ai.cost`, `.retry.count`, `.fallback.count` and `.error.count`. |
+| Logs | A `gen_ai.client.inference.operation.details` log record per model call, whenever a logger provider is set. | A log processor that drops the details record when capture is off and scrubs it otherwise. OTLP log records from the application's own logging, with the trace ID. |
 
 ## Prerequisites
 
-- Python 3.10 or later. The example uses 3.14.
+- Python 3.11 or later. The example uses 3.14.
 - A chat model that can call tools. The Quick Start and the example use Ollama
   with `qwen3.5:9B`, which needs no API key. Anthropic, OpenAI and Google are
   configurable alternatives.
@@ -116,27 +116,29 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `langchain` | 1.5.0 |
-| `langchain-core` | 1.8.1 |
-| `langgraph` | 1.2.22 |
-| `langchain-ollama` | 1.1.0 |
-| `opentelemetry-instrumentation-genai-langchain` | 1.3b0 |
-| `opentelemetry-util-genai` | 1.3b0 |
-| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.2 |
-| `opentelemetry-exporter-otlp-proto-http` | 1.45.2 |
-| `opentelemetry-instrumentation-sqlalchemy`, `-httpx`, `-logging` | 0.66b2 |
-| `fastapi` | 0.163.1 |
+| `langchain` | 1.5.2 |
+| `langchain-core` | 1.9.4 |
+| `langgraph` | 1.2.25 |
+| `langchain-ollama` | 1.2.0 |
+| `opentelemetry-instrumentation-genai-langchain` | 1.4b0 |
+| `opentelemetry-util-genai` | 1.4b0 |
+| `opentelemetry-sdk`, `opentelemetry-api` | 1.46.1 |
+| `opentelemetry-exporter-otlp-proto-http` | 1.46.1 |
+| `opentelemetry-instrumentation-sqlalchemy`, `-httpx`, `-logging` | 0.67b1 |
+| `fastapi` | 0.167.0 |
 | Python | 3.14 |
-| Ollama | 0.40.16, with `qwen3.5:9B` and `embeddinggemma-2` |
-| OpenTelemetry Collector Contrib | 0.165.0 |
+| Ollama | 0.40.25, with `qwen3.5:9B` and `embeddinggemma-2` |
+| OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`ai-runbook-assistant`](https://github.com/base-14/examples/tree/main/python/ai-runbook-assistant) |
 
-Last verified 2026-11-21 with LangChain 1.5.0 and
-`opentelemetry-instrumentation-genai-langchain` 1.3b0, with content capture
-off and with `span_only`. The package supports `langchain>=0.3.21,<2`. It is
-beta and always emits the latest experimental GenAI conventions, so attribute
-names can change between releases. Pin exact versions and re-check the spans
-after each upgrade.
+Last verified 2026-12-25 with LangChain 1.5.2 and
+`opentelemetry-instrumentation-genai-langchain` 1.4b0, with content capture
+at `span_and_event`. The package supports `langchain-core>=0.3.49,<2` and follows
+semconv-genai v0.1.0 (2026-11-21), development stability. It is beta, needs
+`opentelemetry-util-genai` from the same release and `opentelemetry-api ~=
+1.46`, and always emits the latest experimental GenAI conventions, so names
+can change between releases. Pin exact versions and re-check the spans and
+metrics after each upgrade.
 
 ## Installation
 
@@ -214,10 +216,9 @@ OpenLLMetry. See [Choosing an Approach](#choosing-an-approach).
 
 :::
 
-The instrumentation checks that the `langchain` distribution is installed. An
-app that installs only `langchain-core` and `langgraph` needs
-`LangChainInstrumentor().instrument(skip_dep_check=True)`, or nothing is
-instrumented.
+The instrumentation checks that `langchain-core` 0.3.49 or later, below 2, is
+installed, so an app built on `langchain-core` and `langgraph` alone is
+instrumented too.
 
 ## Quick Start
 
@@ -298,12 +299,15 @@ The instrumentation reads the GenAI ones:
 | Variable | Default | What it controls |
 | --- | --- | --- |
 | `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` | `no_content` | `no_content`, `span_only`, `event_only` or `span_and_event`, case-insensitive. `true` and `false` are not valid: the package logs a warning and captures nothing. |
-| `OTEL_INSTRUMENTATION_GENAI_EMIT_EVENT` | follows the mode | `true` or `false`, overrides whether content events are emitted. |
 | `OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK` | unset | `upload` sends content to `OTEL_INSTRUMENTATION_GENAI_UPLOAD_BASE_PATH` instead of the span. Needs `opentelemetry-util-genai[upload]`. |
 
 The capture mode is read once, when `instrument()` runs. Set it before the
 process starts. The package always emits the latest experimental GenAI
 conventions and does not read `OTEL_SEMCONV_STABILITY_OPT_IN`.
+`OTEL_INSTRUMENTATION_GENAI_EMIT_EVENT` is deprecated and ignored: the
+`gen_ai.client.inference.operation.details` log record is emitted whenever a
+logger provider is set, and you drop it with a log processor or logger
+configuration.
 
 ## What the Instrumentation Emits
 
@@ -324,7 +328,30 @@ With `span_only`, chat spans add `gen_ai.input.messages`,
 `gen_ai.output.messages`, `gen_ai.system_instructions` and
 `gen_ai.tool.definitions`; tool spans add the call arguments and result; and
 retrieval spans add `gen_ai.retrieval.query.text` and
-`gen_ai.retrieval.documents`, a JSON list of document IDs and scores.
+`gen_ai.retrieval.documents`, a list of document IDs and scores. With
+`event_only` or `span_and_event`, the details log record of each model call
+carries the messages. The content is structured: lists of messages, each with
+typed parts such as text, tool calls and tool call responses, recorded as
+structured values rather than JSON strings. LangChain passes the system prompt
+as a message, so `gen_ai.system_instructions` stays empty in the example.
+
+The metrics follow semconv-genai v0.1.0:
+
+| Metric | Type | What it measures |
+| --- | --- | --- |
+| `gen_ai.client.inference.duration` | Histogram, `s` | Each model call, failed calls included with `error.type`. |
+| `gen_ai.client.inference.usage.input_tokens`, `.output_tokens` | Counter, `{token}` | Tokens per model call, split by `gen_ai.token.modality`. A call with no token count adds nothing. |
+| `gen_ai.client.inference.operation.input_tokens`, `.output_tokens` | Histogram, `{token}` | Tokens per model call, for percentiles. |
+| `gen_ai.client.inference.time_to_first_chunk`, `.time_per_output_chunk` | Histogram, `s` | Streaming model calls only. |
+| `gen_ai.invoke_agent.duration` | Histogram, `s` | Each agent run. |
+| `gen_ai.invoke_agent.inference_calls`, `.tool_calls` | Histogram | Model calls and tool calls per agent run. |
+| `gen_ai.execute_tool.duration` | Histogram, `s` | Each tool call, by `gen_ai.tool.name`. |
+| `gen_ai.retrieval.duration` | Histogram, `s` | Each retriever run. |
+
+Ollama reports no modality, so the counters carry
+`gen_ai.token.modality=unknown`. See the
+[GenAI metrics reference](../../../guides/ai-observability/opentelemetry-genai-metrics-reference.md)
+for units and buckets.
 
 The example's trace for one diagnosis:
 
@@ -410,12 +437,40 @@ class RunAttributesProcessor(SpanProcessor):
 ```
 
 Cost and scrubbing need the finished span, whose attributes are frozen, so a
-span exporter wraps the OTLP exporter and rebuilds the spans it changes:
+span exporter wraps the OTLP exporter and rebuilds the spans it changes. The
+content is structured, so the scrubber walks every string inside it and caps
+each text value: 1000 characters for input messages, 2000 for output messages
+and 500 for system instructions.
+
+```python showLineNumbers title="src/runbook_assistant/pii.py"
+def scrub_content(value: object, limit: int | None = None) -> object:
+    """Scrubs every string in structured content, keeping its shape.
+
+    Mappings become dicts and other sequences become tuples. `limit` caps each
+    string on its own; with no limit the strings keep their length.
+    """
+    if isinstance(value, str):
+        return scrub(value, limit=len(value) if limit is None else limit)
+    if isinstance(value, Mapping):
+        return {key: scrub_content(item, limit) for key, item in value.items()}
+    if isinstance(value, Sequence) and not isinstance(value, bytes | bytearray):
+        return tuple(scrub_content(item, limit) for item in value)
+    return value
+```
 
 ```python showLineNumbers title="src/runbook_assistant/telemetry/genai_spans.py"
-def _derived_attributes(span: ReadableSpan) -> dict[str, AttributeValue]:
+def scrubbed_content(attributes: Mapping[str, Any]) -> dict[str, Any]:
+    """The content attributes present, with every string scrubbed and message text capped."""
+    return {
+        key: scrub_content(attributes[key], limit)
+        for key, limit in CONTENT_LIMITS.items()
+        if key in attributes
+    }
+
+
+def _derived_attributes(span: ReadableSpan) -> dict[str, Any]:
     attributes = span.attributes or {}
-    derived: dict[str, AttributeValue] = {}
+    derived: dict[str, Any] = {}
     model = attributes.get("gen_ai.response.model") or attributes.get("gen_ai.request.model")
     if attributes.get("gen_ai.operation.name") == "chat" and model is not None:
         derived[COST_ATTRIBUTE] = calculate_cost(
@@ -423,11 +478,33 @@ def _derived_attributes(span: ReadableSpan) -> dict[str, AttributeValue]:
             _as_token_count(attributes.get("gen_ai.usage.input_tokens")),
             _as_token_count(attributes.get("gen_ai.usage.output_tokens")),
         )
-    for key in CONTENT_ATTRIBUTES:
-        value = attributes.get(key)
-        if isinstance(value, str):
-            derived[key] = scrub(value, limit=len(value))
+    derived.update(scrubbed_content(attributes))
     return derived
+```
+
+The details log record carries the same content. A log record processor drops
+it when capture is off and scrubs it otherwise:
+
+```python showLineNumbers title="src/runbook_assistant/telemetry/genai_spans.py"
+class GenAIEventProcessor(LogRecordProcessor):
+    """Drops the details event when content capture is off and scrubs its content otherwise."""
+
+    def __init__(self, wrapped: LogRecordProcessor) -> None:
+        self._wrapped = wrapped
+
+    def enabled(self, *, event_name: str | None = None, **kwargs: Any) -> bool:
+        if event_name == DETAILS_EVENT and not _captures_content():
+            return False
+        return self._wrapped.enabled(event_name=event_name, **kwargs)
+
+    def on_emit(self, log_record: ReadWriteLogRecord) -> None:
+        record = log_record.log_record
+        if record.event_name == DETAILS_EVENT:
+            if not _captures_content():
+                return
+            attributes = record.attributes or {}
+            record.attributes = {**attributes, **scrubbed_content(attributes)}
+        self._wrapped.on_emit(log_record)
 ```
 
 ```python showLineNumbers title="src/runbook_assistant/telemetry/setup.py"
@@ -443,14 +520,24 @@ trace_provider.add_span_processor(
     )
 )
 trace.set_tracer_provider(trace_provider)
+
+log_provider = LoggerProvider(resource=resource)
+log_provider.add_log_record_processor(
+    GenAIEventProcessor(
+        BatchLogRecordProcessor(
+            OTLPLogExporter(endpoint=f"{s.otel_exporter_otlp_endpoint}/v1/logs")
+        )
+    )
+)
+logs.set_logger_provider(log_provider)
+
 LangChainInstrumentor().instrument()
 ```
 
 Cost comes from `_shared/pricing.json`; a model missing from it, every Ollama
-model included, costs 0. The scrubber replaces emails, IPv4 addresses, bearer
-tokens and API keys. It runs only on span attributes: with `event_only` or
-`span_and_event`, the content events are not scrubbed. A completion hook
-cannot scrub either, because it runs after the content is set on the span.
+model included, costs 0. The scrubber replaces emails, phone numbers, IPv4
+addresses, bearer tokens and API keys. A completion hook cannot scrub, because
+it runs after the content is set on the span.
 
 The retriever records how many chunks it returned as
 `app.retrieval.chunk_count`, on the retrieval span, which is current while it
@@ -503,12 +590,15 @@ its own to count retries and fallbacks.
 LangChain has no callback for embeddings, so the instrumentation does not
 trace them. The example wraps the vector store's embedding client and opens an
 `embeddings {model}` span around each call. It parents on the current span,
-which is the retrieval span while a retriever runs.
+which is the retrieval span while a retriever runs. The wrapper records
+`gen_ai.client.embeddings.duration` and
+`gen_ai.client.embeddings.operation.input_tokens`. LangChain's embeddings
+interface returns no token counts, so the token histogram records 0.
 
 ## Known Gaps
 
-As of `opentelemetry-instrumentation-genai-langchain` 1.3b0 with LangChain
-1.5.0, verified 2026-11-21:
+As of `opentelemetry-instrumentation-genai-langchain` 1.4b0 with LangChain
+1.5.2, verified 2026-12-25:
 
 - **No `gen_ai.request.max_tokens` on Ollama.** `ChatOllama`'s `num_predict`
   is not mapped.
@@ -526,8 +616,6 @@ As of `opentelemetry-instrumentation-genai-langchain` 1.3b0 with LangChain
   instrumentation's spans.
 - **Content capture takes mode values only**, and is read once at
   `instrument()`. `true` captures nothing.
-- **The dependency check needs the `langchain` distribution**, though the
-  package imports only `langchain_core`.
 
 ## What to Look For in Scout
 
@@ -548,8 +636,10 @@ model, and a `provider_fallback` event on the agent span. Plot
 
 ### Read tokens and cost by model
 
-Plot `gen_ai.client.token.usage` split by `gen_ai.token.type` and grouped by
-`gen_ai.request.model`, and sum `base14.gen_ai.cost` by the same attribute. On
+Sum `gen_ai.client.inference.usage.input_tokens` and `.output_tokens` grouped
+by `gen_ai.request.model`, and sum `base14.gen_ai.cost` by the same attribute.
+Use the `gen_ai.client.inference.operation.*` histograms for p95 tokens per
+call. On
 Ollama the cost is 0, and so is `base14.gen_ai.cost_usd` on each chat span.
 
 ### Check that retrieval found runbooks
@@ -566,7 +656,9 @@ Group `gen_ai.execute_tool.duration` by `gen_ai.tool.name`, or sort
 ## Production Patterns
 
 - **Keep content capture at `no_content` for real data.** Set `span_only` only
-  where you need it, and scrub in a span exporter before export.
+  where you need it, and scrub in a span exporter before export. Drop or scrub
+  the details log record in a log processor too: it is emitted whenever a
+  logger provider is set.
 - **Scrub tool arguments, results and retrieval queries, not just prompts.**
   Incident text often carries IPs, hostnames and tokens.
 - **Name every agent and pass a conversation ID per request**, so one request
@@ -597,7 +689,7 @@ in conventions and defaults.
 
 Write one when the package does not fit: custom chains or runnables it does
 not trace, attributes it does not set that you cannot add in a span processor,
-or LangChain versions outside `>=0.3.21,<2`. The
+or `langchain-core` versions outside `>=0.3.49,<2`. The
 [LangChain callback handler guide](../../../guides/ai-observability/patterns/langchain-callback-handler.md)
 maps LangChain's run tree onto spans, step by step.
 
@@ -718,7 +810,7 @@ services:
         condition: service_started
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.161.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     command: ["--config=/etc/otel-collector-config.yaml"]
     volumes:
       - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
@@ -767,10 +859,9 @@ capture as well.
 ### No chat or agent spans
 
 `instrument()` did not run, ran before the tracer provider was set, or the
-dependency check failed because `langchain` is not installed. The package logs
-an error in that case. Call `instrument()` after `trace.set_tracer_provider`,
-and pass `skip_dep_check=True` for an app built on `langchain-core` and
-`langgraph` only.
+dependency check failed because `langchain-core` is missing or outside
+`>=0.3.49,<2`. The package logs an error in that case. Call `instrument()`
+after `trace.set_tracer_provider`.
 
 ### Two chat spans per model call
 
@@ -796,7 +887,7 @@ async API. Use sync `invoke` where the nesting matters.
 
 Yes. `opentelemetry-instrumentation-genai-langchain` is published by the
 OpenTelemetry GenAI SIG from the `opentelemetry-python-genai` repository. It is
-beta, supports `langchain>=0.3.21,<2`, and traces LangChain and LangGraph runs
+beta, supports `langchain-core>=0.3.49,<2`, and traces LangChain and LangGraph runs
 through LangChain's callbacks.
 
 ### Is `opentelemetry-instrumentation-langchain` the official package?

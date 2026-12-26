@@ -90,7 +90,7 @@ does.
 | Signal | What `@ai-sdk/otel` emits | What the [example](#complete-example) adds |
 | --- | --- | --- |
 | Traces | `invoke_agent`, `step`, `chat` and `execute_tool` spans with GenAI attributes. | `gen_ai.conversation.id` and `base14.*` attributes through `enrichSpan`. Cost in a span processor. HTTP spans from the Node auto-instrumentations. |
-| Metrics | `gen_ai.client.inference.duration`, one point per model call. Token counts are span attributes. | Six run-level instruments under `base14.*`. The `gen_ai.client.inference.operation.*` token histograms, derived from `chat` spans in the collector. |
+| Metrics | `gen_ai.client.inference.duration`, one point per model call. Token counts are span attributes. | Six run-level instruments under `base14.*`. The `gen_ai.client.inference.operation.*` token histograms and the `gen_ai.client.inference.usage.input_tokens` and `.output_tokens` counters, derived from `chat` spans in the collector. |
 | Logs | None. | `pino` records through the pino instrumentation, each with the trace and span ID. |
 
 ## Prerequisites
@@ -108,21 +108,21 @@ does.
 
 | Component | `@ai-sdk/otel` example | Middleware example |
 | --- | --- | --- |
-| `ai` | 7.0.173 | 7.0.173 |
-| Telemetry | `@ai-sdk/otel` 1.0.173 | Hand-written `LanguageModelV4Middleware` |
+| `ai` | 7.1.15 | 7.1.15 |
+| Telemetry | `@ai-sdk/otel` 1.0.206 | Hand-written `LanguageModelV4Middleware` |
 | Runtime | Node.js 26 | Bun 1.3.9 |
-| Hono | 4.13.18 | 4.13.18 |
-| `@opentelemetry/sdk-node` | 0.301.2 | 0.301.2 |
-| `@opentelemetry/auto-instrumentations-node` | 0.83.1 | Not used |
-| Logs | `pino` 10.4.0, `@opentelemetry/exporter-logs-otlp-http` 0.301.2 | `@opentelemetry/sdk-logs` |
+| Hono | 4.13.27 | 4.13.27 |
+| `@opentelemetry/sdk-node` | 0.303.0 | 0.303.0 |
+| `@opentelemetry/auto-instrumentations-node` | 0.85.0 | Not used |
+| Logs | `pino` 10.4.0, `@opentelemetry/exporter-logs-otlp-http` 0.303.0 | `@opentelemetry/sdk-logs` |
 | Provider | Ollama, `ollama-ai-provider-v2` 4.1.0 | Ollama by default, Anthropic, Google or OpenAI optional |
-| OTel Collector contrib | 0.165.0 | 0.165.0 |
+| OTel Collector contrib | 0.167.0 | 0.167.0 |
 | Example | [`ai-learning-path-planner`](https://github.com/base-14/examples/tree/main/nodejs/ai-learning-path-planner) | [`ai-contract-analyzer`](https://github.com/base-14/examples/tree/main/nodejs/ai-contract-analyzer) |
 
-Last verified 2026-11-21, with `ai` 7.0.173 and `@ai-sdk/otel` 1.0.173. The
-GenAI conventions are in Development status, so
+Last verified 2026-12-25, with `ai` 7.1.15 and `@ai-sdk/otel` 1.0.206,
+against semconv-genai v0.1.0 (2026-11-21), development stability, so
 attribute names can change between releases. Pin `ai` and `@ai-sdk/otel` to
-exact versions and re-check the spans after each upgrade.
+exact versions and re-check the spans and metrics after each upgrade.
 
 ## Installation
 
@@ -324,7 +324,9 @@ const loop = new ToolLoopAgent({
 - **`recordInputs` and `recordOutputs`** control prompt and completion capture.
   Both default to `true`, and `@ai-sdk/otel` reads no `OTEL_*` variable. The
   example sets both from `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`,
-  which it defaults to `false`.
+  which it defaults to `false`. When it is on, a span processor scrubs
+  captured content of email addresses, phone numbers and IPv4 addresses
+  before export.
 
 ```mdx-code-block
 </TabItem>
@@ -665,9 +667,10 @@ takes.
 ## GenAI Token Metrics from the Collector
 
 `@ai-sdk/otel` records `gen_ai.client.inference.duration` but no token
-metrics, so a dashboard built on the `gen_ai.client.inference.operation.*`
-token histograms stays empty. The collector's `signal_to_metrics` connector
-derives both from `chat` spans:
+metrics, so a dashboard built on the semconv-genai v0.1.0 token histograms or
+usage counters stays empty. The collector's `signal_to_metrics` connector
+derives the two `gen_ai.client.inference.operation.*` histograms and the two
+`gen_ai.client.inference.usage.*` counters from `chat` spans:
 
 ```yaml showLineNumbers title="config/otel-collector.yaml (excerpt)"
 connectors:
@@ -688,6 +691,23 @@ connectors:
           value: Int(span.attributes["gen_ai.usage.input_tokens"])
       # gen_ai.client.inference.operation.output_tokens reads
       # gen_ai.usage.output_tokens the same way.
+      - name: gen_ai.client.inference.usage.input_tokens
+        description: Input tokens used, including cached tokens, from chat spans.
+        unit: "{token}"
+        conditions:
+          - span.attributes["gen_ai.operation.name"] == "chat" and span.attributes["gen_ai.usage.input_tokens"] != nil and span.attributes["gen_ai.usage.input_tokens"] > 0
+        attributes:
+          - key: gen_ai.operation.name
+          - key: gen_ai.provider.name
+          - key: gen_ai.request.model
+          - key: gen_ai.response.model
+          - key: gen_ai.token.modality
+            default_value: unknown
+        sum:
+          value: Int(span.attributes["gen_ai.usage.input_tokens"])
+          monotonic: true
+      # gen_ai.client.inference.usage.output_tokens reads
+      # gen_ai.usage.output_tokens the same way.
 
 service:
   pipelines:
@@ -699,17 +719,21 @@ service:
 
 - **`chat` spans only.** `invoke_agent` spans carry the run's tokens summed.
   Counting both doubles every token.
-- **One metric per direction.** The current GenAI conventions split input
-  and output tokens into separate histograms, replacing
-  `gen_ai.client.token.usage` and its `gen_ai.token.type` attribute.
+- **One metric per direction.** semconv-genai v0.1.0 (2026-11-21),
+  development stability, splits input and output tokens into separate
+  histograms and counters.
+- **Counters for totals, histograms for percentiles.** The usage counters add
+  only a positive count: a `chat` span with a zero or missing count adds no
+  point, while the histograms still record a zero. The spans report totals,
+  so the counters carry `gen_ai.token.modality=unknown`.
 - **Buckets** are the token boundaries the GenAI conventions advise.
 - **Delta temporality.** The connector emits delta histograms.
 - **Keep it in the traces exporters.** A second config file that replaces the
   traces `exporters` list has to include `signal_to_metrics`, or the metrics
   stop.
 
-The example runs collector contrib 0.165.0. That release also accepts the
-name `signaltometrics`, with a deprecation warning.
+The example runs collector contrib 0.167.0. It also accepts the name
+`signaltometrics`, with a deprecation warning.
 
 ## Logs and Trace Correlation
 
@@ -744,7 +768,7 @@ only when credentials are set:
 
 ```yaml showLineNumbers title="compose.yaml (collector service)"
 otel-collector:
-  image: otel/opentelemetry-collector-contrib:0.165.0
+  image: otel/opentelemetry-collector-contrib:0.167.0
   command: --config=/etc/otel-collector.yaml ${SCOUT_CLIENT_ID:+--config=/etc/otel-collector-scout.yaml}
   volumes:
     - ./config/otel-collector.yaml:/etc/otel-collector.yaml:ro
@@ -834,7 +858,7 @@ Without `--import`, the service runs but exports nothing.
 
 ## Known Gaps
 
-As of AI SDK 7.0.173 and `@ai-sdk/otel` 1.0.173, verified 2026-11-21:
+As of AI SDK 7.1.15 and `@ai-sdk/otel` 1.0.206, verified 2026-12-25:
 
 - **No token metrics.** Token counts are span attributes only. Derive the
   token histograms in the collector, as above.
@@ -874,8 +898,10 @@ the trace.
 
 ### Read tokens and cost by model
 
-Chart `gen_ai.client.inference.operation.input_tokens` and
-`.output_tokens` grouped by `gen_ai.request.model`. For cost, sum
+Sum `gen_ai.client.inference.usage.input_tokens` and `.output_tokens`
+grouped by `gen_ai.request.model`, and chart the
+`gen_ai.client.inference.operation.*` histograms for tokens per call. For
+cost, sum
 `base14.gen_ai.cost` on `invoke_agent` spans, or read `base14.plan.cost` per
 run. Check
 `base14.gen_ai.cost.simulated` before reading a cost as a bill.
@@ -984,7 +1010,7 @@ model ID in `_shared/pricing.json`.
 The context window is too small. Ollama defaults to 4096 tokens, which a lead
 run exceeds. The example sets `OLLAMA_NUM_CTX=16384`.
 
-### No `gen_ai.client.inference.operation.*` token metrics
+### No `gen_ai.client.inference.operation.*` or `.usage.*` token metrics
 
 `signal_to_metrics` is missing from the traces `exporters` list, often because
 a second config file replaced the list. Add it back, and keep it in the metrics
@@ -1064,6 +1090,7 @@ export function createSemconvMiddleware(
 
           inputTokensHistogram.record(inputTokens, metricAttrs);
           outputTokensHistogram.record(outputTokens, metricAttrs);
+          recordUsage(result.usage, metricAttrs);
           inferenceDurationHistogram.record((Date.now() - startMs) / 1000, metricAttrs);
 
           span.end();
@@ -1088,9 +1115,22 @@ The full middleware in the example also:
 - Retries with backoff.
 - Sets `error.type` and an error status on failure, and records the token
   histograms (as 0) and the duration with that `error.type`.
+- Adds the reported counts to the `gen_ai.client.inference.usage.*` counters
+  in `recordUsage`, skipping zero or missing counts: input and output, plus
+  `cache_read`, `cache_write` and `reasoning` when the provider reports them.
 - Records cost.
-- Adds a `gen_ai.client.inference.operation.details` event with scrubbed,
-  truncated content when capture is on.
+- Adds a `gen_ai.client.inference.operation.details` event when capture is on.
+  The content follows the semconv message structure, with roles, text parts,
+  tool calls and tool responses. Each string inside it is scrubbed of email
+  addresses, phone numbers and IPv4 addresses and capped
+  at 1000 characters for input, 2000 for output and 500 for system
+  instructions, and the whole is recorded as a JSON string, since OpenTelemetry
+  JS span event attributes take only simple values.
+
+The example's embeddings and retrieval wrappers record
+`gen_ai.client.embeddings.duration`,
+`gen_ai.client.embeddings.operation.input_tokens` and
+`gen_ai.retrieval.duration` the same way.
 
 `withFallback` switches to a second provider when the first one's retries run
 out. The failed call and the successful call appear as two `chat` spans.
@@ -1098,7 +1138,7 @@ out. The failed call and the successful call appear as two `chat` spans.
 | | Middleware | `@ai-sdk/otel` |
 | --- | --- | --- |
 | Spans | One `chat` span per model call, written by you. | Agent, step, chat and tool spans from the SDK. |
-| Metrics | `gen_ai.client.inference.operation.*` token histograms and `gen_ai.client.inference.duration` from the middleware. | `gen_ai.client.inference.duration`. Derive the token histograms in the collector. |
+| Metrics | `gen_ai.client.inference.operation.*` token histograms, `gen_ai.client.inference.usage.*` counters and `gen_ai.client.inference.duration` from the middleware. | `gen_ai.client.inference.duration`. Derive the token histograms and counters in the collector. |
 | Streaming | Needs `wrapStream` as well. | Included. |
 | Run context | Set attributes on your own spans. | `enrichSpan` with runtime context. |
 
@@ -1115,7 +1155,8 @@ each `ToolLoopAgent`, `generateText` or `streamText` call produces
 
 `@ai-sdk/otel` records `gen_ai.client.inference.duration` through the global
 meter provider. It records no token metrics. Derive the
-`gen_ai.client.inference.operation.*` token histograms from `chat` spans with
+`gen_ai.client.inference.operation.*` token histograms and the
+`gen_ai.client.inference.usage.*` counters from `chat` spans with
 the collector's `signal_to_metrics` connector, and record run-level metrics in
 your application.
 

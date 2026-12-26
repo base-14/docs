@@ -24,20 +24,20 @@ OpenTelemetry defines 26 metrics for generative AI: 22 `gen_ai.*` metrics for
 model calls, embeddings, model servers, agents, tools and retrieval, and 4
 `mcp.*` metrics for the Model Context Protocol. Token usage is counted with
 one counter per token type, and every duration is a histogram in seconds. None
-of them measures cost. All 26 are still in development, so names can change
-between releases.
+of them measures cost. All 26 are at development stability, so names can
+change between releases.
 
-_Verified against
-[open-telemetry/semantic-conventions-genai v0.1.0](https://github.com/open-telemetry/semantic-conventions-genai/tree/v0.1.0)
-(released November 21, 2026) on December 10, 2026._
+_Last verified 2026-12-25 against
+[open-telemetry/semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai/tree/v0.1.0)
+v0.1.0 (2026-11-21), development stability._
 
-:::note The GenAI conventions moved repos
+:::note Where the GenAI conventions live
 
-Since semantic-conventions v1.42.0, the GenAI, MCP and OpenAI conventions live
-in their own repository, `open-telemetry/semantic-conventions-genai`. The core
-repository keeps only "moved" notices and deprecated definitions. If your
-instrumentation emits `gen_ai.client.token.usage`, it follows the older core
-conventions; see [What changed](#what-changed-from-the-core-conventions).
+The GenAI, MCP and OpenAI conventions live in their own repository,
+`open-telemetry/semantic-conventions-genai`. The core semantic-conventions
+repository, from v1.42.0 on, keeps only "moved" notices and deprecated
+definitions. If your instrumentation emits `gen_ai.client.token.usage`, it
+follows the older core conventions; see [Replaced names](#replaced-names).
 
 :::
 
@@ -110,8 +110,8 @@ sum of the histogram.
 | --- | --- | --- | --- | --- |
 | `gen_ai.client.operation.duration` | Histogram | `s` | Any GenAI operation without its own metric, such as memory operations or `create_agent` | `gen_ai.operation.name` required; `gen_ai.provider.name` when a provider is called; rest of the standard set |
 
-In the older core conventions this metric covered every operation. It should
-no longer be used for inference, embeddings, tools, agents or retrieval.
+Inference, embeddings, tools, agents and retrieval each have a dedicated
+duration metric, so they do not record on this one.
 
 ## Model server metrics
 
@@ -174,8 +174,10 @@ GenAI metric set.
 | Agent `inference_calls` and `tool_calls` | 1, 2, 4, 8, 16, 32, 64, 128 |
 
 Unreleased changes on the repository's main branch replace the duration
-buckets with decimal steps. Pin your instrumentation to a release, not to
-main.
+buckets with decimal steps. The Python `opentelemetry-util-genai` 1.4b0
+package uses them for its client duration, streaming chunk and tool
+histograms: 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60. Pin your
+instrumentation to a release, not to main.
 
 ## Is there an OpenTelemetry metric for LLM cost?
 
@@ -189,23 +191,46 @@ counter, both computed from token counts and a price table. Scout then shows
 tokens and cost per model, agent and service next to the traces. The
 [LLM observability guide](./llm-observability.md) shows how to set this up.
 
-## What changed from the core conventions
+## Replaced names
 
-If your instrumentation was written against semantic-conventions v1.41 or
-earlier, these names changed:
+Instrumentation written against semantic-conventions v1.41 or earlier uses the
+names on the left. v0.1.0 uses the names on the right.
 
-| Older name | Current name |
+| Older name | v0.1.0 name |
 | --- | --- |
 | `gen_ai.client.token.usage` (histogram split by `gen_ai.token.type`) | The five `gen_ai.client.inference.usage.*` counters and the two `gen_ai.client.inference.operation.*` histograms; for embeddings, `gen_ai.client.embeddings.operation.input_tokens` |
 | `gen_ai.client.operation.time_to_first_chunk` | `gen_ai.client.inference.time_to_first_chunk` |
 | `gen_ai.client.operation.time_per_output_chunk` | `gen_ai.client.inference.time_per_output_chunk` |
 | `gen_ai.client.operation.duration` for inference, embeddings, tools, agents and retrieval | The dedicated duration metric for each |
+| `gen_ai.invoke_workflow.duration` and `gen_ai.workflow.name` | `gen_ai.invoke_agent.duration` with `gen_ai.operation.name=invoke_workflow` and `gen_ai.agent.name` |
 | `gen_ai.system` attribute | `gen_ai.provider.name` (renamed in v1.37.0) |
 | `gen_ai.usage.cache_creation.input_tokens` | `gen_ai.usage.cache_write.input_tokens` |
 | Provider value `mistral_ai` | `mistral` |
 
-`gen_ai.token.type` no longer exists. Each token type has its own counter
-instead.
+v0.1.0 has no `gen_ai.token.type` attribute. Each token type has its own
+counter.
+
+## Which names libraries emit
+
+Libraries move to v0.1.0 at their own pace, so one service can carry both sets
+of names. These are the GenAI metric names each library emitted in the base14
+example runs on 2026-12-25.
+
+| Source | GenAI metric names |
+| --- | --- |
+| OpenTelemetry Python GenAI packages 1.4b0 (`opentelemetry-util-genai` 1.4b0) | v0.1.0 names: `gen_ai.client.inference.*`, `gen_ai.client.embeddings.*`, `gen_ai.retrieval.duration`, `gen_ai.invoke_agent.*`, `gen_ai.execute_tool.duration` |
+| Google ADK 2.14.1 | `gen_ai.client.operation.duration`, `gen_ai.client.token.usage`, `gen_ai.invoke_workflow.duration`, and v0.1.0 names for the token counters and histograms, agents and tools |
+| Microsoft Agent Framework 1.27.0 (Python) | `gen_ai.client.operation.duration`, `gen_ai.client.token.usage` |
+| Microsoft Agent Framework 1.29.0 (.NET, through Microsoft.Extensions.AI 11.1.0) | `gen_ai.client.operation.duration`, `gen_ai.client.token.usage`, `gen_ai.client.operation.time_to_first_chunk`, `gen_ai.client.operation.time_per_output_chunk` |
+| Pydantic AI 2.83.0 | `gen_ai.client.token.usage` |
+| Spring AI 2.0.2 (Micrometer, through the OpenTelemetry Java agent) | `gen_ai.client.token.usage`, `gen_ai.client.operation` |
+| `@ai-sdk/otel` 1.0.206 | `gen_ai.client.inference.duration` |
+| Strands Agents 1.69.0 | None under `gen_ai.*`; its own `strands.*` metrics |
+| Mastra 1.91.0 (`@mastra/otel-bridge` 1.6.7) | None; spans only |
+
+Hand-written instrumentation in the base14 Go, Rust, Node.js and Java examples
+records the v0.1.0 names. Where a library emits older names beside them, the
+framework guide labels which names come from the library.
 
 ## FAQ
 
@@ -214,7 +239,7 @@ instead.
 One counter per token type: `gen_ai.client.inference.usage.input_tokens`,
 `.output_tokens`, `.cache_read.input_tokens`, `.cache_write.input_tokens` and
 `.reasoning.output_tokens`, plus two per-call histograms for percentiles. The
-old histogram and its `gen_ai.token.type` attribute were removed in
+old histogram and its `gen_ai.token.type` attribute are not part of
 semantic-conventions-genai v0.1.0.
 
 ### Are the OpenTelemetry GenAI metrics stable?

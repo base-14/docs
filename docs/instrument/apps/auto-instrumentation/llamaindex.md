@@ -32,7 +32,7 @@ official LlamaIndex instrumentation, but LlamaIndex's OpenAI, OpenAI-compatible,
 Anthropic and Google integrations call those vendors' SDKs, and the official
 OpenTelemetry GenAI packages for the SDKs trace every call: a `chat {model}`
 (`generate_content {model}` for the Google Gen AI SDK) span with the model and
-tokens, and the `gen_ai.client.*` metrics.
+tokens, and the `gen_ai.client.inference.*` metrics of semconv-genai v0.1.0.
 
 The application adds what the packages cannot know: which endpoint and content
 a call served, the real provider behind an OpenAI-compatible endpoint, the
@@ -84,12 +84,12 @@ does.
 | Signal | What the instrumentation emits | What the [example](#complete-example) adds |
 | --- | --- | --- |
 | Traces | A `chat {model}` span per SDK call from the OpenAI and Anthropic packages, `generate_content {model}` from the Google package, and FastAPI spans. LlamaIndex itself emits none. | The endpoint, content type and length, `ollama` as the provider and `base14.gen_ai.cost_usd` on chat spans; `gen_ai.evaluation.result` and `provider_fallback` events. |
-| Metrics | `gen_ai.client.token.usage` and `gen_ai.client.operation.duration`. | `base14.gen_ai.cost`, `.retry.count`, `.fallback.count`, `.error.count` and `.evaluation.score`; HTTP request metrics. |
-| Logs | None. | OTLP log records from the application's logging, with the trace ID. |
+| Metrics | `gen_ai.client.inference.duration`, the `gen_ai.client.inference.usage.*` token counters and the `gen_ai.client.inference.operation.*` token histograms. | `base14.gen_ai.cost`, `.retry.count`, `.fallback.count`, `.error.count` and `.evaluation.score`; HTTP request metrics. |
+| Logs | A `gen_ai.client.inference.operation.details` log record per model call, whenever a logger provider is set. | A log processor that drops the details record when capture is off and scrubs it otherwise. OTLP log records from the application's logging, with the trace ID. |
 
 ## Prerequisites
 
-- Python 3.10 or later. The example uses 3.14.
+- Python 3.11 or later. The example uses 3.15.
 - A model. The Quick Start and the example use Ollama with `qwen3.5:9B`, which
   needs no API key; OpenAI, Anthropic and Gemini are configurable.
 - An OpenTelemetry Collector. See
@@ -101,21 +101,25 @@ does.
 | --- | --- |
 | `llama-index-core` | 0.14.26 |
 | `llama-index-llms-openai-like` | 0.9.0 |
-| `llama-index-llms-openai`, `-anthropic`, `-google-genai` | 0.8.0, 0.13.0, 0.12.0 |
+| `llama-index-llms-openai`, `-anthropic`, `-google-genai` | 0.9.1, 0.13.1, 0.12.1 |
 | `openai`, `anthropic`, `google-genai` | 2.54.0, 0.125.0, 2.34.0 |
-| `opentelemetry-instrumentation-genai-openai`, `-genai-anthropic` | 1.3b0 |
-| `opentelemetry-instrumentation-google-genai` | 1.3b0 |
-| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.2 |
-| `opentelemetry-instrumentation-logging` | 0.66b2 |
-| `fastapi` | 0.163.1 |
+| `opentelemetry-instrumentation-genai-openai`, `-genai-anthropic` | 1.4b0 |
+| `opentelemetry-instrumentation-google-genai` | 1.4b0 |
+| `opentelemetry-util-genai` | 1.4b0 |
+| `opentelemetry-sdk`, `opentelemetry-api` | 1.46.1 |
+| `opentelemetry-instrumentation-logging` | 0.67b1 |
+| `fastapi` | 0.167.0 |
 | Python | 3.15 |
-| Ollama | 0.40.16, with `qwen3.5:9B` |
-| OpenTelemetry Collector Contrib | 0.165.0 |
+| Ollama | 0.40.25, with `qwen3.5:9B` |
+| OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`ai-content-quality`](https://github.com/base-14/examples/tree/main/python/ai-content-quality) |
 
-Last verified 2026-11-21 with LlamaIndex 0.14.26, against Ollama `qwen3.5:9B`.
-The GenAI packages are beta and always emit the latest experimental
-conventions, so pin exact versions and re-check the spans after each upgrade.
+Last verified 2026-12-25 with LlamaIndex 0.14.26 and the GenAI packages
+1.4b0, against Ollama `qwen3.5:9B`. The packages follow semconv-genai v0.1.0
+(2026-11-21), development stability. They are beta, move together with
+`opentelemetry-util-genai` from the same release and `opentelemetry-api ~=
+1.46`, and always emit the latest experimental conventions, so pin exact
+versions and re-check the spans and metrics after each upgrade.
 
 ## Installation
 
@@ -230,8 +234,10 @@ meter_provider.shutdown()
 The collector receives one `chat qwen3.5:9B` span with
 `gen_ai.request.model`, `gen_ai.usage.input_tokens`,
 `gen_ai.usage.output_tokens`, `gen_ai.response.finish_reasons`, and
-`server.address` and `server.port` for Ollama, plus the
-`gen_ai.client.token.usage` and `gen_ai.client.operation.duration` metrics.
+`server.address` and `server.port` for Ollama, plus
+`gen_ai.client.inference.duration`, the
+`gen_ai.client.inference.usage.input_tokens` and `.output_tokens` counters and
+the `gen_ai.client.inference.operation.*` token histograms.
 Its `gen_ai.provider.name` is `openai`; see
 [Adding Context, Provider and Cost](#adding-context-provider-and-cost).
 
@@ -340,9 +346,14 @@ class LLMCallAttributesProcessor(SpanProcessor):
 
 Setting `gen_ai.provider.name` corrects the OpenAI package, which reports
 `openai` for any endpoint the SDK reaches. A span exporter then adds
-`base14.gen_ai.cost_usd` from `_shared/pricing.json` and scrubs emails, phone
-numbers, SSNs and card numbers from captured content, because both need the
-finished span. The
+`base14.gen_ai.cost_usd` from `_shared/pricing.json` and scrubs emails, IPv4
+addresses, phone numbers, SSNs and card numbers from captured content, because
+both need the finished span. The content is structured, a list of messages
+with typed parts, so the scrubber walks every string inside it and caps each
+text value at 1000 characters for input messages, 2000 for output messages and
+500 for system instructions. A log record processor does the same for the
+`gen_ai.client.inference.operation.details` record, and drops it when capture
+is off. The
 [LLM Observability guide](../../../guides/ai-observability/llm-observability.md#cost)
 walks through the exporter.
 
@@ -383,8 +394,8 @@ endpoints. The example's README covers both.
 
 ## Known Gaps
 
-As of the OpenAI, Anthropic and Google GenAI packages 1.3b0 with LlamaIndex
-0.14.26, verified 2026-11-21:
+As of the OpenAI, Anthropic and Google GenAI packages 1.4b0 with LlamaIndex
+0.14.26, verified 2026-12-25:
 
 - **No official LlamaIndex instrumentation.** Only model calls are traced.
   Query engines, retrievers and workflows get no spans unless you add them;
@@ -393,14 +404,14 @@ As of the OpenAI, Anthropic and Google GenAI packages 1.3b0 with LlamaIndex
 - **LlamaIndex's Ollama integration is not traced.** It calls the `ollama`
   client. Use `OpenAILike` on Ollama's `/v1` endpoint.
 - **`gen_ai.provider.name` is `openai` for Ollama.** Correct it on spans in a
-  span processor; the `gen_ai.client.*` metric points keep `openai`.
+  span processor; the `gen_ai.client.inference.*` metric points keep `openai`.
 - **No request context on spans or metrics.** Add the endpoint and similar in
   a span processor, and record your own counter for per-endpoint views.
 - **`context_window` does not reach Ollama** through the OpenAI-compatible
   endpoint. Set the server's context length.
 - **Content capture takes mode values only**, read once at `instrument()`.
-  Content events from `event_only` and `span_and_event` are not scrubbed by a
-  span exporter.
+- **The details log record is emitted whenever a logger provider is set.** A
+  span exporter does not see it. Scrub or drop it in a log record processor.
 
 ## What to Look For in Scout
 

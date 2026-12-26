@@ -58,8 +58,14 @@ OpenClaw pushes all three signals. There is no scrape endpoint.
 | Signal  | What arrives                                                                                  |
 | ------- | --------------------------------------------------------------------------------------------- |
 | Traces  | One trace per agent turn: the run, context assembly, each model call, and each tool call.      |
-| Metrics | `gen_ai.client.*` token and latency histograms, and `openclaw.*` run, queue and process series. |
+| Metrics | OpenClaw's own `gen_ai.client.*` token and latency histograms, and `openclaw.*` run, queue and process series. |
 | Logs    | Gateway log records with subsystem and level attributes, and the trace ID of the run.          |
+
+The two `gen_ai.client.*` metrics are the names OpenClaw emits, from the
+older core GenAI conventions. semconv-genai v0.1.0 replaces them with the
+`gen_ai.client.inference.*` metrics; see
+[Replaced names](../../guides/ai-observability/opentelemetry-genai-metrics-reference.md#replaced-names).
+OpenClaw 2026.9.6 does not emit the v0.1.0 names.
 
 The tables below group the metrics into Core, Operational and Diagnostic.
 The plugin exports cumulative values every `flushIntervalMs`, including when

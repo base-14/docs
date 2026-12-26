@@ -88,7 +88,7 @@ does.
 | Signal | What ADK emits | What the [example](#complete-example) adds |
 | --- | --- | --- |
 | Traces | `invoke_workflow`, `invoke_agent`, `generate_content` and `execute_tool` spans. | Request IDs, prompt versions and the model server through a span processor. Cost and `gen_ai.provider.name=ollama` in a span exporter. FastAPI, httpx and psycopg spans, and one hand-written span. |
-| Metrics | `gen_ai.client.*`, `gen_ai.invoke_agent.*`, `gen_ai.invoke_workflow.duration` and `gen_ai.execute_tool.duration`. | Application counters and a duration histogram under `base14.filing.*`. `http.server.*` and `http.client.duration`. |
+| Metrics | ADK's own names: `gen_ai.client.operation.duration`, `gen_ai.client.token.usage` and `gen_ai.invoke_workflow.duration` from older conventions, beside the semconv-genai v0.1.0 token histograms and counters, `gen_ai.invoke_agent.*` and `gen_ai.execute_tool.duration`. | Application counters and a duration histogram under `base14.filing.*`. `http.server.*` and `http.client.duration`. |
 | Logs | A `gen_ai.client.inference.operation.details` event per model call, through the logger provider. | The OpenTelemetry `LoggingHandler` on the root logger, so application log lines carry the trace and span ID. The request ID on every record. |
 
 ## Prerequisites
@@ -105,19 +105,21 @@ does.
 | Component | Version in the example |
 | --- | --- |
 | `google-adk` | 2.14.1 |
-| `litellm` | 1.112.1 |
+| `litellm` | 1.113.2 |
 | `opentelemetry-sdk`, `opentelemetry-api` | 1.45.2 |
 | `opentelemetry-exporter-otlp-proto-http` | 1.45.2 |
 | `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.66b2 |
-| `fastapi` | 0.165.0 |
+| `fastapi` | 0.167.0 |
 | Python | 3.14 |
-| Ollama | 0.40.21, with `qwen3.5:9B` and `gemma4:e2b` |
-| OpenTelemetry Collector Contrib | 0.166.0 |
+| Ollama | 0.40.25, with `qwen3.5:9B` and `gemma4:e2b` |
+| OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`ai-filing-analyst`](https://github.com/base-14/examples/tree/main/python/ai-filing-analyst) with `FILING_FRAMEWORK=adk` |
 
-Last verified 2026-12-06 with Google ADK 2.14.1. The GenAI conventions are in
-Development status, so attribute names can change between ADK releases. Pin
-`google-adk` to an exact version and re-check the spans after each upgrade.
+Last verified 2026-12-25 with Google ADK 2.14.1. ADK emits part of
+semconv-genai v0.1.0 (2026-11-21), development stability, and keeps older
+names for the rest, so names can change between ADK releases. Pin
+`google-adk` to an exact version and re-check the spans and metrics after
+each upgrade.
 
 `google-adk` 2.14.1 requires `opentelemetry-api` and `opentelemetry-sdk` at
 1.39 or later and 1.45.2 or earlier. Pin the SDK, the exporters and the
@@ -134,7 +136,7 @@ import TabItem from '@theme/TabItem';
 ```
 
 ```bash showLineNumbers title="Terminal"
-uv add google-adk==2.14.1 litellm==1.112.1 \
+uv add google-adk==2.14.1 litellm==1.113.2 \
   opentelemetry-sdk==1.45.2 \
   opentelemetry-exporter-otlp-proto-http==1.45.2
 ```
@@ -145,7 +147,7 @@ uv add google-adk==2.14.1 litellm==1.112.1 \
 ```
 
 ```bash showLineNumbers title="Terminal"
-pip install google-adk==2.14.1 litellm==1.112.1 \
+pip install google-adk==2.14.1 litellm==1.113.2 \
   opentelemetry-sdk==1.45.2 \
   opentelemetry-exporter-otlp-proto-http==1.45.2
 ```
@@ -263,7 +265,7 @@ def build_meter_provider(reader: MetricReader, resource: Resource) -> MeterProvi
 def build_logger_provider(exporter: LogRecordExporter, resource: Resource) -> LoggerProvider:
     provider = LoggerProvider(resource=resource)
     provider.add_log_record_processor(QuestionIdLogProcessor())
-    provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
+    provider.add_log_record_processor(GenAIEventProcessor(BatchLogRecordProcessor(exporter)))
     return provider
 
 
@@ -278,9 +280,7 @@ def configure_telemetry() -> None:
     apply_content_capture_setting()
     resource = build_resource()
     trace.set_tracer_provider(
-        build_tracer_provider(
-            CostAndErrorAttributingSpanExporter(OTLPSpanExporter(), MODEL_PROVIDER), resource
-        )
+        build_tracer_provider(GenAISpanExporter(OTLPSpanExporter(), MODEL_PROVIDER), resource)
     )
     metrics.set_meter_provider(
         build_meter_provider(PeriodicExportingMetricReader(OTLPMetricExporter()), resource)
@@ -296,9 +296,8 @@ def configure_telemetry() -> None:
 `apply_content_capture_setting` maps the capture variable onto Strands'
 redaction, which matters only when the example runs on Strands, and
 `instrument_libraries` instruments psycopg. `AgentRunAttributesProcessor`,
-`QuestionIdLogProcessor`, `QuestionIdFilter` and
-`CostAndErrorAttributingSpanExporter` are the example's own. Each is covered
-below.
+`QuestionIdLogProcessor`, `QuestionIdFilter`, `GenAIEventProcessor` and
+`GenAISpanExporter` are the example's own. Each is covered below.
 
 ### FastAPI Requests
 
@@ -400,7 +399,13 @@ ADK also writes `gcp.vertex.agent.event_id` and
 
 ### ADK Metrics
 
-ADK records these through the global meter provider:
+ADK records these through the global meter provider, under its own names.
+`gen_ai.client.operation.duration`, `gen_ai.client.token.usage` and
+`gen_ai.invoke_workflow.duration` come from older conventions, which
+semconv-genai v0.1.0 replaces with `gen_ai.client.inference.duration`, the
+token counters and histograms, and `gen_ai.invoke_agent.duration` with
+`gen_ai.operation.name=invoke_workflow`. ADK records the v0.1.0 token metrics
+beside the older ones and no `gen_ai.client.inference.duration`:
 
 | Metric | What it measures | Attributes |
 | --- | --- | --- |
@@ -415,7 +420,9 @@ ADK records these through the global meter provider:
 | `gen_ai.execute_tool.duration` | Tool call duration. | `gen_ai.tool.name`, `gen_ai.tool.type`, `gen_ai.agent.name`, and `error.type` on a failed call. |
 
 Through LiteLLM, `gen_ai.provider.name` on the metrics is the route, such as
-`ollama_chat`, and `gen_ai.request.model` carries the route prefix.
+`ollama_chat`, and `gen_ai.request.model` carries the route prefix. With
+Ollama, ADK adds 0 to the `cache_read`, `cache_write` and `reasoning` counters
+on every model call, and `gen_ai.token.modality` is `unknown`.
 
 ### Inference Events
 
@@ -636,6 +643,14 @@ def apply_capture_setting() -> None:
 `CAPTURE_CONTENT_VARIABLE` is `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`
 and `ADK_CAPTURE_VARIABLE` is `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS`.
 
+The example scrubs captured content on the way out. `GenAISpanExporter` scrubs
+the content attributes of spans and span events, and `GenAIEventProcessor`
+scrubs log records. Every string inside the content, whether structured or JSON
+text, is scrubbed of email addresses, phone numbers, IPv4 addresses, bearer
+tokens and API keys, and each text value is capped at 1000 characters in
+`gen_ai.input.messages`, 2000 in `gen_ai.output.messages` and 500 in
+`gen_ai.system_instructions`.
+
 ## Adding Cost and Error Type with a Span Exporter
 
 ADK records token counts but no cost, and names the provider after the
@@ -651,12 +666,12 @@ way out:
   exception, then from the HTTP status code, then `_OTHER`. ADK sets
   `error.type` on its own failed spans, so this covers other instrumentations.
 
-See `CostAndErrorAttributingSpanExporter` in the example's
+See `GenAISpanExporter` in the example's
 [`telemetry.py`](https://github.com/base-14/examples/blob/main/python/ai-filing-analyst/src/filing_analyst/telemetry.py).
 
 ## Known Gaps
 
-As of Google ADK 2.14.1, verified 2026-12-06:
+As of Google ADK 2.14.1, verified 2026-12-25:
 
 - **OpenTelemetry is capped at 1.45.2.** Libraries that need a later SDK
   cannot share an environment with ADK.
@@ -688,6 +703,15 @@ As of Google ADK 2.14.1, verified 2026-12-06:
   Move it to the end in `before_model_callback`.
 - **String instructions are templates.** `{name}` in an instruction is filled
   from session state. Pass literal braces through an instruction provider.
+- **Older and v0.1.0 metric names side by side.** ADK records
+  `gen_ai.client.operation.duration` and `gen_ai.client.token.usage` beside the
+  v0.1.0 token histograms and counters, keeps `gen_ai.invoke_workflow.duration`
+  for workflows, and records no `gen_ai.client.inference.duration`. Read model
+  call latency from `gen_ai.client.operation.duration`.
+- **The usage counters receive zero.** ADK adds 0 to the `cache_read`,
+  `cache_write` and `reasoning` counters when the provider reports no such
+  tokens. semconv-genai v0.1.0 records only positive counts. The zero points do
+  not change a sum.
 
 ## What to Look For in Scout
 
@@ -720,9 +744,10 @@ is unavailable.
 ### Read tokens by model
 
 Sum `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` on
-`generate_content` spans, grouped by `gen_ai.request.model`, or read the
-`gen_ai.client.token.usage` metric by `gen_ai.request.model` and
-`gen_ai.token.type`.
+`generate_content` spans, grouped by `gen_ai.request.model`, or sum the
+`gen_ai.client.inference.usage.input_tokens` and `.output_tokens` counters by
+`gen_ai.request.model`. ADK's own `gen_ai.client.token.usage` histogram holds
+the same counts split by `gen_ai.token.type`.
 
 ### Read a model call's messages
 
@@ -843,8 +868,8 @@ span attributes.
 ### Does ADK record token usage?
 
 Yes, ADK records `gen_ai.usage.input_tokens` and `output_tokens` on each
-`generate_content` span, and in the `gen_ai.client.token.usage` and
-`gen_ai.client.inference.*` token metrics.
+`generate_content` span, and in its own `gen_ai.client.token.usage` histogram
+and the v0.1.0 `gen_ai.client.inference.*` token metrics.
 
 ### Does ADK record cost?
 

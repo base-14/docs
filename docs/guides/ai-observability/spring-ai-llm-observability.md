@@ -82,7 +82,7 @@ is available under
 Add the OpenTelemetry Java Agent (`-javaagent`), Spring AI's Micrometer bridge
 (`micrometer-tracing-bridge-otel`), and an injected `Tracer`/`Meter` pair to
 get unified traces across HTTP, database, LLM, and pipeline layers. This guide
-covers Spring Boot 4.0.8 + Spring AI 2.0.1 with Ollama by default, and OpenAI
+covers Spring Boot 4.1.2 + Spring AI 2.0.2 with Ollama by default, and OpenAI
 or Anthropic when you set a key.
 
 :::
@@ -134,8 +134,8 @@ This guide demonstrates how to:
 Before starting, ensure you have:
 
 - **Java 25+** installed (21+ minimum).
-- **Spring Boot 4.0.8**.
-- **Spring AI 2.0.1** (BOM `org.springframework.ai:spring-ai-bom:2.0.1`).
+- **Spring Boot 4.1.2**.
+- **Spring AI 2.0.2** (BOM `org.springframework.ai:spring-ai-bom:2.0.2`).
 - **Ollama** running locally with `qwen3.5:9B` and `embeddinggemma` pulled.
   Ollama is the default provider and needs no API key; OpenAI and Anthropic
   are opt-in through `LLM_PROVIDER` and their own keys.
@@ -149,23 +149,22 @@ Before starting, ensure you have:
 | Component | Minimum Version | Pinned in the example |
 | --- | --- | --- |
 | Java | 21 | 25 |
-| Spring Boot | 3.4 | 4.0.8 |
-| Spring AI | 1.0.0 | 2.0.1 |
-| OpenTelemetry Java Agent | 2.0.0 | 2.31.1 |
-| OpenTelemetry API | 1.40.0 | 1.65.0 |
-| opentelemetry-micrometer-1.5 | 2.0.0 | 2.31.1-alpha |
+| Spring Boot | 3.4 | 4.1.2 |
+| Spring AI | 1.0.0 | 2.0.2 |
+| OpenTelemetry Java Agent | 2.0.0 | 2.34.0 |
+| OpenTelemetry API | 1.40.0 | 1.68.0 |
+| opentelemetry-micrometer-1.5 | 2.0.0 | 2.34.0-alpha |
 | PostgreSQL (pgvector) | 15 | 18 |
-| OTel Collector contrib | 0.158.0 | 0.161.0 |
+| OTel Collector contrib | 0.158.0 | 0.167.0 |
 
-Last verified 2026-10-07 with Spring AI 2.0.1 on Spring Boot 4.0.8 and the
-OpenTelemetry Java agent 2.31.1, against
-[`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai)
-at commit `4f85037` (2026-10-06), from the example's smoke tests, its Scout
-verification and the `model-not-found` scenario, on Ollama 0.40.0 with
-`qwen3.5:9B` and `embeddinggemma`. The
-GenAI conventions are in Development status and Spring AI's observation
-conventions follow them at their own pace, so pin the Spring AI BOM and the
-agent to exact versions and re-check the span attributes after each upgrade.
+Last verified 2026-12-25 with Spring AI 2.0.2 on Spring Boot 4.1.2 and the
+OpenTelemetry Java agent 2.34.0, against
+[`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai/tree/v0.1.0)
+v0.1.0 (2026-11-21), development stability, from the example's tests and its
+Scout verification, on Ollama 0.40.25 with `qwen3.5:9B`. Spring AI's
+observation conventions follow the GenAI conventions at their own pace, so pin
+the Spring AI BOM and the agent to exact versions and re-check the span
+attributes and metrics after each upgrade.
 
 ## The Unified Trace
 
@@ -264,9 +263,9 @@ bytecode level.
 The Dockerfile downloads the agent JAR and attaches it at startup:
 
 ```dockerfile showLineNumbers title="Dockerfile"
-FROM gradle:9.2.1-jdk25 AS builder
+FROM gradle:9.8.2-jdk25 AS builder
 
-ARG OTEL_AGENT_VERSION=2.31.1
+ARG OTEL_AGENT_VERSION=2.34.0
 
 WORKDIR /app
 
@@ -332,9 +331,9 @@ environment:
 
 Spring AI emits Micrometer observations for ChatModel and VectorStore
 operations, and its default observation conventions already follow the
-OpenTelemetry GenAI semantic conventions. Those conventions are still in
-Development status as of September 2026, with no tagged release, so the
-attribute names below can still change; see
+OpenTelemetry GenAI semantic conventions. Those conventions are at
+semconv-genai v0.1.0 (2026-11-21), development stability, so the attribute
+names below can still change; see
 [open-telemetry/semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai).
 The `micrometer-tracing-bridge-otel`
 dependency bridges these observations directly into OpenTelemetry, so the
@@ -504,13 +503,13 @@ composition automatically.
 ## Installation
 
 Add the following dependencies to your `build.gradle`. The project uses Spring
-Boot 4.0.8 with the Spring AI BOM for version management:
+Boot 4.1.2 with the Spring AI BOM for version management:
 
 ```groovy showLineNumbers title="build.gradle"
 plugins {
     id 'java'
     id 'checkstyle'
-    id 'org.springframework.boot' version '4.0.8'
+    id 'org.springframework.boot' version '4.1.2'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
@@ -520,12 +519,12 @@ java {
     }
 }
 
-// Spring Boot 4.0.8 manages OpenTelemetry 1.55.0; 1.62.0 fixes GHSA-rcgg-9c38-7xpx
-ext['opentelemetry.version'] = '1.65.0'
+// Match the API version opentelemetry-micrometer-1.5 2.34.0-alpha is built against; Boot 4.1 manages 1.62
+ext['opentelemetry.version'] = '1.68.0'
 
 dependencyManagement {
     imports {
-        mavenBom "org.springframework.ai:spring-ai-bom:2.0.1"
+        mavenBom "org.springframework.ai:spring-ai-bom:2.0.2"
     }
 }
 
@@ -538,7 +537,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'io.micrometer:micrometer-tracing-bridge-otel'
     implementation 'io.opentelemetry:opentelemetry-api'
-    implementation 'io.opentelemetry.instrumentation:opentelemetry-micrometer-1.5:2.31.1-alpha'
+    implementation 'io.opentelemetry.instrumentation:opentelemetry-micrometer-1.5:2.34.0-alpha'
 
     // Spring AI - LLM providers
     implementation 'org.springframework.ai:spring-ai-starter-model-openai'
@@ -570,7 +569,7 @@ Key dependency groups:
 - **Spring AI providers**: Each `spring-ai-starter-model-{provider}` dependency
   brings in the ChatModel implementation for that provider. You can include
   multiple providers for fallback support.
-- **Spring AI BOM**: The `spring-ai-bom:2.0.1` import manages version
+- **Spring AI BOM**: The `spring-ai-bom:2.0.2` import manages version
   alignment across all Spring AI dependencies.
 - **Dual database drivers**: R2DBC for reactive conversation persistence, JDBC
   for pgvector RAG and Spring AI tool methods (which use `JdbcTemplate`).
@@ -584,7 +583,7 @@ it as a JVM argument:
 
 ```bash showLineNumbers title="Local development agent setup"
 curl -L -o opentelemetry-javaagent.jar \
-  https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v2.31.1/opentelemetry-javaagent.jar
+  https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v2.34.0/opentelemetry-javaagent.jar
 
 java -javaagent:opentelemetry-javaagent.jar \
   -jar build/libs/ai-customer-support-0.0.1-SNAPSHOT.jar
@@ -927,7 +926,7 @@ attributes, error classification, and content capture to every LLM call.
 
 ### The GenAI Span
 
-Spring AI 2.0.1's `ChatModel` observation is what makes the `chat {model}`
+Spring AI 2.0.2's `ChatModel` observation is what makes the `chat {model}`
 span exist for every `chatModel.call()` invocation (see
 [Layer 2](#layer-2-spring-ai-observations-micrometer-bridge)). `LlmService`
 does not open its own span for the LLM call. Two components, registered as
@@ -937,7 +936,7 @@ onto the span, and a Micrometer `ObservationHandler` that creates the span
 itself and adds the attributes that need real types instead of strings.
 
 **GenAiChatObservationConvention** extends Spring AI's own
-`DefaultChatModelObservationConvention`. Spring AI 2.0.1 still emits the
+`DefaultChatModelObservationConvention`. Spring AI 2.0.2 still emits the
 deprecated `gen_ai.system` attribute by default, so this convention replaces
 it with `gen_ai.provider.name`, and drops the token counts and finish reasons
 from its high-cardinality output because the handler below sets those as typed
@@ -1096,29 +1095,57 @@ before delegating to `DefaultTracingObservationHandler.onError()`, which
 records the exception and marks the span `ERROR`. `LlmService` never touches
 span status directly - it owns the metrics around the call instead.
 
-Every `chatModel.call()` goes through `timedCall()`, which records
-`gen_ai.client.inference.duration` on both success and failure, adding
-`error.type` only in the failure branch. One point per model call matches one
-`chat {model}` span, and tool execution between calls is not timed:
+Every `chatModel.call()` goes through `timedCall()`, which records the
+inference metrics through `InferenceMetrics` on both success and failure. One
+set of points per model call matches one `chat {model}` span, and tool
+execution between calls is not timed:
 
 ```java showLineNumbers title="src/main/java/com/example/support/llm/LlmService.java"
 private ChatResponse timedCall(ChatModel chatModel, Prompt prompt, String provider, String model) {
+    Attributes call = Attributes.of(
+        AttributeKey.stringKey(GenAi.OPERATION_NAME), "chat",
+        AttributeKey.stringKey(GenAi.PROVIDER_NAME), provider,
+        AttributeKey.stringKey(GenAi.REQUEST_MODEL), model);
     long start = System.nanoTime();
+    ChatResponse response;
     try {
-        ChatResponse response = chatModel.call(prompt);
-        inferenceDuration.record(elapsedSeconds(start), Attributes.of(
-            AttributeKey.stringKey(GenAi.OPERATION_NAME), "chat",
-            AttributeKey.stringKey(GenAi.PROVIDER_NAME), provider,
-            AttributeKey.stringKey(GenAi.REQUEST_MODEL), model));
-        return response;
+        response = chatModel.call(prompt);
     } catch (RuntimeException e) {
-        inferenceDuration.record(elapsedSeconds(start), Attributes.of(
-            AttributeKey.stringKey(GenAi.OPERATION_NAME), "chat",
-            AttributeKey.stringKey(GenAi.PROVIDER_NAME), provider,
-            AttributeKey.stringKey(GenAi.REQUEST_MODEL), model,
-            AttributeKey.stringKey(GenAi.ERROR_TYPE), errorType(e)));
+        inferenceMetrics.recordFailure(call, elapsedSeconds(start), errorType(e));
         throw e;
     }
+    double seconds = elapsedSeconds(start);
+    var usage = response.getMetadata().getUsage();
+    inferenceMetrics.recordResponse(call, seconds, tokens(usage, true), tokens(usage, false));
+    return response;
+}
+```
+
+A failed call records its duration and a 0 on both token histograms, with
+`error.type` set to the exception's class name. A successful call adds the
+token counts to the usage counters only when they are positive, so a failed
+call or a zero count adds no counter point:
+
+```java showLineNumbers title="src/main/java/com/example/support/telemetry/InferenceMetrics.java"
+public void recordResponse(Attributes call, double seconds, long input, long output) {
+    duration.record(seconds, call);
+    inputTokens.record(input, call);
+    outputTokens.record(output, call);
+
+    Attributes usage = call.toBuilder().put(TOKEN_MODALITY, GenAi.UNKNOWN_MODALITY).build();
+    if (input > 0) {
+        usageInputTokens.add(input, usage);
+    }
+    if (output > 0) {
+        usageOutputTokens.add(output, usage);
+    }
+}
+
+public void recordFailure(Attributes call, double seconds, String errorType) {
+    Attributes failed = call.toBuilder().put(ERROR_TYPE, errorType).build();
+    duration.record(seconds, failed);
+    inputTokens.record(0, failed);
+    outputTokens.record(0, failed);
 }
 ```
 
@@ -1170,7 +1197,7 @@ completion content on the `chat {model}` span. Content capture is gated behind
 the `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` environment variable
 and is disabled by default. `GenAiTracingObservationHandler` reads it as a
 constructor-injected `@Value`, and `applyResponseAttributes()` (shown above)
-only calls `contentAttributes()` when it is `true`:
+only calls `detailsAttributes()` when it is `true`:
 
 ```java showLineNumbers title="src/main/java/com/example/support/telemetry/GenAiTracingObservationHandler.java"
 public GenAiTracingObservationHandler(
@@ -1182,38 +1209,49 @@ public GenAiTracingObservationHandler(
     // ... assigns pricing, providers, conversations, piiFilter, captureContent ...
 }
 
-private Attributes contentAttributes(ChatModelObservationContext context, ChatResponse response) {
-    List<Message> messages = context.getRequest().getInstructions();
-    String system = joinText(messages, true);
-    String input = joinText(messages, false);
-    String output = response.getResults().stream()
-        .map(generation -> generation.getOutput().getText())
-        .filter(text -> text != null && !text.isBlank())
-        .collect(Collectors.joining("\n"));
-
+private Attributes detailsAttributes(ChatModelObservationContext context, ChatResponse response, Throwable error) {
     AttributesBuilder attributes = Attributes.builder()
-        .put(GenAi.INPUT_MESSAGES, truncate(piiFilter.scrub(input), INPUT_MAX_CHARS))
-        .put(GenAi.OUTPUT_MESSAGES, truncate(piiFilter.scrub(output), OUTPUT_MAX_CHARS));
-    if (!system.isBlank()) {
-        attributes.put(GenAi.SYSTEM_INSTRUCTIONS, truncate(piiFilter.scrub(system), SYSTEM_MAX_CHARS));
+        .put(GenAi.OPERATION_NAME, context.getOperationMetadata().operationType())
+        .put(GenAi.PROVIDER_NAME, context.getOperationMetadata().provider());
+    String model = requestModel(context, null);
+    if (model != null) {
+        attributes.put(GenAi.REQUEST_MODEL, model);
+    }
+    if (error != null) {
+        attributes.put(GenAi.ERROR_TYPE, error.getClass().getSimpleName());
+    }
+
+    List<Message> messages = context.getRequest().getInstructions();
+    messageContent.inputMessages(messages).ifPresent(value -> attributes.put(GenAi.INPUT_MESSAGES, value));
+    messageContent.systemInstructions(messages)
+        .ifPresent(value -> attributes.put(GenAi.SYSTEM_INSTRUCTIONS, value));
+    if (response != null) {
+        messageContent.outputMessages(response.getResults())
+            .ifPresent(value -> attributes.put(GenAi.OUTPUT_MESSAGES, value));
     }
     return attributes.build();
 }
 ```
 
-`joinText()` splits the request's `Instructions` into system and non-system
-text by `MessageType`, and the resulting event is added with the real OTel
-`span.addEvent(GenAi.INFERENCE_DETAILS_EVENT, contentAttributes(...))` - not a
+`MessageContent` builds `gen_ai.input.messages`, `gen_ai.output.messages`
+and `gen_ai.system_instructions` as structured values in the semconv message
+shape: a list of messages, each with a role and parts, where a part is text, a
+tool call with its arguments, or a tool call response. They are set through
+`AttributeKey.valueKey`, and the Java agent exports them as structured values.
+Every string in the structure is PII-scrubbed and then capped on its own. A
+failed call carries `error.type` and no `gen_ai.output.messages`. The event is
+added with the real OTel
+`span.addEvent(GenAi.INFERENCE_DETAILS_EVENT, detailsAttributes(...))` - not a
 Micrometer `Observation` call, because `span` here is already the OTel span
 returned by `otel()`.
 
 One event captures the whole exchange:
 
-| Event Name | Attribute | Content | Max Length |
+| Event Name | Attribute | Content | Max Length per text value |
 | --- | --- | --- | --- |
-| `gen_ai.client.inference.operation.details` | `gen_ai.input.messages` | User input | 1000 chars |
+| `gen_ai.client.inference.operation.details` | `gen_ai.input.messages` | User input, tool calls and tool responses | 1000 chars |
 | `gen_ai.client.inference.operation.details` | `gen_ai.system_instructions` | System prompt | 500 chars |
-| `gen_ai.client.inference.operation.details` | `gen_ai.output.messages` | LLM response | 2000 chars |
+| `gen_ai.client.inference.operation.details` | `gen_ai.output.messages` | LLM response and tool calls | 2000 chars |
 
 This is the only event that can carry content. Five others carry no text and
 are always on: `gen_ai.evaluation.result` from the PII scan and the escalation
@@ -1282,9 +1320,10 @@ span - it belongs to the pipeline-stage spans (`classify_intent`,
 sets `SpanKind.CLIENT` on both the chat span and the `embeddings {model}` span
 it creates for `EmbeddingModelObservationContext`; the one exception is the
 tool-calling span, which `onStart()` leaves at the builder's default kind.
-Token counts are read once per call, straight off the `ChatResponse`, and set
-as the typed span attributes above; this example does not add a separate
-token-usage metric alongside them.
+Token counts are read straight off the `ChatResponse` and set as the typed
+span attributes above. `LlmService` records the same counts on the token
+histograms and usage counters, covered in
+[Token and Cost Tracking](#token-and-cost-tracking).
 
 ## Token and Cost Tracking
 
@@ -1297,18 +1336,17 @@ metrics and span attributes for every LLM call.
 
 ### GenAI Metrics Definition
 
-Four metrics are defined in the `LlmService` constructor, through
-`Telemetry.meter()`, plus a fifth - the cost counter - defined in
-`GenAiTracingObservationHandler`. All of them use the `GenAi` constants class
-rather than string literals for their names:
+The inference metrics follow semconv-genai v0.1.0 (2026-11-21), development
+stability. `InferenceMetrics` defines the inference duration, the two token
+histograms and the two usage counters; `LlmService` creates it through
+`Telemetry.meter()` and defines the retry, fallback and error counters.
+`ContextRetriever` defines `gen_ai.retrieval.duration`, and
+`GenAiTracingObservationHandler` the cost counter. All of them use the `GenAi`
+constants class rather than string literals for their names:
 
 ```java showLineNumbers title="src/main/java/com/example/support/llm/LlmService.java"
 var meter = telemetry.meter();
-this.inferenceDuration = meter.histogramBuilder(GenAi.INFERENCE_DURATION_METRIC)
-    .setUnit("s")
-    .setDescription("GenAI client inference operation duration")
-    .setExplicitBucketBoundariesAdvice(GenAi.DURATION_BUCKETS)
-    .build();
+this.inferenceMetrics = new InferenceMetrics(meter);
 this.retryCounter = meter.counterBuilder(GenAi.RETRY_METRIC)
     .setUnit("{retry}")
     .setDescription("Retry attempts, excluding the initial attempt")
@@ -1323,16 +1361,27 @@ this.errorCounter = meter.counterBuilder(GenAi.ERROR_METRIC)
     .build();
 ```
 
-There is no token-usage histogram in this app - token counts are only ever
-set as typed span attributes by `GenAiTracingObservationHandler`, not
-recorded as a separate metric. Each of the five metrics serves a specific
-observability purpose:
+Spring AI's chat and embedding observations add their own
+`gen_ai.client.token.usage` counter and `gen_ai.client.operation` timer
+through the Micrometer bridge. Those names are Spring AI 2.0.2's, labelled as
+such in the metrics reference below; the example does not rewrite them.
+
+Each metric the example records serves a specific observability purpose:
 
 - **`gen_ai.client.inference.duration`** - Histogram of LLM call duration in
   seconds, recorded once per model call on both success and failure in
   `timedCall()`, with the bucket boundaries the GenAI conventions advise.
   Captures latency including network round-trip and model inference. Use this
   to track model performance degradation over time.
+- **`gen_ai.client.inference.operation.input_tokens`** and
+  **`.output_tokens`** - Histograms of tokens per model call, for p95 and p99
+  tokens per call. A failed call records 0 with `error.type`.
+- **`gen_ai.client.inference.usage.input_tokens`** and **`.output_tokens`** -
+  Counters of tokens used, with `gen_ai.token.modality=unknown`, since the
+  providers report totals. Only positive counts are added. Sum these for
+  token totals.
+- **`gen_ai.retrieval.duration`** - Histogram of each pgvector search, from
+  query to returned documents, with `error.type` when it fails.
 - **`base14.gen_ai.cost`** - Monotonic double counter of estimated cost in
   USD, recorded by `GenAiTracingObservationHandler` alongside the
   `base14.gen_ai.cost_usd` span attribute. Use this for real-time cost
@@ -1353,6 +1402,11 @@ observability purpose:
 | Metric Name | Type | Unit | Labels | Recorded In |
 | --- | --- | --- | --- | --- |
 | `gen_ai.client.inference.duration` | Histogram | `s` | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `error.type` (on failure) | `timedCall()` |
+| `gen_ai.client.inference.operation.input_tokens`, `.output_tokens` | Histogram | `{token}` | The same | `timedCall()` |
+| `gen_ai.client.inference.usage.input_tokens`, `.output_tokens` | LongCounter | `{token}` | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.token.modality` | `timedCall()` |
+| `gen_ai.retrieval.duration` | Histogram | `s` | `gen_ai.operation.name`, `error.type` (on failure) | `ContextRetriever` |
+| `gen_ai.client.token.usage` (Spring AI 2.0.2) | Counter | none | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.token.type` (`input`, `output`, `total`) | Spring AI chat and embedding observations |
+| `gen_ai.client.operation` (Spring AI 2.0.2) | Timer (histogram) | `s` | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `error` | Spring AI chat and embedding observations, with `.max`, `.active.active` and `.active.duration` |
 | `base14.gen_ai.cost` | DoubleCounter | `usd` | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model` | `GenAiTracingObservationHandler` |
 | `base14.gen_ai.retry.count` | LongCounter | `{retry}` | `gen_ai.provider.name`, `error.type`, `base14.retry.attempt` | `generateWithRetry()` |
 | `base14.gen_ai.fallback.count` | LongCounter | `{fallback}` | `gen_ai.provider.name`, `base14.gen_ai.fallback.provider` | `generate()` |
@@ -1446,7 +1500,8 @@ Metrics are recorded at three points in the call chain, each capturing a
 different aspect of LLM operations.
 
 **Each model call in `timedCall()`, and the result in `generateOnce()`** -
-inference duration is recorded per call either way; cost is computed once and
+inference duration and the token histograms are recorded per call either way,
+and the usage counters on success; cost is computed once and
 handed back through `LlmResponse` rather than recorded as a metric here:
 
 ```java showLineNumbers title="src/main/java/com/example/support/llm/LlmService.java"
@@ -1456,10 +1511,10 @@ return new LlmResponse(
     pricing.calculateCost(responseModel, inputTokens, outputTokens), finishReason);
 ```
 
-This app does not record a separate token-usage histogram in `LlmService` -
-token counts come off `usage.getPromptTokens()`/`getCompletionTokens()` here,
-and are set again, as typed span attributes, by
-`GenAiTracingObservationHandler`.
+Token counts come off `usage.getPromptTokens()`/`getCompletionTokens()` here
+and in `timedCall()`, which records them on the token histograms and usage
+counters. `GenAiTracingObservationHandler` sets them again as typed span
+attributes.
 
 **Retries in `generateWithRetry()`** - the retry counter fires before each
 retry, not after the attempt that finally succeeds or the last attempt that
@@ -2447,10 +2502,10 @@ Each metric is recorded at a specific point in the pipeline:
 ## PII and Security
 
 AI applications handle user input that may contain personally identifiable
-information - email addresses, social security numbers, credit card numbers,
-phone numbers. The `PiiFilter` scrubs PII from both response content (returned
-to the client) and telemetry data (exported to the collector) so sensitive data
-does not leak into traces or logs.
+information - email addresses, IPv4 addresses, social security numbers, credit
+card numbers, phone numbers. The `PiiFilter` scrubs PII from both response
+content (returned to the client) and telemetry data (exported to the collector)
+so sensitive data does not leak into traces or logs.
 
 The filter uses regex patterns for four PII categories:
 
@@ -2541,15 +2596,16 @@ The filter is applied at two points in the pipeline:
    String content = piiFilter.evaluate(response.content());
    ```
 
-2. **Span events** - In `GenAiTracingObservationHandler.contentAttributes()`,
-   the PII filter scrubs input, output, and system content before it is
-   written to the single `gen_ai.client.inference.operation.details` event:
+2. **Span events** - `MessageContent`, called from
+   `GenAiTracingObservationHandler.detailsAttributes()`, scrubs every string
+   in the structured input, output and system content, tool call arguments
+   and responses included, before it is written to the single
+   `gen_ai.client.inference.operation.details` event:
 
    ```java showLineNumbers title="src/main/java/com/example/support/telemetry/GenAiTracingObservationHandler.java"
-   .put(GenAi.INPUT_MESSAGES, truncate(piiFilter.scrub(input), INPUT_MAX_CHARS))
-   .put(GenAi.OUTPUT_MESSAGES, truncate(piiFilter.scrub(output), OUTPUT_MAX_CHARS));
+   messageContent.inputMessages(messages).ifPresent(value -> attributes.put(GenAi.INPUT_MESSAGES, value));
    // ...
-   span.addEvent(GenAi.INFERENCE_DETAILS_EVENT, contentAttributes(context, response));
+   span.addEvent(GenAi.INFERENCE_DETAILS_EVENT, detailsAttributes(context, response, null));
    ```
 
 Content capture itself is gated by the
@@ -2592,8 +2648,8 @@ Additional security practices in the application:
 
 ## Known Gaps
 
-As of Spring AI 2.0.1 and the OpenTelemetry Java agent 2.31.1, verified
-2026-10-07:
+As of Spring AI 2.0.2 and the OpenTelemetry Java agent 2.34.0, verified
+2026-12-25:
 
 - **Spring AI still tags `gen_ai.system`.** Its default chat observation
   convention emits the deprecated provider attribute. The example's
@@ -2604,9 +2660,14 @@ As of Spring AI 2.0.1 and the OpenTelemetry Java agent 2.31.1, verified
   `ObservationHandler` to set them as typed attributes. The example retypes
   them on `chat` spans only; on `embeddings {model}` spans
   `gen_ai.usage.input_tokens` is still text and cannot be summed.
-- **Token usage is a counter.** Spring AI records `gen_ai.client.token.usage`
-  as a Micrometer counter, not the histogram the conventions describe. The
-  example keeps it rather than count the same tokens twice. See
+- **Spring AI's metric names are its own.** Spring AI 2.0.2 records
+  `gen_ai.client.token.usage` as a Micrometer counter split by
+  `gen_ai.token.type`, and its observation timer as `gen_ai.client.operation`
+  with the `.max`, `.active.active` and `.active.duration` series Micrometer
+  adds. semconv-genai v0.1.0 replaces `gen_ai.client.token.usage` with the
+  token histograms and usage counters. The example keeps Spring AI's
+  instruments as they are and records the v0.1.0 names itself, so token
+  counts appear under both. Build dashboards on the v0.1.0 names. See
   [How Metrics Are Recorded](#how-metrics-are-recorded).
 - **No inference duration, no cost.** Spring AI records neither
   `gen_ai.client.inference.duration` nor a cost. The example records the
@@ -2669,9 +2730,11 @@ root span stays clean. `base14.support.tool_calls` by
 
 ### Read tokens and cost by model
 
-Chart `gen_ai.client.token.usage` by `gen_ai.request.model` and
-`gen_ai.token.type` as a rate or an increase, since it is a counter. On
-spans, sum `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` and
+Sum `gen_ai.client.inference.usage.input_tokens` and `.output_tokens` by
+`gen_ai.request.model`, and read p95 tokens per call from the
+`gen_ai.client.inference.operation.*` histograms. Spring AI's own
+`gen_ai.client.token.usage` counter holds the same counts. On spans, sum
+`gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` and
 `base14.gen_ai.cost_usd` on `chat` spans by `gen_ai.request.model`.
 
 ### See retrieval quality and escalations
@@ -2710,7 +2773,7 @@ LLM_MODEL_FAST=gpt-4.1-mini
 OPENAI_API_KEY=sk-...
 ```
 
-The example's own `make` targets run Gradle inside the `gradle:9.2.1-jdk25`
+The example's own `make` targets run Gradle inside the `gradle:9.8.2-jdk25`
 image, because Gradle 9.2 does not run on every host JDK:
 
 ```bash showLineNumbers
@@ -2728,7 +2791,7 @@ discard everything. To see telemetry from a host run, attach the agent:
 
 ```bash showLineNumbers
 curl -L -o opentelemetry-javaagent.jar \
-  https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v2.31.1/opentelemetry-javaagent.jar
+  https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v2.34.0/opentelemetry-javaagent.jar
 
 java -javaagent:opentelemetry-javaagent.jar \
   -jar build/libs/ai-customer-support-0.0.1-SNAPSHOT.jar
@@ -2783,9 +2846,9 @@ The `Dockerfile` uses a multi-stage build that compiles the application, then
 downloads the Java Agent into the runtime image:
 
 ```dockerfile showLineNumbers title="Dockerfile"
-FROM gradle:9.2.1-jdk25 AS builder
+FROM gradle:9.8.2-jdk25 AS builder
 
-ARG OTEL_AGENT_VERSION=2.31.1
+ARG OTEL_AGENT_VERSION=2.34.0
 
 WORKDIR /app
 
@@ -2907,7 +2970,7 @@ services:
       retries: 5
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.161.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     command: ["--config=/etc/otel-collector-config.yaml"]
     ports:
       - "4317:4317"
@@ -3296,8 +3359,8 @@ produce telemetry when the agent is attached. Drop the agent and you need an
 
 ### What Spring AI versions are compatible?
 
-This guide uses Spring AI 2.0.1 with Spring Boot 4.0.8 and the OpenTelemetry
-Java agent 2.31.1. The key requirement is that Spring AI must emit Micrometer
+This guide uses Spring AI 2.0.2 with Spring Boot 4.1.2 and the OpenTelemetry
+Java agent 2.34.0. The key requirement is that Spring AI must emit Micrometer
 observations (available since Spring AI 1.0.0-M1). Two details are specific to
 2.0: the default convention still emits the deprecated `gen_ai.system`, which
 is why `GenAiChatObservationConvention` exists, and tool execution moved out
@@ -3375,8 +3438,8 @@ The application applies two layers of PII protection:
    (default: false) controls whether prompts and completions are written to span
    events at all. In production, leave this disabled.
 2. **PII filter**: When content capture is enabled, the `PiiFilter` scrubs email
-   addresses, phone numbers, SSNs, and credit card numbers before writing to
-   span events. This is a defense-in-depth measure.
+   addresses, IPv4 addresses, phone numbers, SSNs, and credit card numbers
+   before writing to span events. This is a defense-in-depth measure.
 
 Span attributes like model name, token counts, and cost never contain PII and
 are always safe to export.
@@ -3455,7 +3518,7 @@ and JDBC database drivers:
 plugins {
     id 'java'
     id 'checkstyle'
-    id 'org.springframework.boot' version '4.0.8'
+    id 'org.springframework.boot' version '4.1.2'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
@@ -3472,12 +3535,12 @@ repositories {
     mavenCentral()
 }
 
-// Spring Boot 4.0.8 manages OpenTelemetry 1.55.0; 1.62.0 fixes GHSA-rcgg-9c38-7xpx
-ext['opentelemetry.version'] = '1.65.0'
+// Match the API version opentelemetry-micrometer-1.5 2.34.0-alpha is built against; Boot 4.1 manages 1.62
+ext['opentelemetry.version'] = '1.68.0'
 
 dependencyManagement {
     imports {
-        mavenBom "org.springframework.ai:spring-ai-bom:2.0.1"
+        mavenBom "org.springframework.ai:spring-ai-bom:2.0.2"
     }
 }
 
@@ -3490,7 +3553,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'io.micrometer:micrometer-tracing-bridge-otel'
     implementation 'io.opentelemetry:opentelemetry-api'
-    implementation 'io.opentelemetry.instrumentation:opentelemetry-micrometer-1.5:2.31.1-alpha'
+    implementation 'io.opentelemetry.instrumentation:opentelemetry-micrometer-1.5:2.34.0-alpha'
 
     // Spring AI - LLM providers
     implementation 'org.springframework.ai:spring-ai-starter-model-openai'
@@ -3540,8 +3603,8 @@ The core LLM call method. It does not create its own span - Spring AI's
 `ChatModel` observation produces the `chat {model}` span, and
 `GenAiChatObservationConvention` plus `GenAiTracingObservationHandler` tag,
 create, and enrich it, including the gated content-capture event. This method
-times each model call through `timedCall()` as
-`gen_ai.client.inference.duration`, and drives the tool-calling loop, which
+records the inference duration, token histograms and usage counters for each
+model call through `timedCall()`, and drives the tool-calling loop, which
 Spring AI 2.0 leaves to the caller. See the
 [Custom LLM Instrumentation](#custom-llm-instrumentation) section for the full
 walkthrough.

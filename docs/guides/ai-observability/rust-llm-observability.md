@@ -152,15 +152,14 @@ Before starting, ensure you have:
 
 The example pins Rust 1.98 on edition 2024, `opentelemetry` 0.33.0,
 `tracing-opentelemetry` 0.34.0, `async-openai` 0.33, Axum 0.8, SQLx 0.9 and
-OpenTelemetry Collector Contrib 0.161.0.
+OpenTelemetry Collector Contrib 0.167.0.
 
-Last verified 2026-10-07 with those pins, against
-[`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai)
-at commit `4f85037` (2026-10-06), from the example's smoke tests and its Scout
-verification on Ollama 0.40.0 with `qwen3.5:9B`. The GenAI conventions are in
-Development status, and every GenAI attribute here is hand-written, so
-re-check the names against the conventions after each upgrade of this guide's
-example or your own code.
+Last verified 2026-12-25 with those pins, against
+[`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai/tree/v0.1.0)
+v0.1.0 (2026-11-21), development stability, from the example's tests and its
+Scout verification on Ollama 0.40.25 with `qwen3.5:9B`. Every GenAI attribute
+and metric here is hand-written, so re-check the names against the
+conventions after each upgrade of this guide's example or your own code.
 
 ## The Unified Trace
 
@@ -446,9 +445,9 @@ Rust has no auto-instrumentation libraries for LLM SDKs. You create manual spans
 following the
 [OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai).
 This gives you the same standardized telemetry that Python and Node.js
-auto-instrumentors produce. The conventions are in Development status with no
-tagged release, so names can still change; this guide follows the
-open-telemetry/semantic-conventions-genai repository as of September 2026.
+auto-instrumentors produce. This guide follows semconv-genai v0.1.0
+(2026-11-21), development stability, so names can still change between
+releases.
 
 ### GenAI Span Attributes
 
@@ -547,34 +546,9 @@ pub async fn generate_once(
                 );
             }
 
-            // One event per call, gated on content capture
-            if std::env::var(
-                "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT",
-            )
-            .as_deref()
-                == Ok("true")
-            {
-                let mut event_attrs = vec![
-                    KeyValue::new(
-                        "gen_ai.input.messages",
-                        truncate(&req.prompt, 1000),
-                    ),
-                    KeyValue::new(
-                        "gen_ai.output.messages",
-                        truncate(&resp.content, 2000),
-                    ),
-                ];
-                if !req.system.is_empty() {
-                    event_attrs.push(KeyValue::new(
-                        "gen_ai.system_instructions",
-                        truncate(&req.system, 500),
-                    ));
-                }
-                span.add_event(
-                    "gen_ai.client.inference.operation.details",
-                    event_attrs,
-                );
-            }
+            // One event per call, gated on content capture. operation_attrs
+            // is defined in Recording Token and Cost Metrics below.
+            self.emit_details_event(&span, &operation_attrs, req, Some(&resp), None);
 
             Ok(resp)
         }
@@ -598,10 +572,10 @@ Key patterns:
   response
 - **`.instrument(span.clone())`** executes the async LLM call within the span
   context, so the span duration matches the actual API call
-- **`span.add_event()`** uses `opentelemetry::KeyValue` (not `tracing` fields)
-  to record prompt and completion content as one
+- **`emit_details_event()`** records prompt and completion content as one
   `gen_ai.client.inference.operation.details` event per call, gated on
-  `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true`
+  `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true`. It is shown
+  below.
 - **`otel.name`** overrides the span display name in your trace viewer to show
   the model name
 
@@ -674,7 +648,7 @@ use std::sync::LazyLock;
 pub static METER: LazyLock<Meter> =
     LazyLock::new(|| global::meter("ai-report-generator"));
 
-// --- GenAI Contract Metrics (7 required) ---
+// --- GenAI Contract Metrics ---
 
 const TOKEN_BOUNDARIES: [f64; 14] = [
     1.0, 4.0, 16.0, 64.0, 256.0, 1024.0, 4096.0, 16384.0, 65536.0,
@@ -715,6 +689,28 @@ pub static GEN_AI_INFERENCE_DURATION: LazyLock<Histogram<f64>> =
             .with_boundaries(DURATION_BOUNDARIES.to_vec())
             .build()
     });
+
+// Usage counters take only strictly positive counts.
+pub static GEN_AI_USAGE_INPUT_TOKENS: LazyLock<Counter<u64>> =
+    LazyLock::new(|| {
+        METER
+            .u64_counter("gen_ai.client.inference.usage.input_tokens")
+            .with_description("Input tokens used, including cached tokens")
+            .with_unit("{token}")
+            .build()
+    });
+
+pub static GEN_AI_USAGE_OUTPUT_TOKENS: LazyLock<Counter<u64>> =
+    LazyLock::new(|| {
+        METER
+            .u64_counter("gen_ai.client.inference.usage.output_tokens")
+            .with_description("Output tokens used, including reasoning tokens")
+            .with_unit("{token}")
+            .build()
+    });
+
+// gen_ai.client.inference.usage.cache_read.input_tokens and
+// .reasoning.output_tokens are defined the same way.
 
 pub static GEN_AI_COST: LazyLock<Counter<f64>> =
     LazyLock::new(|| {
@@ -782,6 +778,7 @@ match result {
         GEN_AI_OUTPUT_TOKENS
             .record(u64::from(resp.output_tokens), &operation_attrs);
         GEN_AI_INFERENCE_DURATION.record(duration, &operation_attrs);
+        record_usage(&operation_attrs, &resp);
         GEN_AI_COST.add(resp.cost_usd, &operation_attrs);
         Ok(resp)
     }
@@ -797,10 +794,35 @@ match result {
 }
 ```
 
-Input and output tokens are separate histograms in the current GenAI
-conventions, which replaced `gen_ai.client.token.usage` and its
-`gen_ai.token.type` attribute. Chart them side by side to break down token
-consumption by direction, provider, and model.
+The usage counters add only positive counts, so a failed call or a provider
+that reports 0 adds no point, while the histograms still record the 0. The
+providers report totals with no modality breakdown, so the counters carry
+`gen_ai.token.modality=unknown`. Cache and reasoning tokens are added when an
+OpenAI-compatible provider reports them:
+
+```rust showLineNumbers title="src/llm/client.rs"
+fn record_usage(operation_attrs: &[KeyValue; 3], resp: &GenerateResponse) {
+    let with_modality = with_attr(
+        operation_attrs,
+        KeyValue::new("gen_ai.token.modality", "unknown"),
+    );
+    if resp.input_tokens > 0 {
+        GEN_AI_USAGE_INPUT_TOKENS.add(u64::from(resp.input_tokens), &with_modality);
+    }
+    if resp.output_tokens > 0 {
+        GEN_AI_USAGE_OUTPUT_TOKENS.add(u64::from(resp.output_tokens), &with_modality);
+    }
+    if resp.cache_read_input_tokens > 0 {
+        GEN_AI_USAGE_CACHE_READ_TOKENS.add(u64::from(resp.cache_read_input_tokens), &with_modality);
+    }
+    if resp.reasoning_output_tokens > 0 {
+        GEN_AI_USAGE_REASONING_TOKENS.add(u64::from(resp.reasoning_output_tokens), operation_attrs);
+    }
+}
+```
+
+Sum the counters for token totals by direction, provider and model, and use
+the histograms for p95 and p99 tokens per call.
 
 ### Cost Calculation
 
@@ -1632,20 +1654,65 @@ fn truncate(s: &str, max: usize) -> String {
     }
 }
 
-// Usage in one span event per call
-span.add_event(
-    "gen_ai.client.inference.operation.details",
-    vec![
-        KeyValue::new(
-            "gen_ai.input.messages",
-            truncate(&req.prompt, 1000),
-        ),
-        KeyValue::new(
+```
+
+`emit_details_event` builds the content in the semconv message structure,
+scrubs each text value of email addresses, phone numbers and IPv4 addresses
+and caps it, and serializes each attribute to a JSON
+string. A failed call carries `error.type` and no `gen_ai.output.messages`:
+
+```rust showLineNumbers title="src/llm/client.rs"
+fn emit_details_event(
+    &self,
+    span: &Span,
+    operation_attrs: &[KeyValue; 3],
+    req: &GenerateRequest,
+    resp: Option<&GenerateResponse>,
+    error_type: Option<&'static str>,
+) {
+    if !self.capture_content {
+        return;
+    }
+
+    let mut attrs = operation_attrs.to_vec();
+    if let Some(error_type) = error_type {
+        attrs.push(KeyValue::new("error.type", error_type));
+    }
+
+    let input = json!([{
+        "role": "user",
+        "parts": [text_part(&req.prompt, PROMPT_MAX_CHARS)],
+    }]);
+    attrs.push(KeyValue::new("gen_ai.input.messages", input.to_string()));
+
+    if !req.system.is_empty() {
+        let system = json!([text_part(&req.system, SYSTEM_MAX_CHARS)]);
+        attrs.push(KeyValue::new(
+            "gen_ai.system_instructions",
+            system.to_string(),
+        ));
+    }
+
+    if let Some(resp) = resp {
+        let mut message = json!({
+            "role": "assistant",
+            "parts": [text_part(&resp.content, COMPLETION_MAX_CHARS)],
+        });
+        if !resp.finish_reason.is_empty() {
+            message["finish_reason"] = json!(resp.finish_reason);
+        }
+        attrs.push(KeyValue::new(
             "gen_ai.output.messages",
-            truncate(&resp.content, 2000),
-        ),
-    ],
-);
+            json!([message]).to_string(),
+        ));
+    }
+
+    span.add_event("gen_ai.client.inference.operation.details", attrs);
+}
+
+fn text_part(text: &str, max_chars: usize) -> serde_json::Value {
+    json!({"type": "text", "content": truncate(&scrub(text), max_chars)})
+}
 ```
 
 ### Security Considerations
@@ -1665,7 +1732,7 @@ span.add_event(
 ## Known Gaps
 
 As of `opentelemetry` 0.33.0, `tracing-opentelemetry` 0.34.0 and
-`async-openai` 0.33, verified 2026-10-07:
+`async-openai` 0.33, verified 2026-12-25:
 
 - **No crate instruments LLM calls.** `async-openai` and the other provider
   clients emit no spans, metrics or events. Every `chat` span and every
@@ -1694,9 +1761,12 @@ As of `opentelemetry` 0.33.0, `tracing-opentelemetry` 0.34.0 and
   [How do I correlate traces with database records?](#how-do-i-correlate-traces-with-database-records).
 - **Content capture is an event, off by default.** With
   `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true` the example adds
-  one `gen_ai.client.inference.operation.details` event per `chat` span,
-  scrubbed of emails, phone numbers and card-like numbers and truncated.
+  one `gen_ai.client.inference.operation.details` event per `chat` span.
   Nothing but the example reads the variable.
+- **Structured content goes in as JSON strings.** Span event attributes in
+  `opentelemetry` 0.33 take only simple values, so the example serializes the
+  semconv message structure to a JSON string after scrubbing and capping each
+  text value.
 - **Cost is zero on local models.** `base14.gen_ai.cost_usd` and the
   `base14.gen_ai.cost` counter come from `_shared/pricing.json`. A model with
   no row, such as `qwen3.5:9B`, costs 0, and nothing marks the value as a
@@ -1737,8 +1807,10 @@ the attempt number and provider, on the `chat` span they belong to. Chart
 
 ### Read tokens and cost by model and stage
 
-Chart `gen_ai.client.inference.operation.input_tokens` and `.output_tokens` by
-`gen_ai.request.model`. On spans, group `gen_ai.usage.input_tokens`,
+Sum `gen_ai.client.inference.usage.input_tokens` and `.output_tokens` by
+`gen_ai.request.model`, and chart the
+`gen_ai.client.inference.operation.*` histograms for tokens per call. On
+spans, group `gen_ai.usage.input_tokens`,
 `gen_ai.usage.output_tokens` and `base14.gen_ai.cost_usd` by
 `base14.report.stage`, which is `analyze` or `generate`.
 
@@ -1856,7 +1928,7 @@ services:
       retries: 5
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.161.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     command: ["--config=/etc/otel-collector-config.yaml"]
     volumes:
       - ./config/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro

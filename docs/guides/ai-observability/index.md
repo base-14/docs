@@ -63,7 +63,7 @@ backend also avoids paying for two stacks; see
 | [Send Agent Traces to Evals](./send-agent-traces-to-evals)                                | base14 Evals: which spans reach Evals (`gen_ai.operation.name`), the attributes it reads, trace-level tags for evaluation rules, Python and TypeScript examples, troubleshooting |
 | [Agent Approval Gates](./agent-approval-gates)                                            | Human-in-the-loop agents (C#, Microsoft Agent Framework): approval as a linked span pair plus a wait histogram, MCP tool-call spans and `params._meta` trace context, trace context across the pause, and which span carries the error status |
 | [LLM Observability](./llm-observability)                                                  | End-to-end guide (Python): GenAI semantic conventions, token/cost metrics, agent pipeline spans, evaluation tracking, PII scrubbing, production deployment                    |
-| [GenAI Metrics Reference](./opentelemetry-genai-metrics-reference)                       | Reference: every OpenTelemetry GenAI and MCP metric, with units, attributes, buckets and what changed from the older conventions |
+| [GenAI Metrics Reference](./opentelemetry-genai-metrics-reference)                       | Reference: every OpenTelemetry GenAI and MCP metric, with units, attributes, buckets and the names they replace |
 | [Rust LLM Observability](./rust-llm-observability)                                        | End-to-end guide (Rust): GenAI semantic conventions, multi-provider LLM with fallback, token/cost metrics, multi-stage pipeline spans, retry observability, Docker deployment |
 | [Spring AI LLM Observability](./spring-ai-llm-observability)                                    | End-to-end guide (Java): Three-layer instrumentation (Java Agent + Spring AI + manual OTel), GenAI semantic conventions, tool calling, RAG, domain metrics, Docker deployment |
 | [LangChain Instrumentation](../../instrument/apps/auto-instrumentation/langchain)         | Framework-specific: the official OpenTelemetry GenAI instrumentation for LangChain, agent, chat, tool and retrieval spans, conversation IDs, cost and scrubbing in a span exporter, retries in middleware and known gaps |
@@ -131,8 +131,9 @@ POST /api/generate                            4.2s  [auto: HTTP]
 
 OpenTelemetry defines
 [GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai)
-for standardized LLM telemetry. The conventions live in their own repository
-and are still in Development status, so names can change between releases.
+for standardized LLM telemetry. The conventions live in their own repository.
+The guides follow semconv-genai v0.1.0 (2026-11-21), development stability, so
+names can change between releases.
 Key attributes:
 
 | Attribute                              | Example             | Purpose                         |
@@ -170,10 +171,13 @@ Metrics defined by the GenAI semantic conventions:
 The `gen_ai.client.inference.usage.*` counters also come in `cache_read`,
 `cache_write` and `reasoning` variants for cache and reasoning token spend.
 
-Most instrumentation libraries still emit the earlier
-`gen_ai.client.token.usage` and `gen_ai.client.operation.duration` metrics, so
-the guides that follow use those names. Build dashboards on whichever names
-your SDK emits, and check its release notes as it moves to the new ones.
+The OpenTelemetry Python GenAI packages 1.4b0 and the hand-written
+instrumentation in the base14 examples emit these names. Several agent
+frameworks emit the older `gen_ai.client.token.usage` and
+`gen_ai.client.operation.duration` metrics on their own; each framework guide
+lists the names that framework emits, and the
+[GenAI metrics reference](./opentelemetry-genai-metrics-reference.md#which-names-libraries-emit)
+has the full list. Build dashboards on whichever names your SDK emits.
 
 The conventions do not cover cost, quality, retries, or fallbacks, so the
 guides add custom metrics under a `base14.` prefix:
