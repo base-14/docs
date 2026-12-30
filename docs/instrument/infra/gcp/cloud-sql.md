@@ -315,7 +315,7 @@ instrumenting both ways.
 :::
 
 For deeper query-level analysis on PostgreSQL, see
-[base14 pgX](../../../operate/pgx/overview.md). Note that pgX's Cloud
+[base14 pgX](../../../observe/pgx/overview.md). Note that pgX's Cloud
 SQL integration is not yet available; point it at the instance the same
 way you would any other PostgreSQL server.
 

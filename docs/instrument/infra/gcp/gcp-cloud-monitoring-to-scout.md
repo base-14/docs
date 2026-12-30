@@ -380,7 +380,7 @@ instead.
 For Cloud SQL, this receiver gives you host-level metrics — CPU, memory,
 disk, quota. It cannot see inside the database. For query, table, lock,
 and connection detail, point
-[base14 pgX](../../../operate/pgx/overview.md) at the instance as well.
+[base14 pgX](../../../observe/pgx/overview.md) at the instance as well.
 The two overlap very little.
 :::
 

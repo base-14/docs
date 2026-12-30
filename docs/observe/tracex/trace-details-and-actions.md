@@ -185,9 +185,10 @@ directly from a span's details:
 
 Already stored spans are unaffected; new matching spans stop reaching traceX
 and the service map within a minute. If your organization has turned on
-[Collector Change Approval](../collector-change-approval.md), traceX displays a
-pending change ID for an account admin to approve in **Collectors > Change
-requests**, and the audit log records who requested the change.
+[Collector Change Approval](../../operate/collector-change-approval.md),
+traceX displays a pending change ID for an account admin to approve in
+**Collectors > Change requests**, and the audit log records who requested the
+change.
 
 ---
 
@@ -269,8 +270,8 @@ outliers.
 - [Search and Filtering](./search-and-filtering.md) - Attribute queries,
   boolean operators, duration filters, wildcards, and sidebar facets
 - [logX](../logx/index.md) - Correlated OpenTelemetry logs opened from View Logs
-- [Collector Change Approval](../collector-change-approval.md) - Require admin
-  approval before Capo collector filter rules take effect
+- [Collector Change Approval](../../operate/collector-change-approval.md) -
+  Require admin approval before Capo collector filter rules take effect
 - [Send AI Agent Traces to base14
   Evals](../../guides/ai-observability/send-agent-traces-to-evals.md) -
   Instrument LLM and agent traces that open in Evals

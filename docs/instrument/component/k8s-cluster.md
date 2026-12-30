@@ -394,7 +394,7 @@ state changes as text, which the metrics do not carry.
   reasons, conditions and labels.
 - [K3s Monitoring](./k3s.md) - The control plane metrics this receiver
   does not carry.
-- [k8X](../../operate/k8x/getting-started.md) - Explore this telemetry as
+- [k8X](../../observe/k8x/getting-started.md) - Explore this telemetry as
   clusters, nodes, namespaces and workloads in Scout.
 - [Kubernetes Helm Setup](../collector-setup/kubernetes-helm-setup.md) -
   Run the Collector in the cluster.

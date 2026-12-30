@@ -307,7 +307,7 @@ covers the stateless default this changes.
 
 ## Checking that traces are complete
 
-Open a trace in [traceX](../../operate/tracex/index.md) and look for spans
+Open a trace in [traceX](../../observe/tracex/index.md) and look for spans
 whose parent is missing. A missing parent at the top means a caller did not
 send context, or its spans were sampled away. A trace that starts at a
 backend service when you expected a client or proxy span above it points to
@@ -347,4 +347,4 @@ everything else. Use tail sampling to keep every error trace.
 - [Custom Instrumentation](./custom-instrumentation/index.md)
 - [Collector deployment topology](../collector-setup/collector-deployment-topology.md)
 - [Debugging OTel pipelines](../../operate/debugging-otel-pipelines.md)
-- [traceX](../../operate/tracex/index.md)
+- [traceX](../../observe/tracex/index.md)

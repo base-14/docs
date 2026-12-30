@@ -334,7 +334,7 @@ the reason; see
 [Reasons are here and nowhere else](../instrument/component/kube-state-metrics.md#reasons-are-here-and-nowhere-else)
 and the restart alert under
 [Key Alerts to Configure](../instrument/component/kube-state-metrics.md#key-alerts-to-configure).
-In [k8X](./k8x/workloads.md), a killed container shows
+In [k8X](../observe/k8x/workloads.md), a killed container shows
 `Last state: OOMKilled (exit 137)`.
 
 ## Checklist

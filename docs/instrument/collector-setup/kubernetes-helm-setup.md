@@ -1253,7 +1253,7 @@ traces from every node and pod in a single platform.
 
 ## Related Guides
 
-- [k8X](../../operate/k8x/getting-started.md) - Explore this telemetry as
+- [k8X](../../observe/k8x/getting-started.md) - Explore this telemetry as
   clusters, nodes, namespaces, and workloads in Scout
 - [Scout Exporter Configuration](./scout-exporter.md) - Configure authentication
   to send data to Scout

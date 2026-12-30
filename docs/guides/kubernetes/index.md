@@ -65,5 +65,5 @@ row that matches.
 
 - [Kubernetes cluster monitoring](../../instrument/component/k8s-cluster.md):
   the Collector setup that the alerts on these pages use.
-- [k8X](../../operate/k8x/getting-started.md): clusters, nodes and workloads in
+- [k8X](../../observe/k8x/getting-started.md): clusters, nodes and workloads in
   base14 Scout.

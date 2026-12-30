@@ -155,10 +155,11 @@ Both actions change what collectors send from that point forward. Logs already
 stored in the Scout Telemetry Data Lake are not altered retroactively.
 
 If your organization has turned on
-[Collector Change Approval](../collector-change-approval.md), neither action
-modifies collectors immediately. Instead, logX displays the pending change ID
-so an account admin can review and approve it in **Collectors > Change
-requests**, and the audit log records the user who requested it.
+[Collector Change Approval](../../operate/collector-change-approval.md),
+neither action modifies collectors immediately. Instead, logX displays the
+pending change ID so an account admin can review and approve it in
+**Collectors > Change requests**, and the audit log records the user who
+requested it.
 
 ### Stop Collecting Noisy Logs
 
@@ -281,7 +282,7 @@ timezone.
   details
 - [Search and Filtering](./search-and-filtering.md) - Boolean search, regex,
   wildcards, and multi-value filters
-- [Collector Change Approval](../collector-change-approval.md) - Require admin
-  approval before collector filter and redaction rules take effect
+- [Collector Change Approval](../../operate/collector-change-approval.md) -
+  Require admin approval before collector filter and redaction rules take effect
 - [Creating Alerts with LogX](../../guides/creating-alerts-with-logx.md) - Alert
   rule walkthrough and best practices

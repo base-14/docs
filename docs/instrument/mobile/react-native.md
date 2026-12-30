@@ -876,7 +876,7 @@ versions.
   for the Dart equivalent
 - Read the [React web guide](/instrument/apps/auto-instrumentation/react/)
   if you are instrumenting a browser app with the same SDK
-- [Query your RUM data in Scout](/operate/rum/getting-started/) once
+- [Query your RUM data in Scout](/observe/rum/getting-started/) once
   sessions, crashes, and screen performance are flowing
 
 ## References

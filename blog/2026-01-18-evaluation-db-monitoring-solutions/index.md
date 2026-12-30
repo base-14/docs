@@ -173,11 +173,11 @@ they spent the morning writing a postmortem about tooling fragmentation.
 ---
 
 **This is exactly what we built pgX for.**
-[pgX](/operate/pgx/overview) unifies PostgreSQL monitoring with application
+[pgX](/observe/pgx/overview) unifies PostgreSQL monitoring with application
 traces and infrastructure metrics in a single platform. When a deployment causes
 query degradation, you see the deployment marker, the latency spike, and the
 slow query on the same timeline—no tool-switching required.
-[See how pgX works →](/operate/pgx/overview)
+[See how pgX works →](/observe/pgx/overview)
 
 ---
 

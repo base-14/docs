@@ -248,7 +248,7 @@ With debug logging on, each SDK logs its initial state and every change, in
 lines starting with `SCOUTDBG enabled=` (Android and iOS) or `[scout] enabled`
 (Flutter and React). While RUM is off, your collector receives no requests from
 the app, and no new sessions appear in
-[RUM Sessions](../../operate/rum/sessions.md).
+[RUM Sessions](../../observe/rum/sessions.md).
 
 ## FAQ
 
@@ -282,5 +282,5 @@ RUM was turned off is never resumed.
 - [Per-user Sampling](./user-sampling.md) - Choose which users Scout records
 - [Hybrid (Native + Flutter)](./hybrid.md) - One session across native and
   Flutter
-- [RUM Sessions](../../operate/rum/sessions.md) - Session attributes and the
+- [RUM Sessions](../../observe/rum/sessions.md) - Session attributes and the
   session timeline

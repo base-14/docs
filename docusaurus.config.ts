@@ -266,6 +266,12 @@ const config: Config = {
             to: "/scout-cli/scout-access/resources/",
           },
         ],
+        createRedirects(existingPath: string) {
+          const match = existingPath.match(
+            /^\/observe\/(apm|logx|tracex|k8x|pgx|rum)(\/.*)?$/,
+          );
+          return match ? `/operate/${match[1]}${match[2] ?? ""}` : undefined;
+        },
       },
     ],
     [

@@ -1117,7 +1117,7 @@ routes browser OTLP through a same-origin API route so the collector needs no
 CORS configuration.
 
 Once browser spans are arriving, you can query them by session, screen, and
-error in [Scout's RUM views](../../../operate/rum/getting-started.md).
+error in [Scout's RUM views](../../../observe/rum/getting-started.md).
 
 Browser spans propagate the `traceparent` header on outbound `fetch` calls to
 your API routes, so a single trace can span "button click in the browser ->

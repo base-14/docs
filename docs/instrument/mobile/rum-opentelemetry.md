@@ -24,7 +24,7 @@ keywords:
 # Sending RUM Data to base14
 
 This is a data-model reference for sending mobile
-[RUM](../../operate/rum/getting-started.md) telemetry to base14 Scout. Use it
+[RUM](../../observe/rum/getting-started.md) telemetry to base14 Scout. Use it
 when you build your own instrumentation
 (rather than using a prebuilt SDK like
 [scout_flutter](./flutter.md)) and need to know exactly which spans and
@@ -458,8 +458,8 @@ screen-performance and stability coverage.
 
 ## Related Guides
 
-- [RUM Overview](../../operate/rum/overview.md) - the product these spans power
+- [RUM Overview](../../observe/rum/overview.md) - the product these spans power
 - [Instrument a Flutter app](./flutter.md) - a prebuilt SDK that emits all of
   the above
-- [Sessions](../../operate/rum/sessions.md) - how session-timeline spans render
-- [Crashes](../../operate/rum/crashes.md) - how crash spans render
+- [Sessions](../../observe/rum/sessions.md) - how session-timeline spans render
+- [Crashes](../../observe/rum/crashes.md) - how crash spans render

@@ -1,11 +1,10 @@
 {
-    "label": "Operate",
-    "position": 4,
-    "collapsed": false,
-    "link": {
-      "type": "generated-index",
-      "title": "Platform Operations & Configuration",
-      "description": "Manage base14 Scout platform settings, users, and dashboards. Configure telemetry filters, data transformations, PostgreSQL monitoring, and log and trace pipelines for production observability."
-    }
+  "label": "Operate",
+  "position": 4,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "Platform Operations & Configuration",
+    "description": "Manage base14 Scout users, SSO, and collectors. Configure telemetry filters and transformations, change approval, alert routing, and dashboards as code."
   }
-  
+}

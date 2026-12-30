@@ -27,7 +27,7 @@ push your tenant's log events to base14 Scout over HTTPS as they happen. You
 configure one Custom Webhook stream in Auth0 and Scout does the rest. You run
 no collector or agent, and your applications need no code changes.
 
-Events land in [logX](../../operate/logx/index.md) under the service `auth0`.
+Events land in [logX](../../observe/logx/index.md) under the service `auth0`.
 Scout keeps each event's original JSON as the log body and promotes the most
 useful fields to attributes you can filter on: event type, application, user,
 IP address, location, and more.
@@ -277,7 +277,7 @@ failed deliveries, so resume it in Auth0 if it was paused.
 
 ## Related guides
 
-- [logX](../../operate/logx/index.md) - search and filter the Auth0 logs in
+- [logX](../../observe/logx/index.md) - search and filter the Auth0 logs in
   Scout.
 - [Auth0 custom log streams][auth0-streams] - Auth0's reference for Custom
   Webhook streams.

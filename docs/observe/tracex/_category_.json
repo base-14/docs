@@ -1,6 +1,6 @@
 {
   "label": "traceX",
-  "position": 7,
+  "position": 3,
   "link": {
     "type": "generated-index",
     "title": "Distributed Tracing with traceX",
