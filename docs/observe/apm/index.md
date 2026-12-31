@@ -127,3 +127,5 @@ its occurrence list cannot.
 - [k8X](../k8x/getting-started.md) - The Kubernetes fleet underneath
 - [RUM](../rum/getting-started.md) - How mobile clients experience these
   same services
+- [SLOs](../slos/index.md) - Reliability targets and error budgets for
+  these services
