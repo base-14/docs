@@ -1,0 +1,9 @@
+{
+  "label": "SLOs",
+  "position": 8,
+  "link": {
+    "type": "generated-index",
+    "title": "Service Level Objectives in base14 Scout",
+    "description": "Set reliability targets on the data Scout already collects, track the error budget left, and see how fast it is being spent."
+  }
+}

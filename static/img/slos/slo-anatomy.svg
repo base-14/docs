@@ -1,0 +1,55 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 252' role='img' aria-label='Events become an SLI, which is compared with a target over a window, leaving an error budget' font-family='-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif'>
+<defs>
+<marker id='a' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#868e96'/></marker>
+</defs><rect width='800' height='252' rx='12' fill='#ffffff'/>
+<text x='24' y='30' font-size='15' font-weight="600" fill='#1f2328'>An SLO turns raw events into a target and a budget</text>
+<rect x='24' y='56' width='164' height='172' rx='8' fill='#ffffff' stroke='#868e96' stroke-width='1.25'/>
+<text x='40' y='82' font-size='13' font-weight="600" fill='#1f2328'>1. Events</text>
+<circle cx='46.0' cy='110' r='5.5' fill='#2f9e44'/>
+<circle cx='63.5' cy='110' r='5.5' fill='#2f9e44'/>
+<circle cx='81.0' cy='110' r='5.5' fill='#2f9e44'/>
+<circle cx='98.5' cy='110' r='5.5' fill='#2f9e44'/>
+<circle cx='116.0' cy='110' r='5.5' fill='#2f9e44'/>
+<circle cx='133.5' cy='110' r='5.5' fill='#2f9e44'/>
+<circle cx='151.0' cy='110' r='5.5' fill='#2f9e44'/>
+<circle cx='168.5' cy='110' r='5.5' fill='#2f9e44'/>
+<circle cx='46.0' cy='128' r='5.5' fill='#2f9e44'/>
+<circle cx='63.5' cy='128' r='5.5' fill='#2f9e44'/>
+<circle cx='81.0' cy='128' r='5.5' fill='#2f9e44'/>
+<circle cx='98.5' cy='128' r='5.5' fill='#2f9e44'/>
+<circle cx='116.0' cy='128' r='5.5' fill='#2f9e44'/>
+<circle cx='133.5' cy='128' r='5.5' fill='#e03131'/>
+<circle cx='151.0' cy='128' r='5.5' fill='#2f9e44'/>
+<circle cx='168.5' cy='128' r='5.5' fill='#2f9e44'/>
+<circle cx='46.0' cy='146' r='5.5' fill='#2f9e44'/>
+<circle cx='63.5' cy='146' r='5.5' fill='#2f9e44'/>
+<circle cx='81.0' cy='146' r='5.5' fill='#2f9e44'/>
+<circle cx='98.5' cy='146' r='5.5' fill='#2f9e44'/>
+<circle cx='116.0' cy='146' r='5.5' fill='#2f9e44'/>
+<circle cx='133.5' cy='146' r='5.5' fill='#2f9e44'/>
+<circle cx='151.0' cy='146' r='5.5' fill='#2f9e44'/>
+<circle cx='168.5' cy='146' r='5.5' fill='#2f9e44'/>
+<text x='106.0' y='202' font-size='11.5' fill='#57606a' text-anchor='middle'>Every checkout request,</text>
+<text x='106.0' y='218' font-size='11.5' fill='#57606a' text-anchor='middle'>good or bad</text>
+<path d='M190 142.0H214' fill='none' stroke='#868e96' stroke-width='1.25' marker-end='url(#a)'/>
+<rect x='216' y='56' width='164' height='172' rx='8' fill='#2f9e44' fill-opacity='0.12' stroke='#2f9e44' stroke-width='2'/>
+<text x='232' y='82' font-size='13' font-weight="600" fill='#1f2328'>2. SLI</text>
+<text x='298.0' y='140' font-size='28' font-weight="600" fill='#2f9e44' text-anchor='middle'>99.95%</text>
+<text x='298.0' y='202' font-size='11.5' fill='#57606a' text-anchor='middle'>Share of events</text>
+<text x='298.0' y='218' font-size='11.5' fill='#57606a' text-anchor='middle'>that were good</text>
+<path d='M382 142.0H406' fill='none' stroke='#868e96' stroke-width='1.25' marker-end='url(#a)'/>
+<rect x='408' y='56' width='164' height='172' rx='8' fill='#1971c2' fill-opacity='0.12' stroke='#1971c2' stroke-width='2'/>
+<text x='424' y='82' font-size='13' font-weight="600" fill='#1f2328'>3. Target and window</text>
+<text x='490.0' y='140' font-size='28' font-weight="600" fill='#1971c2' text-anchor='middle'>99.9%</text>
+<text x='490.0' y='202' font-size='11.5' fill='#57606a' text-anchor='middle'>Must be good over</text>
+<text x='490.0' y='218' font-size='11.5' fill='#57606a' text-anchor='middle'>the last 30 days</text>
+<path d='M574 142.0H598' fill='none' stroke='#868e96' stroke-width='1.25' marker-end='url(#a)'/>
+<rect x='600' y='56' width='164' height='172' rx='8' fill='#d9480f' fill-opacity='0.12' stroke='#d9480f' stroke-width='2'/>
+<text x='616' y='82' font-size='13' font-weight="600" fill='#1f2328'>4. Error budget</text>
+<text x='682.0' y='140' font-size='28' font-weight="600" fill='#d9480f' text-anchor='middle'>0.1%</text>
+<rect x='616' y='158' width='132' height='8' rx='4' fill='#d9480f' fill-opacity='0.2'/>
+<rect x='616' y='158' width='66.0' height='8' rx='4' fill='#d9480f'/>
+<text x='616' y='182' font-size='11.5' fill='#57606a'>Half used so far</text>
+<text x='682.0' y='202' font-size='11.5' fill='#57606a' text-anchor='middle'>May fail: 1 request</text>
+<text x='682.0' y='218' font-size='11.5' fill='#57606a' text-anchor='middle'>in 1,000</text>
+</svg>
