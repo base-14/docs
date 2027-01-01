@@ -273,7 +273,7 @@ receivers:
   up collector for local development
 - [React Auto-Instrumentation](../auto-instrumentation/react.md) -
   Zero-config browser RUM for React applications
-- [Scout RUM](../../../operate/rum/getting-started.md) - Query sessions,
+- [Scout RUM](../../../observe/rum/getting-started.md) - Query sessions,
   errors, and screen performance once telemetry is flowing
 - [Kubernetes Helm Setup](../../collector-setup/kubernetes-helm-setup.md) -
   Production deployment

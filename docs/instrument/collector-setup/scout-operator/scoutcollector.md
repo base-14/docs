@@ -81,6 +81,7 @@ data:
         endpoint_params:
           audience: b14collector
         token_url: https://id.b14.dev/realms/__YOUR_TENANT__/protocol/openid-connect/token
+        expiry_buffer: 10s
 
     receivers:
       otlp:

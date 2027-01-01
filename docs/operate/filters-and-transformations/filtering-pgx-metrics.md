@@ -55,7 +55,7 @@ regex pattern matching.
 
 pgX organizes metrics into categories. Use this quick reference to identify
 which metrics to filter. See the full
-[Metrics Reference](../pgx/metrics.md) for all sub-metrics and labels.
+[Metrics Reference](../../observe/pgx/metrics.md) for all sub-metrics and labels.
 
 | Category    | Metric Names                                                                                                        |
 | ----------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -309,6 +309,7 @@ extensions:
     endpoint_params:
       audience: b14collector
     token_url: https://id.b14.dev/realms/__ORG_NAME__/protocol/openid-connect/token
+    expiry_buffer: 10s
     tls:
       insecure_skip_verify: true
 
@@ -405,11 +406,11 @@ Resource (resource.attributes: pod, service, environment...)
 
 ## Related Guides
 
-- [pgX Metrics Reference](../pgx/metrics.md) - Complete list of all pgX
+- [pgX Metrics Reference](../../observe/pgx/metrics.md) - Complete list of all pgX
   metric names and labels
 - [PostgreSQL Advanced Monitoring](../../instrument/component/postgres-advanced.md)
   - pgdashex setup and collector pipeline configuration
-- [pgX Configuration](../pgx/configuration.md) - pgX configuration options
+- [pgX Configuration](../../observe/pgx/configuration.md) - pgX configuration options
   including `PGDASHEX_COLLECT_METRICS`
 - [Filtering Logs with Regex and JSON](filter-logs-regex-and-json.md) - Similar
   filtering techniques applied to log pipelines

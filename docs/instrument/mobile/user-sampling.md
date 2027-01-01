@@ -243,7 +243,7 @@ Every span and log carries `session.sampling_source`:
 - `user` means a per-user value decided the session.
 - `fallback` means `sessionSampleRate` decided it.
 
-Open a session in [RUM Sessions](../../operate/rum/sessions.md) and read
+Open a session in [RUM Sessions](../../observe/rum/sessions.md) and read
 `session.sampling_source` next to `session.sampled`. For a user set to `false`,
 expect `session.sampled=false` and `session.sampling_source=user`, error spans
 and logs present, and no screen views or network calls.
@@ -284,5 +284,5 @@ such as sessions, screens, and network calls.
   telemetry
 - [Hybrid (Native + Flutter)](./hybrid.md) - One session across native and
   Flutter
-- [RUM Sessions](../../operate/rum/sessions.md) - Session attributes and the
+- [RUM Sessions](../../observe/rum/sessions.md) - Session attributes and the
   session timeline

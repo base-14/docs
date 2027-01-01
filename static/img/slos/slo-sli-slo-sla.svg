@@ -1,0 +1,26 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 230' role='img' aria-label='On a scale from 99% to 100%: SLA at 99.5%, SLO at 99.9%, and the measured SLI at 99.95%' font-family='-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif'>
+<defs>
+<marker id='a' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#868e96'/></marker>
+</defs><rect width='800' height='230' rx='12' fill='#ffffff'/>
+<text x='24' y='30' font-size='15' font-weight="600" fill='#1f2328'>The SLO sits between how the service runs and what the contract promises</text>
+<rect x='400.0' y='119' width='272.00000000000387' height='22' rx='4' fill='#1971c2' fill-opacity='0.12'/>
+<path d='M60 130H740' stroke='#868e96' stroke-width='1.25'/>
+<path d='M60 124V136' stroke='#868e96' stroke-width='1.25'/>
+<path d='M400.0 124V136' stroke='#868e96' stroke-width='1.25'/>
+<path d='M740 124V136' stroke='#868e96' stroke-width='1.25'/>
+<text x='60' y='158' font-size='11.5' fill='#57606a' text-anchor='middle'>99%</text>
+<text x='740' y='158' font-size='11.5' fill='#57606a' text-anchor='middle'>100%</text>
+<circle cx='400.0' cy='130' r='7' fill='#e03131' fill-opacity='0.12' stroke='#e03131' stroke-width='2'/>
+<path d='M400.0 121V96' stroke='#e03131' stroke-width='1.25'/>
+<text x='400.0' y='72' font-size='13' font-weight="600" fill='#e03131' text-anchor='middle'>SLA 99.5%</text>
+<text x='400.0' y='89' font-size='11.5' fill='#57606a' text-anchor='middle'>Contract: customers get a credit below this</text>
+<circle cx='672.0000000000039' cy='130' r='7' fill='#d9480f' fill-opacity='0.12' stroke='#d9480f' stroke-width='2'/>
+<path d='M672.0000000000039 139V170' stroke='#d9480f' stroke-width='1.25'/>
+<text x='672.0000000000039' y='188' font-size='13' font-weight="600" fill='#d9480f' text-anchor='end'>SLO 99.9%</text>
+<text x='672.0000000000039' y='205' font-size='11.5' fill='#57606a' text-anchor='end'>Team target: alerts when the budget runs low</text>
+<circle cx='706.0000000000019' cy='130' r='7' fill='#2f9e44' fill-opacity='0.12' stroke='#2f9e44' stroke-width='2'/>
+<path d='M706.0000000000019 121V96' stroke='#2f9e44' stroke-width='1.25'/>
+<text x='706.0000000000019' y='72' font-size='13' font-weight="600" fill='#2f9e44' text-anchor='end'>SLI 99.95%</text>
+<text x='706.0000000000019' y='89' font-size='11.5' fill='#57606a' text-anchor='end'>What the service actually did</text>
+<text x='496.00000000000193' y='158' font-size='11.5' font-weight="600" fill='#1971c2' text-anchor='middle'>Room to fix before the SLA is at risk</text>
+</svg>

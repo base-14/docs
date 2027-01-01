@@ -85,7 +85,7 @@ does.
 | Signal | What Agent Framework emits | What the [example](#complete-example) adds |
 | --- | --- | --- |
 | Traces | `invoke_agent`, `chat` and `execute_tool` spans. | Request IDs, the conversation ID, prompt versions and the server address and port through a span processor. Cost in a span exporter. FastAPI, httpx and psycopg spans, and one hand-written span. |
-| Metrics | `gen_ai.client.operation.duration`, `gen_ai.client.token.usage` and `agent_framework.function.invocation.duration`. | Application counters and a duration histogram under `base14.filing.*`. `http.server.*` and `http.client.duration`. |
+| Metrics | Agent Framework's own names: `gen_ai.client.operation.duration` and `gen_ai.client.token.usage` from older GenAI conventions, and `agent_framework.function.invocation.duration`. | Application counters and a duration histogram under `base14.filing.*`. `http.server.*` and `http.client.duration`. |
 | Logs | Message events for each model call, with sensitive data on. | The OpenTelemetry `LoggingHandler` on the root logger, so every line carries the trace and span ID. |
 
 ## Prerequisites
@@ -101,21 +101,22 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `agent-framework-core` | 1.26.0 |
+| `agent-framework-core` | 1.27.0 |
 | `agent-framework-ollama` | 1.0.0b261112, with `ollama` 0.6.3 |
-| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.3 |
-| `opentelemetry-exporter-otlp-proto-http` | 1.45.3 |
-| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.66b3 |
-| `fastapi` | 0.165.0 |
+| `opentelemetry-sdk`, `opentelemetry-api` | 1.46.1 |
+| `opentelemetry-exporter-otlp-proto-http` | 1.46.1 |
+| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.67b1 |
+| `fastapi` | 0.167.0 |
 | Python | 3.14 |
-| Ollama | 0.40.21, with `qwen3.5:9B` and `gemma4:e2b` |
-| OpenTelemetry Collector Contrib | 0.166.0 |
+| Ollama | 0.40.25, with `qwen3.5:9B` and `gemma4:e2b` |
+| OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`ai-filing-analyst`](https://github.com/base-14/examples/tree/main/python/ai-filing-analyst) with `FILING_FRAMEWORK=maf` |
 
-Last verified 2026-12-08 with Agent Framework 1.26.0. The GenAI conventions
-are in Development status and `agent-framework-ollama` is a beta, so
-attribute names can change between releases. Pin exact versions and re-check
-the spans after each upgrade.
+Last verified 2026-12-25 with Agent Framework 1.27.0. Agent Framework emits
+GenAI names from older conventions rather than semconv-genai v0.1.0
+(2026-11-21), development stability, and `agent-framework-ollama` is a beta,
+so names can change between releases. Pin exact versions and re-check the
+spans and metrics after each upgrade.
 
 ## Installation
 
@@ -128,10 +129,10 @@ import TabItem from '@theme/TabItem';
 ```
 
 ```bash showLineNumbers title="Terminal"
-uv add agent-framework-core==1.26.0 \
+uv add agent-framework-core==1.27.0 \
   agent-framework-ollama==1.0.0b261112 \
-  opentelemetry-sdk==1.45.3 \
-  opentelemetry-exporter-otlp-proto-http==1.45.3
+  opentelemetry-sdk==1.46.1 \
+  opentelemetry-exporter-otlp-proto-http==1.46.1
 ```
 
 ```mdx-code-block
@@ -140,10 +141,10 @@ uv add agent-framework-core==1.26.0 \
 ```
 
 ```bash showLineNumbers title="Terminal"
-pip install agent-framework-core==1.26.0 \
+pip install agent-framework-core==1.27.0 \
   agent-framework-ollama==1.0.0b261112 \
-  opentelemetry-sdk==1.45.3 \
-  opentelemetry-exporter-otlp-proto-http==1.45.3
+  opentelemetry-sdk==1.46.1 \
+  opentelemetry-exporter-otlp-proto-http==1.46.1
 ```
 
 ```mdx-code-block
@@ -329,6 +330,15 @@ host URL it was given, such as `http://host.docker.internal:11434`, and no
 
 ### Agent Framework Metrics
 
+Agent Framework records these under its own names.
+`gen_ai.client.operation.duration` and `gen_ai.client.token.usage` come from
+older GenAI conventions; semconv-genai v0.1.0 (2026-11-21), development
+stability, replaces them with `gen_ai.client.inference.duration` and the
+`gen_ai.client.inference.usage.*` counters and
+`gen_ai.client.inference.operation.*` histograms. Agent Framework 1.27.0
+records no v0.1.0 names, and its `gen_ai.client.token.usage` uses the unit
+`tokens`.
+
 | Metric | What it measures | Attributes |
 | --- | --- | --- |
 | `gen_ai.client.operation.duration` | Model call duration. | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `server.address`, and `error.type` on a failed call. |
@@ -483,6 +493,14 @@ Framework does not read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`.
 The example maps it to `enable_sensitive_data` so all its frameworks follow
 one setting.
 
+The example scrubs captured content on the way out. `GenAISpanExporter` scrubs
+the content attributes of spans and span events, and `GenAIEventProcessor`
+scrubs log records. Every string inside the content, whether structured or JSON
+text, is scrubbed of email addresses, phone numbers, IPv4 addresses, bearer
+tokens and API keys, and each text value is capped at 1000 characters in
+`gen_ai.input.messages`, 2000 in `gen_ai.output.messages` and 500 in
+`gen_ai.system_instructions`.
+
 ## Adding Cost and Error Type with a Span Exporter
 
 The example wraps the OTLP span exporter to add, on the way out:
@@ -494,7 +512,7 @@ The example wraps the OTLP span exporter to add, on the way out:
   the HTTP status. Agent Framework's own spans already have it.
 
 `gen_ai.provider.name` on `chat` is already `ollama`. See
-`CostAndErrorAttributingSpanExporter` in the example's
+`GenAISpanExporter` in the example's
 [`telemetry.py`](https://github.com/base-14/examples/blob/main/python/ai-filing-analyst/src/filing_analyst/telemetry.py).
 
 ## .NET
@@ -505,21 +523,22 @@ and the application registers the framework's source and meter by name.
 
 | Component | Version in the example |
 | --- | --- |
-| `Microsoft.Agents.AI.OpenAI`, `Microsoft.Agents.AI.Workflows` | 1.23.0 |
-| `Microsoft.Extensions.AI` | 10.10.0 |
-| `ModelContextProtocol` | 2.2.0 |
-| `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Exporter.OpenTelemetryProtocol` | 1.19.1 |
+| `Microsoft.Agents.AI.OpenAI`, `Microsoft.Agents.AI.Workflows`, `Microsoft.Agents.AI.Anthropic` | 1.29.0 |
+| `Microsoft.Extensions.AI` | 11.1.0 |
+| `ModelContextProtocol` | 2.5.0 |
+| `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Exporter.OpenTelemetryProtocol` | 1.22.0 |
 | .NET SDK | 10.0.400 |
-| OpenTelemetry Collector Contrib | 0.161.0 |
+| OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`agent-rebooking`](https://github.com/base-14/examples/tree/main/csharp/agent-rebooking) on Ollama with `qwen3.5:9b` |
 
-Last verified 2026-10-04 with Agent Framework 1.23.0 for .NET.
+Last verified 2026-12-25 with Agent Framework 1.29.0 for .NET.
 
 ### Wrap Each Agent
 
 `UseOpenTelemetry()` goes on the agent builder. The `configure` callback sets
 `EnableSensitiveData`, which the example drives from
-`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`.
+`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`. Captured content is
+scrubbed of email addresses, phone numbers and IPv4 addresses before export.
 
 ```csharp title="AgentRebooking/Agents/AgentSetup.cs" showLineNumbers
         var triage = new ChatClientAgent(
@@ -588,7 +607,7 @@ if (useOtlpExporter)
 
 | Source or meter | Spans | Metrics |
 | --- | --- | --- |
-| `Experimental.Microsoft.Agents.AI` | `invoke_agent <name>(<id>)`, `chat <model>`, `execute_tool <tool>` | `gen_ai.client.operation.duration`, `gen_ai.client.token.usage`, `gen_ai.client.operation.time_to_first_chunk`, `gen_ai.client.operation.time_per_output_chunk` |
+| `Experimental.Microsoft.Agents.AI` | `invoke_agent <name>(<id>)`, `chat <model>`, `execute_tool <tool>` | Microsoft.Extensions.AI's own names: `gen_ai.client.operation.duration`, `gen_ai.client.token.usage`, `gen_ai.client.operation.time_to_first_chunk`, `gen_ai.client.operation.time_per_output_chunk` |
 | `Experimental.ModelContextProtocol` | `tools/call <tool>`, `tools/list`, `server/discover` | `mcp.client.operation.duration`, `mcp.server.operation.duration` |
 
 `chat` and `invoke_agent` spans carry `gen_ai.provider.name`,
@@ -599,6 +618,10 @@ if (useOtlpExporter)
 `gen_ai.tool.call.id` and, for an MCP tool, `mcp.method.name` and
 `mcp.session.id`.
 
+These four metric names come from older GenAI conventions. semconv-genai
+v0.1.0 replaces them with the `gen_ai.client.inference.*` metrics; see
+[Replaced names](../../../guides/ai-observability/opentelemetry-genai-metrics-reference.md#replaced-names).
+The example records no v0.1.0 GenAI metrics of its own on .NET.
 `gen_ai.client.token.usage` is split by `gen_ai.token.type`, and both
 histograms carry the provider and the request model, so tokens by model need
 no custom code.
@@ -609,9 +632,9 @@ is how the example calls the model.
 
 ### Semantic Conventions in .NET
 
-The .NET packages at 1.23.0 do not read `OTEL_SEMCONV_STABILITY_OPT_IN`.
-They emit one set of names, the current ones: `gen_ai.provider.name`, not
-`gen_ai.system`. Setting the variable on a .NET service changes nothing.
+The .NET packages at 1.29.0 do not read `OTEL_SEMCONV_STABILITY_OPT_IN`. They
+emit one set of names: `gen_ai.provider.name`, not `gen_ai.system`. Setting the
+variable on a .NET service changes nothing.
 
 The Python packages do read it, and `gen_ai_latest_experimental` is their
 default. A system with agents in both languages gets the same attribute names
@@ -634,8 +657,8 @@ goes in a .NET agent, see
 
 ## Known Gaps
 
-As of Agent Framework 1.26.0 and `agent-framework-ollama` 1.0.0b261112,
-verified 2026-12-08:
+As of Agent Framework 1.27.0 and `agent-framework-ollama` 1.0.0b261112,
+verified 2026-12-25:
 
 - **`server.address` on Ollama `chat` spans and metrics is the full host
   URL**, such as `http://host.docker.internal:11434`, and there is no
@@ -684,7 +707,7 @@ ranking agent shows here as `SecUnavailable`.
 ### Read tokens by model
 
 Sum `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` on `chat`
-spans, grouped by `gen_ai.request.model`, or read the
+spans, grouped by `gen_ai.request.model`, or read Agent Framework's own
 `gen_ai.client.token.usage` metric by `gen_ai.request.model` and
 `gen_ai.token.type`. The totals on `invoke_agent` repeat the `chat` counts,
 so do not add both.

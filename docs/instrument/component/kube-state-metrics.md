@@ -309,7 +309,7 @@ backoff limit, and `kube_job_status_failed` carries the `reason`.
   node, pod and container.
 - [K3s Monitoring](./k3s.md) - The control plane metrics kube-state-metrics
   does not carry.
-- [k8X](../../operate/k8x/getting-started.md) - Explore this telemetry as
+- [k8X](../../observe/k8x/getting-started.md) - Explore this telemetry as
   clusters, nodes, namespaces and workloads in Scout.
 - [Kubernetes Helm Setup](../collector-setup/kubernetes-helm-setup.md) -
   Run the Collector in the cluster.

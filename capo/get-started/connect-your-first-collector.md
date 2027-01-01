@@ -44,6 +44,7 @@ extensions:
     client_id: <client ID from Collector credentials>
     client_secret_file: /etc/opampsupervisor/client-secret
     token_url: https://id.base14.io/realms/<short name>/protocol/openid-connect/token
+    expiry_buffer: 10s
     endpoint_params:
       audience: b14collector
 

@@ -106,7 +106,7 @@ answering a different class of operational question.
 Connection behavior often explains system instability long before queries look
 slow. This is essential for PostgreSQL connection pool monitoring and capacity
 planning. pgX tracks connection state, ownership, and duration patterns.
-See the [pgX Connections documentation](/operate/pgx/connections) for detailed
+See the [pgX Connections documentation](/observe/pgx/connections) for detailed
 visualizations.
 
 | Signal | Why It Matters |
@@ -128,7 +128,7 @@ visualizations.
 Replication health determines both performance and reliability. Effective
 PostgreSQL replication lag monitoring requires visibility into multiple layers.
 pgX monitors lag, WAL flow, and standby conflicts across your entire topology.
-Explore the [pgX Replication tab](/operate/pgx/replication) for standby
+Explore the [pgX Replication tab](/observe/pgx/replication) for standby
 monitoring.
 
 | Signal | Why It Matters |
@@ -150,7 +150,7 @@ monitoring.
 Locking behavior is emergent. It arises from concurrency patterns, transaction
 duration, and workload shape. PostgreSQL lock monitoring and debugging lock
 contention requires real-time visibility. pgX surfaces blocking chains and wait
-events in real time. The [pgX Locks & Waits view](/operate/pgx/locks-waits)
+events in real time. The [pgX Locks & Waits view](/observe/pgx/locks-waits)
 surfaces blocking chains instantly.
 
 | Signal | Why It Matters |
@@ -173,7 +173,7 @@ surfaces blocking chains instantly.
 Table-level health directly impacts performance and predictability. PostgreSQL
 bloat detection and table health monitoring are essential for performance
 tuning. pgX tracks bloat, cache efficiency, scan patterns, and freeze age per
-table. See the [pgX Tables & Indexes view](/operate/pgx/tables-indexes) for
+table. See the [pgX Tables & Indexes view](/observe/pgx/tables-indexes) for
 detailed table health metrics.
 
 | Signal | Why It Matters |
@@ -219,7 +219,7 @@ Maintenance debt accumulates quietly and surfaces as sudden performance
 regressions. Effective PostgreSQL vacuum monitoring and autovacuum monitoring
 prevent the silent accumulation of bloat. pgX tracks vacuum and analyze
 activity, dead tuple growth, and autovacuum effectiveness. Track maintenance
-health in the [pgX Maintenance dashboard](/operate/pgx/maintenance).
+health in the [pgX Maintenance dashboard](/observe/pgx/maintenance).
 
 | Signal | Why It Matters |
 |--------|----------------|
@@ -241,8 +241,8 @@ health in the [pgX Maintenance dashboard](/operate/pgx/maintenance).
 Performance monitoring at scale requires *distributional* insight, not just
 averages. PostgreSQL performance tuning needs more than mean latency. pgX
 provides percentile breakdowns, query heatmaps, and per-query drill-downs over
-time. Drill into query performance in the [pgX Queries view](/operate/pgx/queries)
-and explore the [pgX Performance tab](/operate/pgx/performance).
+time. Drill into query performance in the [pgX Queries view](/observe/pgx/queries)
+and explore the [pgX Performance tab](/observe/pgx/performance).
 
 | Signal | Why It Matters |
 |--------|----------------|
@@ -429,9 +429,9 @@ pressure back to application behavior or infrastructure limits.
 
 That ability to reason about the system end-to-end is what ultimately separates
 surface-level monitoring from true operational understanding. You can find the
-technical setup in our [pgX documentation](/operate/pgx/overview), including the
-[quickstart guide](/operate/pgx/quickstart) and the complete
-[metrics reference](/operate/pgx/metrics). And if you're navigating this exact
+technical setup in our [pgX documentation](/observe/pgx/overview), including the
+[quickstart guide](/observe/pgx/quickstart) and the complete
+[metrics reference](/observe/pgx/metrics). And if you're navigating this exact
 problem—figuring out how to unify database observability with the rest of your
 stack—we'd be interested to hear how you're approaching it.
 Want a walkthrough? [Book a 15-minute demo](https://base14.io/contact),
@@ -444,7 +444,7 @@ no setup required.
 ### Footnotes
 
 <sup>1</sup> For the complete list of pgX metrics, see the
-[Metrics Reference](/operate/pgx/metrics).
+[Metrics Reference](/observe/pgx/metrics).
 
 </div>
 

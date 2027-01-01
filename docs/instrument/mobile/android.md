@@ -106,7 +106,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-  implementation("io.base14:scout-android:0.1.12")
+  implementation("io.base14:scout-android:0.1.14")
 }
 ```
 
@@ -333,22 +333,69 @@ path uses.
 
 ### Filtering — `beforeSend`
 
+Your app's last look at every span, log and metric before it leaves
+the device. Edit `attributes` in place to change what is sent, or
+return `false` to drop the item. The SDK adds no rules of its own.
+
 ```kotlin
+import io.base14.scout.core.ScoutBeforeSend
+import io.base14.scout.core.semantics.ScoutAttributes
+
+private val EMAIL = Regex("\\S+@\\S+") // compiled once, not per item
+
 ScoutConfig(
   // …
   beforeSend = { name, attributes ->
-    // Mutate attributes to scrub; return false to drop the signal.
     attributes.remove("user.email")
-    val isHealthCheck = (attributes["http.url"] as? String)
-      ?.contains("/health") == true
-    !isHealthCheck
+    (attributes[ScoutAttributes.URL_FULL] as? String)?.let {
+      attributes[ScoutAttributes.URL_FULL] =
+        it.substringBefore("?").substringBefore("#")
+    }
+    if (name == ScoutBeforeSend.LOG) {
+      (attributes[ScoutBeforeSend.LOG_MESSAGE] as? String)?.let {
+        attributes[ScoutBeforeSend.LOG_MESSAGE] = EMAIL.replace(it, "<email>")
+      }
+    }
+    name != "debug_probe" // a span name of your own; false drops it
   },
 )
 ```
 
-`beforeSend` runs synchronously on every span / metric / log before
-export. It sees per-signal attributes — resource attributes
-(`service.name`, `os.*`, `device.*`) are not in the payload.
+| Signal | `name` | What the filter can change |
+|---|---|---|
+| Spans | The span name (`http.request`, `screen_view`, …) | Any attribute. Filtered once, when the span ends, with its start and end attributes together — so values added at the end, such as `http.response.status_code`, are included. |
+| Logs | `"log"` (`ScoutBeforeSend.LOG`) | Any attribute, plus the message (`ScoutBeforeSend.LOG_MESSAGE`, `log.message`) and severity (`ScoutBeforeSend.LOG_SEVERITY`, `log.severity`). Those two become the log record's body and severity, not attributes. |
+| Metrics | The metric name | Attributes only; the value can't be changed. |
+
+- **Every exported item goes through the filter once.** That includes
+  data forwarded from a Flutter or React Native layer and crash reports
+  replayed on the next launch. It sees per-signal attributes only —
+  resource attributes (`service.name`, `os.*`, `device.*`) are not in
+  the payload.
+- **Screens get one extra pass when they start**, for the copy kept on
+  the device in case the app dies on that screen, so a `screen_view` can
+  reach the filter twice. Write the filter so running it again on its
+  own output changes nothing.
+- **What's stored on the device.** The screen copy is saved after the
+  filter runs, and so is the offline buffer when you turn it on. A crash
+  report is saved as captured, at crash time, and filtered when it is
+  sent on the next launch.
+- **Dropping a span doesn't remove what other items carry.** Every span
+  and crash report on a screen has `screen.name`; filter it on every
+  item to hide a screen name. The spans recorded on a dropped
+  `screen_view` still share one trace.
+- **`url.full` is the only attribute with the full request URL.**
+  `http.route` is the path without the query or fragment.
+- **`http.response.status_code` can be an `Int` or a `String`.** It's
+  an `Int` from `ScoutOkHttpInterceptor` and a `String` from
+  `Scout.reportHttp(...)`. To match both, compare its text:
+  `attributes[ScoutAttributes.HTTP_STATUS_CODE]?.toString() == "404"`.
+- **A dropped first-party HTTP call has already sent its `traceparent`
+  header**, so backend spans for it point to a parent that never
+  arrives. To skip a call entirely, use `ignoreUrlPatterns` instead.
+- **It runs on any thread**, so keep it fast and thread-safe. A filter
+  that throws drops the item, and anything sent to Scout from inside
+  the filter is dropped.
 
 ## Native crash setup
 
@@ -464,12 +511,16 @@ status to Logcat.
 
 ## Security considerations
 
-- **PII scrubbing.** Use `beforeSend` to mutate attributes
-  (`attributes.remove("user.email")`) or drop signals (return `false`).
+- **PII scrubbing.** Use `beforeSend` to edit attributes and log
+  messages, or drop items (return `false`). See
+  [Filtering — `beforeSend`](#filtering--beforesend).
 - **Custom headers for auth.** Pass
   `headers = mapOf("Authorization" to "Bearer …")`.
-- **No telemetry-to-disk PII by default.** The offline buffer is off;
-  when enabled, scrub in `beforeSend` before batches hit disk.
+- **What's stored on the device.** The offline buffer is off by
+  default; when on, it stores items after `beforeSend`. Crash reports
+  are saved on the device as captured, including `screen.name` and
+  breadcrumbs, and pass through `beforeSend` when they're sent on the
+  next launch.
 
 ## FAQ
 

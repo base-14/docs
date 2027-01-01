@@ -72,7 +72,7 @@ does.
 - Turn on Pydantic AI instrumentation over the plain OpenTelemetry SDK.
 - Control prompt and completion capture with an environment variable.
 - Read the `invoke_agent`, `chat` and `execute_tool` span tree.
-- Use the `gen_ai.client.token.usage` metric.
+- Use Pydantic AI's own `gen_ai.client.token.usage` metric.
 - Recognize an output validation retry in a trace.
 - Carry a prompt version in run `metadata`.
 - Turn thinking off for Ollama models.
@@ -82,7 +82,7 @@ does.
 | Signal | What Pydantic AI emits | What the [example](#complete-example) adds |
 | --- | --- | --- |
 | Traces | `invoke_agent`, `chat` and `execute_tool` spans with GenAI attributes, through the global tracer provider. | `error.type`, `base14.gen_ai.cost` and `base14.prompt.version` in a span exporter. FastAPI and psycopg spans, Temporal spans and five hand-written wait spans. |
-| Metrics | `gen_ai.client.token.usage` per request and token type. `operation.cost` only for models in its price table, and `gen_ai.client.operation.time_to_first_chunk` only for streamed responses. | `base14.kyc.*` counters and histograms from workflow code. `http.server.*` from FastAPI and the Temporal SDK metrics. |
+| Metrics | Pydantic AI's own `gen_ai.client.token.usage`, from older GenAI conventions, per request and token type. `operation.cost` only for models in its price table, and `gen_ai.client.operation.time_to_first_chunk` only for streamed responses. | `base14.kyc.*` counters and histograms from workflow code. `http.server.*` from FastAPI and the Temporal SDK metrics. |
 | Logs | None. Pydantic AI writes no log records. | OTLP logs through a replay-safe logger provider, so every line carries the trace and span ID. |
 
 ## Prerequisites
@@ -98,20 +98,20 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `pydantic-ai-slim` | 2.68.0, with the `openai` extra |
-| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.2 |
-| `opentelemetry-exporter-otlp-proto-http` | 1.45.2 |
-| `opentelemetry-instrumentation-psycopg`, `-logging` | 0.66b2 |
-| `fastapi` | 0.163.1 |
+| `pydantic-ai-slim` | 2.83.0, with the `openai` extra |
+| `opentelemetry-sdk`, `opentelemetry-api` | 1.46.2 |
+| `opentelemetry-exporter-otlp-proto-http` | 1.46.2 |
+| `opentelemetry-instrumentation-psycopg`, `-logging` | 0.67b2 |
+| `fastapi` | 0.168.3 |
 | Python | 3.15 |
-| Ollama | 0.40.16, with `gemma4:e2b` and `qwen3.5:9B` |
-| OpenTelemetry Collector Contrib | 0.165.0 |
+| Ollama | 0.40.25, with `gemma4:e2b` and `qwen3.5:9B` |
+| OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`ai-kyc-onboarding`](https://github.com/base-14/examples/tree/main/python/ai-kyc-onboarding) |
 
-Last verified 2026-11-21 with Pydantic AI 2.68.0, against
-[`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai)
-at commit `4f85037` (2026-10-06). The GenAI conventions are in Development
-status, so attribute names can change between Pydantic AI releases. Pin
+Last verified 2026-12-25 with Pydantic AI 2.83.0, against
+[`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai/tree/v0.1.0)
+v0.1.0 (2026-11-21), development stability. Pydantic AI keeps some older
+GenAI names, and attribute names can change between Pydantic AI releases. Pin
 `pydantic-ai-slim` to an exact version and re-check the spans after each
 upgrade.
 
@@ -126,9 +126,9 @@ import TabItem from '@theme/TabItem';
 ```
 
 ```bash showLineNumbers title="Terminal"
-uv add "pydantic-ai-slim[openai]==2.68.0" \
-  opentelemetry-sdk==1.45.2 \
-  opentelemetry-exporter-otlp-proto-http==1.45.2
+uv add "pydantic-ai-slim[openai]==2.83.0" \
+  opentelemetry-sdk==1.46.2 \
+  opentelemetry-exporter-otlp-proto-http==1.46.2
 ```
 
 ```mdx-code-block
@@ -137,9 +137,9 @@ uv add "pydantic-ai-slim[openai]==2.68.0" \
 ```
 
 ```bash showLineNumbers title="Terminal"
-pip install "pydantic-ai-slim[openai]==2.68.0" \
-  opentelemetry-sdk==1.45.2 \
-  opentelemetry-exporter-otlp-proto-http==1.45.2
+pip install "pydantic-ai-slim[openai]==2.83.0" \
+  opentelemetry-sdk==1.46.2 \
+  opentelemetry-exporter-otlp-proto-http==1.46.2
 ```
 
 ```mdx-code-block
@@ -402,7 +402,8 @@ kyc-extraction` with one `chat gemma4:e2b` child, or more when the output is
 retried.
 
 The GenAI attributes follow the OpenTelemetry GenAI semantic conventions,
-which are in Development status as of September 2026, so names can change.
+which are at semconv-genai v0.1.0 (2026-11-21), development stability, so
+names can change.
 The main attributes:
 
 | Attribute | On | Value |
@@ -443,9 +444,15 @@ result = await agents.extraction.run(
 Pydantic AI records `gen_ai.client.token.usage`, a histogram in `{token}`,
 once per model request and token type. Each data point carries
 `gen_ai.token.type` (`input` or `output`) with the model and provider
-attributes of the request. It records through the global meter provider
-unless you pass `meter_provider` to `InstrumentationSettings`, so a process
-with no meter provider records nothing.
+attributes of the request. The name comes from older GenAI conventions:
+semconv-genai v0.1.0 (2026-11-21), development stability, replaces it with
+the `gen_ai.client.inference.usage.*` counters and the
+`gen_ai.client.inference.operation.*` histograms, which Pydantic AI does not
+record. See
+[Replaced names](../../../guides/ai-observability/opentelemetry-genai-metrics-reference.md#replaced-names).
+It records through the global meter provider unless you pass
+`meter_provider` to `InstrumentationSettings`, so a process with no meter
+provider records nothing.
 
 ## Content Capture
 
@@ -453,7 +460,8 @@ With `include_content=True`, Pydantic AI records system instructions,
 prompts, completions, tool arguments and tool results on its spans, in
 `gen_ai.system_instructions`, `gen_ai.input.messages`,
 `gen_ai.output.messages`, `gen_ai.tool.call.arguments` and
-`gen_ai.tool.call.result`.
+`gen_ai.tool.call.result`. In the example, captured content is scrubbed of
+email addresses, phone numbers and IPv4 addresses before export.
 
 Pydantic AI does not read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`
 itself. The example maps it onto `include_content`:
@@ -581,7 +589,7 @@ model profile matter on Ollama:
 
 ## Known Gaps
 
-As of Pydantic AI 2.68.0, verified 2026-11-21:
+As of Pydantic AI 2.83.0, verified 2026-12-25:
 
 - **No `error.type`.** A failed `chat` or `invoke_agent` span gets error
   status and a recorded exception only, so Scout cannot group failures by
@@ -591,8 +599,8 @@ As of Pydantic AI 2.68.0, verified 2026-11-21:
   `operation.cost` histogram appear only when Pydantic AI's price table knows
   the provider and model. On Ollama nothing is recorded. The example adds
   `base14.gen_ai.cost` with a simulated flag.
-- **No request duration metric.** Pydantic AI records
-  `gen_ai.client.token.usage` and, for streamed responses only,
+- **No request duration metric and no v0.1.0 metric names.** Pydantic AI
+  records its own `gen_ai.client.token.usage` and, for streamed responses only,
   `gen_ai.client.operation.time_to_first_chunk`. Read request latency from
   `chat` span durations.
 - **No log records.** Pydantic AI writes nothing to the OpenTelemetry logs

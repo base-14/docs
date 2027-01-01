@@ -422,6 +422,7 @@ extensions:
     endpoint_params:
       audience: b14collector
     token_url: <token_url>
+    expiry_buffer: 10s
     tls:
       insecure_skip_verify: true
 

@@ -3,12 +3,15 @@ title: Installation
 sidebar_label: Installation
 sidebar_position: 2
 description:
-  Install the Scout CLI on macOS or Linux via Homebrew.
+  Install the Scout CLI with Homebrew on macOS and Linux, or with WinGet on
+  Windows (x64 and ARM64), then verify the install and keep it up to date.
 keywords:
   - scout cli install
   - scout cli setup
   - scout cli download
   - homebrew scout
+  - winget scout
+  - scout cli windows
   - opentelemetry cli install
 ---
 
@@ -23,6 +26,35 @@ keywords:
 
 ```bash
 brew install base-14/tap/scout
+```
+
+To upgrade later:
+
+```bash
+brew upgrade base-14/tap/scout
+```
+
+## Install with WinGet (Windows)
+
+Run this in PowerShell or Command Prompt:
+
+```powershell
+winget install Base14.Scout
+```
+
+WinGet picks the right build for your machine, x64 or ARM64. Use the full
+ID `Base14.Scout`, since other packages also match `scout`. Open a new
+terminal after installing so the `scout` command is found.
+
+WinGet comes with Windows 11 and recent Windows 10. If `winget` is not
+available, install
+[App Installer](https://apps.microsoft.com/detail/9NBLGGH4NNS1) from the
+Microsoft Store.
+
+To upgrade later:
+
+```powershell
+winget upgrade Base14.Scout
 ```
 
 ## Verify

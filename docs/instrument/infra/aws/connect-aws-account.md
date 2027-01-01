@@ -1,12 +1,13 @@
 ---
 date: 2026-12-10
 id: connect-aws-account
-title: Connect AWS to Scout with a Cross-Account IAM Role
+title: Connect AWS to base14 Scout with an IAM Role
 sidebar_label: Connect an AWS Account
 sidebar_position: 0
 description:
-  Give Scout read-only access to your AWS account through a cross-account IAM
-  role and external ID, with no access keys to share or rotate.
+  Give base14 Scout read-only access to your AWS account through a
+  cross-account IAM role and external ID. Includes CloudFormation, Terraform
+  and CLI setup.
 keywords:
   [
     scout aws integration,

@@ -414,9 +414,9 @@ As of Claude Code 2.1.289, verified 2026-10-04:
 - **`gen_ai.system`, not `gen_ai.provider.name`.** Model requests carry the
   older `gen_ai.system` attribute. Its value is `anthropic` on every
   request, including requests served by a local model.
-- **No GenAI metrics.** `gen_ai.client.token.usage` and
-  `gen_ai.client.operation.duration` are absent, and there is no latency
-  histogram. Request duration is on the `api_request` event and the
+- **No GenAI metrics.** No `gen_ai.client.*` metric arrives, under either
+  the older core names or the semconv-genai v0.1.0 names, and there is no
+  latency histogram. Request duration is on the `api_request` event and the
   `claude_code.llm_request` span.
 - **No `gen_ai.conversation.id`.** Group a conversation by `session.id`,
   which is on every span, metric and event.

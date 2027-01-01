@@ -48,6 +48,37 @@ Write FAQ questions as `###` headings under a `## FAQ` heading, phrased the
 way someone would ask them, and open each answer with a sentence that stands
 on its own. That first sentence is what answer engines quote.
 
+## Where Docs Go
+
+Pick the top-level folder by what the reader is doing:
+
+- `docs/instrument/` covers getting telemetry into Scout: SDK and
+  auto-instrumentation for apps and mobile, collector setup, and receivers
+  for components, cloud infrastructure, SaaS sources and IoT.
+- `docs/observe/` covers reading that telemetry in the Scout apps. Each app
+  gets its own folder (`apm`, `tracex`, `logx`, `k8x`, `rum`, `pgx`), and a
+  new app gets a new folder here.
+- `docs/operate/` covers running the platform and the pipeline: collector
+  configuration, memory, approval and GitOps, filters and OTTL
+  transformations, alert routing, dashboards as code, archive buckets, and
+  users, SSO and SCIM.
+- `docs/guides/` holds end-to-end walkthroughs that cross those sections,
+  such as setting up alerts with logX or troubleshooting missing data.
+
+Each section has a main audience, and pages should be written for it:
+
+- `instrument/` and `operate/` are mostly read by SREs and platform
+  engineers who set up and run collectors, pipelines and access.
+- `observe/` and `guides/` are read by viewers: developers, on-call
+  engineers and anyone else using Scout to look at their telemetry.
+  Assume they can't change collectors or platform settings, and link to the
+  `instrument/` or `operate/` page when a step needs that access.
+
+The six app folders lived under `operate/` until December 2026. Their old
+`/operate/<app>/` URLs redirect through `createRedirects` in
+`docusaurus.config.ts`. Moving any page changes its URL, so add a redirect
+in the same file whenever you move one.
+
 ## Markdown Frontmatter
 
 Every doc page must have: title, sidebar_label, description, keywords.

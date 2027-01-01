@@ -436,7 +436,7 @@ No. The iOS engine ships inside `scout_flutter` through the
 
 - [Configure your collector](/instrument/collector-setup/docker-compose-example/)
   to receive OTLP-HTTP on `:4318`
-- Explore the data in [RUM](/operate/rum/getting-started) - both layers appear
+- Explore the data in [RUM](/observe/rum/getting-started) - both layers appear
   under the one session you just unified
 - Read the per-layer pages for the configuration options this page does not
   cover: [Android](/instrument/mobile/android), [iOS](/instrument/mobile/ios),

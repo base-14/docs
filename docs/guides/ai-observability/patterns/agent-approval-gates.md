@@ -573,6 +573,7 @@ extensions:
     client_id: ${env:SCOUT_CLIENT_ID}
     client_secret: ${env:SCOUT_CLIENT_SECRET}
     token_url: ${env:SCOUT_TOKEN_URL}
+    expiry_buffer: 10s
     endpoint_params:
       audience: b14collector
 

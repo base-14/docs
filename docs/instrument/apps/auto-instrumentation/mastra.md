@@ -86,14 +86,15 @@ does.
 - Put a conversation ID and your own attributes on every Mastra span.
 - Keep prompts, responses and tool content off spans.
 - Add a clean provider name with `providerId` and cost in a span processor.
-- Derive `gen_ai.client.*` metrics in the Collector, since Mastra emits none.
+- Derive the semconv-genai v0.1.0 `gen_ai.client.inference.*` metrics in the
+  Collector, since Mastra emits none.
 
 ### Signals
 
 | Signal | What Mastra emits through the bridge | What the [example](#complete-example) adds |
 | --- | --- | --- |
 | Traces | `invoke_agent`, `model_generation`, `agent_step`, `chat` and `execute_tool` spans with GenAI attributes, plus `model_chunk` and `processor_run` spans. | `gen_ai.conversation.id` and `base14.*` IDs on every Mastra span, cost on `chat` spans, a provider name of `ollama`. HTTP server and client spans from the Node.js auto-instrumentations. |
-| Metrics | None. | Application histograms under `base14.plan.*`. `gen_ai.client.inference.duration` and the `gen_ai.client.inference.operation.*` token histograms, derived from `chat` spans in the Collector. |
+| Metrics | None. | Application histograms under `base14.plan.*`. `gen_ai.client.inference.duration`, the `gen_ai.client.inference.operation.*` token histograms and the `gen_ai.client.inference.usage.input_tokens` and `.output_tokens` counters, derived from `chat` spans in the Collector. |
 | Logs | Mastra's own log lines, when a logger provider is registered. | A logger provider, and pino records with the trace and span ID through the pino auto-instrumentation. |
 
 ## Prerequisites
@@ -109,23 +110,23 @@ does.
 
 | Component | Version in the example |
 | --- | --- |
-| `@mastra/core` | 1.83.0 |
-| `@mastra/observability` | 1.24.0 |
-| `@mastra/otel-bridge` | 1.5.22 |
-| `@opentelemetry/sdk-node`, OTLP HTTP exporters | 0.301.2 |
+| `@mastra/core` | 1.91.0 |
+| `@mastra/observability` | 1.25.3 |
+| `@mastra/otel-bridge` | 1.6.7 |
+| `@opentelemetry/sdk-node`, OTLP HTTP exporters | 0.303.0 |
 | `@opentelemetry/api` | 1.10.0 |
 | `ollama-ai-provider-v2` | 4.1.0 |
-| `ai` | 7.0.173, for the tool definitions the example shares with its AI SDK agents |
+| `ai` | 7.1.15, for the tool definitions the example shares with its AI SDK agents |
 | Node.js | 26 |
-| Ollama | 0.40.16, with `qwen3.5:9B` and `gemma4:e2b` |
-| OpenTelemetry Collector Contrib | 0.165.0 |
+| Ollama | 0.40.25, with `qwen3.5:9B` and `gemma4:e2b` |
+| OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`ai-learning-path-planner`](https://github.com/base-14/examples/tree/main/nodejs/ai-learning-path-planner) |
 
-Last verified 2026-11-21 with `@mastra/core` 1.83.0 and `@mastra/otel-bridge`
-1.5.22. Mastra documents the bridge as experimental, and the GenAI
-conventions are in Development status, so span and attribute names can change
-between releases. Pin the Mastra packages to exact versions and re-check the
-spans after each upgrade.
+Last verified 2026-12-25 with `@mastra/core` 1.91.0 and `@mastra/otel-bridge`
+1.6.7. Mastra documents the bridge as experimental, and the GenAI
+conventions are at semconv-genai v0.1.0 (2026-11-21), development stability,
+so span and attribute names can change between releases. Pin the Mastra
+packages to exact versions and re-check the spans after each upgrade.
 
 The spans come from Mastra's agent loop, not from the model provider, so the
 span tree is the same on every provider. Values the provider reports, such as
@@ -139,8 +140,8 @@ token counts, depend on the provider.
 ```
 
 ```bash showLineNumbers title="Terminal"
-npm install --save-exact @mastra/core@1.83.0 @mastra/observability@1.24.0 \
-  @mastra/otel-bridge@1.5.22 ollama-ai-provider-v2@4.1.0 zod
+npm install --save-exact @mastra/core@1.91.0 @mastra/observability@1.25.3 \
+  @mastra/otel-bridge@1.6.7 ollama-ai-provider-v2@4.1.0 zod
 npm install @opentelemetry/sdk-node @opentelemetry/sdk-trace \
   @opentelemetry/exporter-trace-otlp-http
 ```
@@ -151,8 +152,8 @@ npm install @opentelemetry/sdk-node @opentelemetry/sdk-trace \
 ```
 
 ```bash showLineNumbers title="Terminal"
-pnpm add --save-exact @mastra/core@1.83.0 @mastra/observability@1.24.0 \
-  @mastra/otel-bridge@1.5.22 ollama-ai-provider-v2@4.1.0 zod
+pnpm add --save-exact @mastra/core@1.91.0 @mastra/observability@1.25.3 \
+  @mastra/otel-bridge@1.6.7 ollama-ai-provider-v2@4.1.0 zod
 pnpm add @opentelemetry/sdk-node @opentelemetry/sdk-trace \
   @opentelemetry/exporter-trace-otlp-http
 ```
@@ -487,7 +488,9 @@ with no tools shapes the result. In a trace the two are separate
 Mastra records content on spans by default: the prompt and the response on
 `invoke_agent`, `model_generation` and `agent_step`, output messages on
 `chat`, arguments and results on `execute_tool`, the prompt on
-`processor_run` and response text on `model_chunk`.
+`processor_run` and response text on `model_chunk`. In the example, a span
+processor scrubs captured content of email addresses, phone numbers and IPv4
+addresses before export.
 
 `hideInput` and `hideOutput` remove most of it for a run:
 
@@ -539,7 +542,8 @@ if (planId !== undefined && carriesRunUsage) {
 The bridge emits no metrics. The example gets the GenAI client metrics from
 the `chat` spans in the Collector, with the `signal_to_metrics` connector, and
 records its own histograms with the OpenTelemetry metrics API. The token
-histogram rules are on the [Vercel AI SDK](./vercel-ai-sdk.md#genai-token-metrics-from-the-collector)
+histogram and usage counter rules are on the
+[Vercel AI SDK](./vercel-ai-sdk.md#genai-token-metrics-from-the-collector)
 page and work unchanged, because Mastra's `chat` spans carry the same
 attributes. Add a duration rule for the bridge's `chat` spans:
 
@@ -574,8 +578,8 @@ exports each record with those IDs.
 
 ## Known Gaps
 
-As of `@mastra/core` 1.83.0 and `@mastra/otel-bridge` 1.5.22, verified
-2026-11-21:
+As of `@mastra/core` 1.91.0 and `@mastra/otel-bridge` 1.6.7, verified
+2026-12-25:
 
 - **Content is on spans by default.** Prompts, responses, tool arguments and
   tool results are recorded unless a run passes `hideInput` and `hideOutput`.
@@ -698,7 +702,8 @@ Content capture is on by default. Pass `hideInput` and `hideOutput` in
 
 ### No `gen_ai.client.*` metrics
 
-Mastra emits none. Add the `signal_to_metrics` connector to the Collector.
+Mastra emits none, under either the older or the semconv-genai v0.1.0 names.
+Add the `signal_to_metrics` connector to the Collector.
 
 ### An agent keeps calling tools until `maxSteps`
 
@@ -752,8 +757,9 @@ Yes, on `chat` spans, as `gen_ai.usage.input_tokens` and
 
 No. The bridge emits spans only. Derive the
 `gen_ai.client.inference.operation.input_tokens` and `.output_tokens`
-histograms and `gen_ai.client.inference.duration` from the `chat` spans in the
-Collector.
+histograms, the `gen_ai.client.inference.usage.input_tokens` and
+`.output_tokens` counters and `gen_ai.client.inference.duration` from the
+`chat` spans in the Collector.
 
 ### Does Mastra record cost?
 

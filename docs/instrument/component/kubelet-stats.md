@@ -392,7 +392,7 @@ each a fraction of the matching limit or request.
   reasons, conditions and labels.
 - [K3s Monitoring](./k3s.md) - Running this receiver on K3s, with its
   control plane metrics.
-- [k8X](../../operate/k8x/getting-started.md) - Explore this telemetry as
+- [k8X](../../observe/k8x/getting-started.md) - Explore this telemetry as
   clusters, nodes, namespaces and workloads in Scout.
 - [Kubernetes Helm Setup](../collector-setup/kubernetes-helm-setup.md) -
   Run the Collector as a DaemonSet.

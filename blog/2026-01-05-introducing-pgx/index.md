@@ -233,8 +233,8 @@ whether that depth exists in context. With pgX, you get comprehensive Postgres
 metrics flowing into the same data lake as your application and infrastructure
 telemetry-designed for correlation, not just collection.
 
-You can find the technical setup in our [pgX documentation](/operate/pgx/overview),
-including the [quickstart guide](/operate/pgx/quickstart) to get started. And if
+You can find the technical setup in our [pgX documentation](/observe/pgx/overview),
+including the [quickstart guide](/observe/pgx/quickstart) to get started. And if
 you're navigating this exact problem—figuring out how to unify database
 observability with the rest of your stack—we'd be interested to hear how you're
 approaching it.

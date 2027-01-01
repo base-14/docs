@@ -105,20 +105,21 @@ does.
 | --- | --- |
 | `strands-agents` | 1.69.0, with the `otel` and `ollama` extras |
 | `ollama` (Python client) | 0.6.3 |
-| `opentelemetry-sdk`, `opentelemetry-api` | 1.45.3 |
-| `opentelemetry-exporter-otlp-proto-http` | 1.45.3 |
-| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.66b3 |
-| `fastapi` | 0.165.0 |
+| `opentelemetry-sdk`, `opentelemetry-api` | 1.46.1 |
+| `opentelemetry-exporter-otlp-proto-http` | 1.46.1 |
+| `opentelemetry-instrumentation-httpx`, `-psycopg`, `-logging` | 0.67b1 |
+| `fastapi` | 0.167.0 |
 | Python | 3.14 |
-| Ollama | 0.40.21, with `qwen3.5:9B` and `gemma4:e2b` |
-| OpenTelemetry Collector Contrib | 0.166.0 |
+| Ollama | 0.40.25, with `qwen3.5:9B` and `gemma4:e2b` |
+| OpenTelemetry Collector Contrib | 0.167.0 |
 | Example | [`ai-filing-analyst`](https://github.com/base-14/examples/tree/main/python/ai-filing-analyst) |
 
-Last verified 2026-12-08 with Strands Agents 1.69.0. The
-[GenAI conventions](https://github.com/open-telemetry/semantic-conventions-genai)
-are in Development status, so attribute names can change between Strands
-releases. Pin `strands-agents` to an exact version and re-check the spans
-after each upgrade.
+Last verified 2026-12-25 with Strands Agents 1.69.0. Strands emits GenAI span
+attributes and no GenAI metrics, against the [GenAI
+conventions](https://github.com/open-telemetry/semantic-conventions-genai/tree/v0.1.0)
+at v0.1.0 (2026-11-21), development stability, so attribute names can change
+between Strands releases. Pin `strands-agents` to an exact version and re-check
+the spans after each upgrade.
 
 The example uses Strands' Ollama model provider. Strands opens its spans in
 the agent loop and the tool executor, not in the model classes, so the span
@@ -137,8 +138,8 @@ import TabItem from '@theme/TabItem';
 
 ```bash showLineNumbers title="Terminal"
 uv add "strands-agents[otel,ollama]==1.69.0" \
-  opentelemetry-sdk==1.45.3 \
-  opentelemetry-exporter-otlp-proto-http==1.45.3
+  opentelemetry-sdk==1.46.1 \
+  opentelemetry-exporter-otlp-proto-http==1.46.1
 ```
 
 ```mdx-code-block
@@ -148,8 +149,8 @@ uv add "strands-agents[otel,ollama]==1.69.0" \
 
 ```bash showLineNumbers title="Terminal"
 pip install "strands-agents[otel,ollama]==1.69.0" \
-  opentelemetry-sdk==1.45.3 \
-  opentelemetry-exporter-otlp-proto-http==1.45.3
+  opentelemetry-sdk==1.46.1 \
+  opentelemetry-exporter-otlp-proto-http==1.46.1
 ```
 
 ```mdx-code-block
@@ -162,7 +163,7 @@ OTLP HTTP exporter, which `StrandsTelemetry` uses. The `ollama` extra installs
 the client behind `OllamaModel`. For another provider, install its extra
 instead, such as `openai`, `anthropic`, `gemini`, `mistral` or `litellm`.
 Amazon Bedrock needs no extra. For logs,
-add `opentelemetry-instrumentation-logging==0.66b3`.
+add `opentelemetry-instrumentation-logging==0.67b1`.
 
 ## Quick Start
 
@@ -257,7 +258,7 @@ def build_meter_provider(reader: MetricReader, resource: Resource) -> MeterProvi
 
 def build_logger_provider(exporter: LogRecordExporter, resource: Resource) -> LoggerProvider:
     provider = LoggerProvider(resource=resource)
-    provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
+    provider.add_log_record_processor(GenAIEventProcessor(BatchLogRecordProcessor(exporter)))
     return provider
 
 
@@ -271,9 +272,7 @@ def configure_telemetry() -> None:
     apply_content_capture_setting()
     resource = build_resource()
     trace.set_tracer_provider(
-        build_tracer_provider(
-            CostAndErrorAttributingSpanExporter(OTLPSpanExporter(), MODEL_PROVIDER), resource
-        )
+        build_tracer_provider(GenAISpanExporter(OTLPSpanExporter(), MODEL_PROVIDER), resource)
     )
     metrics.set_meter_provider(
         build_meter_provider(PeriodicExportingMetricReader(OTLPMetricExporter()), resource)
@@ -411,9 +410,11 @@ Strands records these through the global meter provider:
 | `strands.tool.call_count`, `success_count`, `error_count` | Tool calls by result. |
 | `strands.tool.duration` | Tool call duration. |
 
-These are Strands' own names, not the `gen_ai.client.*` metrics from the
-conventions. None of them carries a model or agent attribute. The cycle
-metrics carry `event_loop_cycle_id`, and the tool metrics carry `tool_name` and
+These are Strands' own names. Strands 1.69.0 records none of the semconv-genai
+v0.1.0 `gen_ai.client.inference.*`, `gen_ai.invoke_agent.*` or
+`gen_ai.execute_tool.duration` metrics, and none of the older `gen_ai.client.*`
+ones. Strands' metrics carry no model or agent attribute. The cycle metrics
+carry `event_loop_cycle_id`, and the tool metrics carry `tool_name` and
 `tool_use_id`. For token usage by model, use the `chat` spans.
 
 ## Trace Attributes
@@ -678,6 +679,14 @@ Token counts and the other attributes are recorded either way. To keep a few
 attributes readable, list them after the `=`, separated by `;`. A trailing
 `*` matches a prefix, such as `gen_ai.tool.*`.
 
+The example scrubs captured content on the way out. `GenAISpanExporter` scrubs
+the content attributes of spans and span events, and `GenAIEventProcessor`
+scrubs log records. Every string inside the content, whether structured or JSON
+text, is scrubbed of email addresses, phone numbers, IPv4 addresses, bearer
+tokens and API keys, and each text value is capped at 1000 characters in
+`gen_ai.input.messages`, 2000 in `gen_ai.output.messages` and 500 in
+`gen_ai.system_instructions`.
+
 ## Adding Cost and Error Type with a Span Exporter
 
 Strands records the exception on a failed span but sets no `error.type`, and
@@ -695,12 +704,12 @@ way out:
   adapters. On Strands, `trace_attributes` already sets it.
 
 A finished span's attributes are frozen, so the exporter rebuilds each span it
-changes. See `CostAndErrorAttributingSpanExporter` in the example's
+changes. See `GenAISpanExporter` in the example's
 [`telemetry.py`](https://github.com/base-14/examples/blob/main/python/ai-filing-analyst/src/filing_analyst/telemetry.py).
 
 ## Known Gaps
 
-As of Strands Agents 1.69.0, verified 2026-12-08:
+As of Strands Agents 1.69.0, verified 2026-12-25:
 
 - **`gen_ai.provider.name` is `strands-agents`** on every span, not the model
   provider, and no span carries `server.address` or `server.port`. Without an
@@ -712,8 +721,8 @@ As of Strands Agents 1.69.0, verified 2026-12-08:
   validation failure and a failed agent called as a tool end with error
   status and a message only, so a derived `error.type` is `_OTHER`.
 - **No OTLP logs.** Add the `LoggingHandler` yourself.
-- **Metric names are Strands' own.** It records `strands.*` metrics, not the
-  `gen_ai.client.*` ones.
+- **Metric names are Strands' own.** It records `strands.*` metrics, and no
+  `gen_ai.*` metrics under either the older or the v0.1.0 names.
 - **Cycle and tool metrics carry a per-call ID.** `event_loop_cycle_id` on
   the cycle metrics and `tool_use_id` on the tool metrics make one series per
   cycle or tool call. Drop the attributes in the collector or with an SDK
